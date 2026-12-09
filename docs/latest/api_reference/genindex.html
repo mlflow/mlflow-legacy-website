@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="#"/>
         <link rel="search" title="Search" href="search.html"/>
-    <link rel="top" title="MLflow 3.18.0 documentation" href="index.html"/> 
+    <link rel="top" title="MLflow 3.18.1 documentation" href="index.html"/> 
 
   
   <script src="_static/js/modernizr.min.js"></script>
@@ -87,7 +87,7 @@
 <script type="text/javascript" src="_static/doctools.js"></script>
 <script type="text/javascript" src="_static/tabs.js"></script>
 <script type="text/javascript" src="_static/languagesections.js"></script>
-<script type="text/javascript" src="_static/runllm.js"></script>
+<script type="text/javascript" src="https://mlflow.org/ask-mlflow.js"></script>
 
 <body class="wy-body-for-nav" role="document">
   
@@ -147,7 +147,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.0</span>
+  <span class="header-link version">3.18.1</span>
 </div>
   </nav>
   <page>
@@ -5347,6 +5347,12 @@
 </li>
       <li><a href="python_api/mlflow.models.html#mlflow.models.infer_signature">infer_signature() (in module mlflow.models)</a>
 </li>
+      <li><a href="python_api/mlflow.models.html#mlflow.models.Model.inference">inference (mlflow.models.Model property)</a>
+
+      <ul>
+        <li><a href="python_api/mlflow.models.html#mlflow.models.model.ModelInfo.inference">(mlflow.models.model.ModelInfo property)</a>
+</li>
+      </ul></li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.TraceLocation.inference_table">inference_table (mlflow.entities.TraceLocation attribute)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.TraceLocationType.INFERENCE_TABLE">INFERENCE_TABLE (mlflow.entities.TraceLocationType attribute)</a>
@@ -9102,6 +9108,8 @@
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_ONLINE_SCORING_MAX_WORKER_THREADS">MLFLOW_ONLINE_SCORING_MAX_WORKER_THREADS (in module mlflow.environment_variables)</a>
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_OPENAI_SECRET_SCOPE">MLFLOW_OPENAI_SECRET_SCOPE (in module mlflow.environment_variables)</a>
+</li>
+      <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_OTLP_MAX_DECOMPRESSED_TRACE_SIZE">MLFLOW_OTLP_MAX_DECOMPRESSED_TRACE_SIZE (in module mlflow.environment_variables)</a>
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_PRESIGNED_DOWNLOAD_URL_TTL_SECONDS">MLFLOW_PRESIGNED_DOWNLOAD_URL_TTL_SECONDS (in module mlflow.environment_variables)</a>
 </li>
@@ -13212,6 +13220,8 @@
 </li>
       <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.AnthropicConfig.validate_anthropic_api_key">validate_anthropic_api_key() (mlflow.gateway.config.AnthropicConfig class method)</a>
 </li>
+      <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.AWSBaseConfig.validate_aws_region">validate_aws_region() (mlflow.gateway.config.AWSBaseConfig class method)</a>
+</li>
       <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.CohereConfig.validate_cohere_api_key">validate_cohere_api_key() (mlflow.gateway.config.CohereConfig class method)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.scorers.Correctness.validate_columns">validate_columns() (mlflow.genai.scorers.Correctness method)</a>
@@ -13531,7 +13541,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'./',
-      VERSION:'3.18.0',
+      VERSION:'3.18.1',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

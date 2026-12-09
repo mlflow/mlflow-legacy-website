@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.0 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.18.1 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -88,7 +88,7 @@
 <script type="text/javascript" src="../../../_static/doctools.js"></script>
 <script type="text/javascript" src="../../../_static/tabs.js"></script>
 <script type="text/javascript" src="../../../_static/languagesections.js"></script>
-<script type="text/javascript" src="../../../_static/runllm.js"></script>
+<script type="text/javascript" src="https://mlflow.org/ask-mlflow.js"></script>
 
 <body class="wy-body-for-nav" role="document">
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.0</span>
+  <span class="header-link version">3.18.1</span>
 </div>
   </nav>
   <page>
@@ -247,7 +247,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span>
@@ -278,6 +277,7 @@
     <span class="n">is_valid_mosiacml_chat_model</span><span class="p">,</span>
     <span class="n">normalize_databricks_base_url</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.validation</span><span class="w"> </span><span class="kn">import</span> <span class="n">GATEWAY_REGION_KEYS</span><span class="p">,</span> <span class="n">_validate_region_name</span>
 
 <span class="n">_logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
@@ -507,7 +507,14 @@
 
 
 <div class="viewcode-block" id="AWSBaseConfig"><a class="viewcode-back" href="../../../python_api/mlflow.gateway.html#mlflow.gateway.config.AWSBaseConfig">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">AWSBaseConfig</span><span class="p">(</span><span class="n">pydantic</span><span class="o">.</span><span class="n">BaseModel</span><span class="p">):</span>
-    <span class="n">aws_region</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span></div>
+    <span class="c1"># Validation errors would otherwise echo the credentials next to the invalid field.</span>
+    <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">hide_input_in_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">aws_region</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="AWSBaseConfig.validate_aws_region"><a class="viewcode-back" href="../../../python_api/mlflow.gateway.html#mlflow.gateway.config.AWSBaseConfig.validate_aws_region">[docs]</a>    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"aws_region"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_aws_region</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">_validate_region_name</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="s2">"aws_region"</span><span class="p">)</span></div></div>
 
 
 <div class="viewcode-block" id="AWSRole"><a class="viewcode-back" href="../../../python_api/mlflow.gateway.html#mlflow.gateway.config.AWSRole">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">AWSRole</span><span class="p">(</span><span class="n">AWSBaseConfig</span><span class="p">):</span>
@@ -603,14 +610,7 @@
 
 <div class="viewcode-block" id="VertexAIConfig.validate_vertex_location"><a class="viewcode-back" href="../../../python_api/mlflow.gateway.html#mlflow.gateway.config.VertexAIConfig.validate_vertex_location">[docs]</a>    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"vertex_location"</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">validate_vertex_location</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
-        <span class="c1"># The location becomes part of the request host, so it must be a bare region name.</span>
-        <span class="c1"># An empty value falls back to the default location, like None.</span>
-        <span class="k">if</span> <span class="n">value</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[a-z0-9-]+"</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"vertex_location must contain only lowercase letters, digits, and hyphens; "</span>
-                <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span>
-            <span class="p">)</span>
-        <span class="k">return</span> <span class="n">value</span></div>
+        <span class="k">return</span> <span class="n">_validate_region_name</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="s2">"vertex_location"</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="VertexAIConfig.validate_vertex_anthropic_betas"><a class="viewcode-back" href="../../../python_api/mlflow.gateway.html#mlflow.gateway.config.VertexAIConfig.validate_vertex_anthropic_betas">[docs]</a>    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"vertex_anthropic_betas"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">validate_vertex_anthropic_betas</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
@@ -635,6 +635,11 @@
             <span class="k">return</span> <span class="n">values</span>
 
         <span class="n">auth_config</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">auth_config</span><span class="p">)</span>
+
+        <span class="c1"># LiteLLM builds request hosts from these, e.g. ``runtime.sagemaker.{aws_region_name}``.</span>
+        <span class="c1"># The values aren't echoed, since this map also holds the secret's values.</span>
+        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">GATEWAY_REGION_KEYS</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">auth_config</span><span class="p">)):</span>
+            <span class="n">_validate_region_name</span><span class="p">(</span><span class="n">auth_config</span><span class="p">[</span><span class="n">key</span><span class="p">],</span> <span class="n">key</span><span class="p">,</span> <span class="n">show_value</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
         <span class="c1"># Remove MLflow-specific auth_mode as it's not supported by LiteLLM</span>
         <span class="n">auth_config</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">_AuthConfigKey</span><span class="o">.</span><span class="n">AUTH_MODE</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
@@ -985,7 +990,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.0',
+      VERSION:'3.18.1',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',
