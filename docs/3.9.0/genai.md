@@ -78,10 +78,6 @@ MLflow can be used in a variety of environments, including your local environmen
 
 [![Kubernetes Logo](/docs/3.9.0/assets/images/kubernetes-logo-0728374966fe59ee08e213e966513d00.png)](/docs/3.9.0/ml/tracking.md)
 
-## Ask AI About MLflow[​](#ask-ai-about-mlflow "Direct link to Ask AI About MLflow")
-
-What do you want to know about MLflow?
-
 ## Community[​](#community "Direct link to Community")
 
 Connect with fellow builders, ask questions, and stay up to date — join our vibrant MLflow community on Slack, GitHub, LinkedIn, and more!

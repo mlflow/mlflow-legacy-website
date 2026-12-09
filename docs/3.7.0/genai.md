@@ -2,8 +2,6 @@
 
 Learn how to get started with MLflow for building production-ready GenAI applications.
 
-What do you want to know about MLflow?
-
 ![MLflow GenAI Platform](/docs/3.7.0/assets/images/mlflow-3-trace-ui-be096b13c40e7433a7cc3ae46e9b861c.png)
 
 ### [Get Started](/docs/3.7.0/genai/getting-started.md)
