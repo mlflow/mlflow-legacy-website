@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.0 documentation" href="../../../../index.html"/>
+    <link rel="top" title="MLflow 3.18.1 documentation" href="../../../../index.html"/>
         <link rel="up" title="Module code" href="../../../index.html"/> 
 
   
@@ -88,7 +88,7 @@
 <script type="text/javascript" src="../../../../_static/doctools.js"></script>
 <script type="text/javascript" src="../../../../_static/tabs.js"></script>
 <script type="text/javascript" src="../../../../_static/languagesections.js"></script>
-<script type="text/javascript" src="../../../../_static/runllm.js"></script>
+<script type="text/javascript" src="https://mlflow.org/ask-mlflow.js"></script>
 
 <body class="wy-body-for-nav" role="document">
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.0</span>
+  <span class="header-link version">3.18.1</span>
 </div>
   </nav>
   <page>
@@ -262,6 +262,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.genai.agent_server.validator</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseAgentValidator</span><span class="p">,</span> <span class="n">ResponsesAgentValidator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.pyfunc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResponsesAgent</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tracing.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpanAttributeKey</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.fastapi_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">fastapi_telemetry_kwargs</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 <span class="n">STREAM_KEY</span> <span class="o">=</span> <span class="s2">"stream"</span>
@@ -357,7 +358,7 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">validator</span> <span class="o">=</span> <span class="n">BaseAgentValidator</span><span class="p">()</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Agent Server"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Agent Server"</span><span class="p">,</span> <span class="o">**</span><span class="n">fastapi_telemetry_kwargs</span><span class="p">(</span><span class="n">logs</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
 
         <span class="k">if</span> <span class="n">enable_chat_proxy</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_setup_chat_proxy_middleware</span><span class="p">()</span>
@@ -711,7 +712,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../../',
-      VERSION:'3.18.0',
+      VERSION:'3.18.1',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

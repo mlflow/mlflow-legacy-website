@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="MLflow 3.18.0 documentation" href="../../index.html"/>
+    <link rel="top" title="MLflow 3.18.1 documentation" href="../../index.html"/>
         <link rel="up" title="Module code" href="../index.html"/> 
 
   
@@ -88,7 +88,7 @@
 <script type="text/javascript" src="../../_static/doctools.js"></script>
 <script type="text/javascript" src="../../_static/tabs.js"></script>
 <script type="text/javascript" src="../../_static/languagesections.js"></script>
-<script type="text/javascript" src="../../_static/runllm.js"></script>
+<script type="text/javascript" src="https://mlflow.org/ask-mlflow.js"></script>
 
 <body class="wy-body-for-nav" role="document">
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.0</span>
+  <span class="header-link version">3.18.1</span>
 </div>
   </nav>
   <page>
@@ -258,6 +258,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">NamedTuple</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -271,6 +272,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.data.numpy_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_numpy</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.data.tensorflow_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_tensorflow</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.entities</span><span class="w"> </span><span class="kn">import</span> <span class="n">LoggedModelInput</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.environment_variables</span><span class="w"> </span><span class="kn">import</span> <span class="n">MLFLOW_ALLOW_MODEL_CODE_EXECUTION</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">INVALID_PARAMETER_VALUE</span><span class="p">,</span> <span class="n">MlflowException</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span><span class="p">,</span> <span class="n">ModelInputExample</span><span class="p">,</span> <span class="n">ModelSignature</span><span class="p">,</span> <span class="n">infer_signature</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.models.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">MLMODEL_FILE_NAME</span>
@@ -313,6 +315,7 @@
     <span class="n">_copy_extra_files</span><span class="p">,</span>
     <span class="n">_deprecated_pickle_variable_hint</span><span class="p">,</span>
     <span class="n">_get_flavor_configuration</span><span class="p">,</span>
+    <span class="n">_is_model_code_loading_allowed</span><span class="p">,</span>
     <span class="n">_is_pickle_loading_allowed</span><span class="p">,</span>
     <span class="n">_validate_and_copy_code_paths</span><span class="p">,</span>
     <span class="n">_validate_and_prepare_target_save_path</span><span class="p">,</span>
@@ -408,6 +411,7 @@
     <span class="n">model_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">step</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="n">model_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">inference</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -469,6 +473,7 @@
 <span class="sd">        model_type: {{ model_type }}</span>
 <span class="sd">        step: {{ step }}</span>
 <span class="sd">        model_id: {{ model_id }}</span>
+<span class="sd">        inference: {{ inference }}</span>
 <span class="sd">        kwargs: Extra arguments to pass to :py:func:`mlflow.models.Model.log`.</span>
 
 <span class="sd">    Returns</span>
@@ -500,6 +505,7 @@
         <span class="n">step</span><span class="o">=</span><span class="n">step</span><span class="p">,</span>
         <span class="n">model_id</span><span class="o">=</span><span class="n">model_id</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+        <span class="n">inference</span><span class="o">=</span><span class="n">inference</span><span class="p">,</span>
     <span class="p">)</span></div>
 
 
@@ -804,6 +810,35 @@
             <span class="k">return</span> <span class="n">cloudpickle</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_keras_model_loading_allowed</span><span class="p">(</span><span class="n">keras_module</span><span class="p">,</span> <span class="n">model_path</span><span class="p">):</span>
+    <span class="c1"># Keras 3.11.3+ refuses `Lambda` layer bytecode by default (`safe_mode=True`) in every format</span>
+    <span class="c1"># it loads. Earlier Keras 3 releases ignore `safe_mode` in the H5 loader (CVE-2025-9905), and</span>
+    <span class="c1"># releases before 3.11.0 also have `safe_mode` bypasses in the `.keras` loader (CVE-2025-1550,</span>
+    <span class="c1"># CVE-2025-9906). Keras 2 (e.g. `tf_keras`) applies `safe_mode` only to the zipped `.keras`</span>
+    <span class="c1"># format; its H5 and SavedModel loaders deserialize `Lambda` layer bytecode unconditionally.</span>
+    <span class="k">if</span> <span class="n">_is_model_code_loading_allowed</span><span class="p">():</span>
+        <span class="k">return</span>
+    <span class="n">keras_version</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">keras_module</span><span class="p">,</span> <span class="s2">"__version__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="n">keras_version</span> <span class="o">=</span> <span class="n">Version</span><span class="p">(</span><span class="n">keras_version</span><span class="p">)</span> <span class="k">if</span> <span class="n">keras_version</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">keras_version</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">keras_version</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"3.11.3"</span><span class="p">):</span>
+        <span class="k">return</span>
+    <span class="n">keras_zip_is_safe</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">keras_version</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">keras_version</span><span class="o">.</span><span class="n">major</span> <span class="o">&lt;</span> <span class="mi">3</span> <span class="ow">or</span> <span class="n">keras_version</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"3.11.0"</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">keras_zip_is_safe</span> <span class="ow">and</span> <span class="n">model_path</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".keras"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">is_zipfile</span><span class="p">(</span><span class="n">model_path</span><span class="p">):</span>
+        <span class="k">return</span>
+    <span class="k">raise</span> <span class="n">MlflowException</span><span class="p">(</span>
+        <span class="s2">"Loading this Keras model is disallowed because it can run code supplied by the model, "</span>
+        <span class="s2">"such as `Lambda` layers. Keras 2 runs such code in models saved in the H5 or SavedModel "</span>
+        <span class="s2">"format, Keras earlier than 3.11.3 in the H5 format, and Keras 3 earlier than 3.11.0 in "</span>
+        <span class="s2">"every format. If you trust this model, set environment variable "</span>
+        <span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="n">MLFLOW_ALLOW_MODEL_CODE_EXECUTION</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">' to 'true' to load it. Otherwise, re-save "</span>
+        <span class="s2">"the model in the zipped `.keras` format, which Keras 2 and Keras 3.11.0 or later load "</span>
+        <span class="s2">"with `safe_mode=True`. For H5 models, loading with Keras 3.11.3 or later instead of a "</span>
+        <span class="s2">"legacy module such as `tf_keras` is another option."</span>
+    <span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_load_keras_model</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="n">keras_module</span><span class="p">,</span> <span class="n">save_format</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
     <span class="n">keras_models</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="n">keras_module</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">+</span> <span class="s2">".models"</span><span class="p">)</span>
     <span class="n">custom_objects</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"custom_objects"</span><span class="p">,</span> <span class="p">{})</span>
@@ -827,6 +862,8 @@
     <span class="c1"># for older versions of TF.</span>
     <span class="k">elif</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">model_path</span> <span class="o">+</span> <span class="s2">".keras"</span><span class="p">):</span>
         <span class="n">model_path</span> <span class="o">+=</span> <span class="s2">".keras"</span>
+
+    <span class="n">_check_keras_model_loading_allowed</span><span class="p">(</span><span class="n">keras_module</span><span class="p">,</span> <span class="n">model_path</span><span class="p">)</span>
 
     <span class="kn">import</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
 
@@ -1758,6 +1795,7 @@
                 <span class="p">)</span>
             <span class="n">model</span><span class="o">.</span><span class="n">load_weights</span><span class="p">(</span><span class="n">downloaded_checkpoint_filepath</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">model</span>
+        <span class="n">_check_keras_model_loading_allowed</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="p">,</span> <span class="n">downloaded_checkpoint_filepath</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="n">downloaded_checkpoint_filepath</span><span class="p">)</span></div>
 </pre></div>
 
@@ -1789,7 +1827,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../',
-      VERSION:'3.18.0',
+      VERSION:'3.18.1',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

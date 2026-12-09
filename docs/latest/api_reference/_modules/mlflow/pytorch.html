@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="MLflow 3.18.0 documentation" href="../../index.html"/>
+    <link rel="top" title="MLflow 3.18.1 documentation" href="../../index.html"/>
         <link rel="up" title="Module code" href="../index.html"/> 
 
   
@@ -88,7 +88,7 @@
 <script type="text/javascript" src="../../_static/doctools.js"></script>
 <script type="text/javascript" src="../../_static/tabs.js"></script>
 <script type="text/javascript" src="../../_static/languagesections.js"></script>
-<script type="text/javascript" src="../../_static/runllm.js"></script>
+<script type="text/javascript" src="https://mlflow.org/ask-mlflow.js"></script>
 
 <body class="wy-body-for-nav" role="document">
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.0</span>
+  <span class="header-link version">3.18.1</span>
 </div>
   </nav>
   <page>
@@ -425,6 +425,7 @@
     <span class="n">model_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">export_model</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">serialization_format</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"pickle"</span><span class="p">,</span> <span class="s2">"pt2"</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">inference</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -491,6 +492,7 @@
 <span class="sd">            virtually executing model.forward) and only supports Numpy array / Tensor or a list</span>
 <span class="sd">            of Numpy arrays / Tensors as inputs. For details, see</span>
 <span class="sd">            https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/export/pt2_archive.html.</span>
+<span class="sd">        inference: {{ inference }}</span>
 <span class="sd">        kwargs: kwargs to pass to ``torch.save`` method.</span>
 
 <span class="sd">    Returns:</span>
@@ -592,6 +594,7 @@
         <span class="n">export_model</span><span class="o">=</span><span class="n">export_model</span><span class="p">,</span>
         <span class="n">serialization_format</span><span class="o">=</span><span class="n">serialization_format</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+        <span class="n">inference</span><span class="o">=</span><span class="n">inference</span><span class="p">,</span>
     <span class="p">)</span></div>
 
 
@@ -1895,7 +1898,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../',
-      VERSION:'3.18.0',
+      VERSION:'3.18.1',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

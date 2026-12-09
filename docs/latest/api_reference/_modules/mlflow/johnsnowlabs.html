@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="MLflow 3.18.0 documentation" href="../../index.html"/>
+    <link rel="top" title="MLflow 3.18.1 documentation" href="../../index.html"/>
         <link rel="up" title="Module code" href="../index.html"/> 
 
   
@@ -88,7 +88,7 @@
 <script type="text/javascript" src="../../_static/doctools.js"></script>
 <script type="text/javascript" src="../../_static/tabs.js"></script>
 <script type="text/javascript" src="../../_static/languagesections.js"></script>
-<script type="text/javascript" src="../../_static/runllm.js"></script>
+<script type="text/javascript" src="https://mlflow.org/ask-mlflow.js"></script>
 
 <body class="wy-body-for-nav" role="document">
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.0</span>
+  <span class="header-link version">3.18.1</span>
 </div>
   </nav>
   <page>
@@ -341,6 +341,7 @@
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.model_utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">_add_code_from_conf_to_system_path</span><span class="p">,</span>
+    <span class="n">_check_model_code_loading_allowed</span><span class="p">,</span>
     <span class="n">_get_flavor_configuration_from_uri</span><span class="p">,</span>
     <span class="n">_validate_and_copy_code_paths</span><span class="p">,</span>
 <span class="p">)</span>
@@ -1038,6 +1039,12 @@
     <span class="k">if</span> <span class="n">spark</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">spark_conf</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="n">spark_conf</span><span class="p">[</span><span class="s2">"spark.python.worker.reuse"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"true"</span>
+        <span class="k">if</span> <span class="n">model_path</span><span class="p">:</span>
+            <span class="c1"># The JARs run in the new JVM and the license keys are copied into the environment.</span>
+            <span class="n">_check_model_code_loading_allowed</span><span class="p">(</span>
+                <span class="s2">"a John Snow Labs model that starts a Spark session with the JARs and license "</span>
+                <span class="s2">"stored in the model"</span>
+            <span class="p">)</span>
         <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"PYSPARK_PYTHON"</span><span class="p">]</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">executable</span>
         <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"PYSPARK_DRIVER_PYTHON"</span><span class="p">]</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">executable</span>
         <span class="k">if</span> <span class="n">model_path</span><span class="p">:</span>
@@ -1164,7 +1171,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../',
-      VERSION:'3.18.0',
+      VERSION:'3.18.1',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',
