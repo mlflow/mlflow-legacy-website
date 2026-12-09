@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.0 documentation" href="../../../../index.html"/>
+    <link rel="top" title="MLflow 3.18.1 documentation" href="../../../../index.html"/>
         <link rel="up" title="Module code" href="../../../index.html"/> 
 
   
@@ -88,7 +88,7 @@
 <script type="text/javascript" src="../../../../_static/doctools.js"></script>
 <script type="text/javascript" src="../../../../_static/tabs.js"></script>
 <script type="text/javascript" src="../../../../_static/languagesections.js"></script>
-<script type="text/javascript" src="../../../../_static/runllm.js"></script>
+<script type="text/javascript" src="https://mlflow.org/ask-mlflow.js"></script>
 
 <body class="wy-body-for-nav" role="document">
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.0</span>
+  <span class="header-link version">3.18.1</span>
 </div>
   </nav>
   <page>
@@ -603,19 +603,27 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_is_tracking_server_process</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""True in the tracking server process or a subprocess it spawned.</span>
+<span class="w">    </span><span class="sd">"""True in the tracking server, a subprocess it spawned, or an ``mlflow.server.app`` request.</span>
 
 <span class="sd">    ``mlflow server`` sets ``_MLFLOW_SERVER_BOOT_ID`` at startup, and worker and job subprocesses</span>
 <span class="sd">    inherit it. A server started by importing the app directly (for example</span>
-<span class="sd">    ``gunicorn mlflow.server:app`` or ``uvicorn mlflow.server.fastapi_app:app``) has no boot id, so</span>
-<span class="sd">    also honor ``mlflow.server``'s own ``is_running_as_server`` detection when that module is</span>
-<span class="sd">    already loaded. Otherwise such a server would be misclassified as a client and reconstruct</span>
-<span class="sd">    custom scorer code in the server process, defeating the confinement.</span>
+<span class="sd">    ``gunicorn mlflow.server:app`` or ``uvicorn mlflow.server.fastapi_app:app``) has no boot id,</span>
+<span class="sd">    so also honor ``mlflow.server``'s own detection when that module is already loaded:</span>
+<span class="sd">    ``is_running_as_server``, which recognizes some WSGI/ASGI servers, and</span>
+<span class="sd">    ``_is_serving_request()``, which is true in the app's request context under any of them.</span>
+<span class="sd">    Otherwise such a server would be misclassified as a client and reconstruct custom scorer code</span>
+<span class="sd">    in the server process, defeating the confinement.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">_MLFLOW_SERVER_BOOT_ID</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">True</span>
     <span class="n">server_module</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mlflow.server"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">server_module</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">server_module</span><span class="p">,</span> <span class="s2">"is_running_as_server"</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">server_module</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="c1"># `mlflow.server` may still be initializing, so its attributes might not exist yet.</span>
+    <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">server_module</span><span class="p">,</span> <span class="s2">"is_running_as_server"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="n">is_serving_request</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">server_module</span><span class="p">,</span> <span class="s2">"_is_serving_request"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">is_serving_request</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">is_serving_request</span><span class="p">()</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_should_reconstruct_scorer_code</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -2467,7 +2475,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../../',
-      VERSION:'3.18.0',
+      VERSION:'3.18.1',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

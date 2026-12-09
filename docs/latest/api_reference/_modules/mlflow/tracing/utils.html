@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.0 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.18.1 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -88,7 +88,7 @@
 <script type="text/javascript" src="../../../_static/doctools.js"></script>
 <script type="text/javascript" src="../../../_static/tabs.js"></script>
 <script type="text/javascript" src="../../../_static/languagesections.js"></script>
-<script type="text/javascript" src="../../../_static/runllm.js"></script>
+<script type="text/javascript" src="https://mlflow.org/ask-mlflow.js"></script>
 
 <body class="wy-body-for-nav" role="document">
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.0</span>
+  <span class="header-link version">3.18.1</span>
 </div>
   </nav>
   <page>
@@ -251,7 +251,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span><span class="p">,</span> <span class="n">suppress</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">fields</span><span class="p">,</span> <span class="n">is_dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Generator</span>
@@ -642,6 +642,17 @@
     <span class="k">if</span> <span class="p">(</span><span class="n">created</span> <span class="o">:=</span> <span class="n">usage</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">TokenUsageKey</span><span class="o">.</span><span class="n">CACHE_CREATION_INPUT_TOKENS</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">cache_kwargs</span><span class="p">[</span><span class="s2">"cache_creation_input_tokens"</span><span class="p">]</span> <span class="o">=</span> <span class="n">created</span>
 
+    <span class="c1"># Pricing expects input tokens to include cache tokens (OpenAI / OTel GenAI semconv), and</span>
+    <span class="c1"># subtracts them to get the uncached portion. Some producers report Anthropic-style disjoint</span>
+    <span class="c1"># counts, where input tokens exclude cache tokens. Fewer input tokens than cache tokens can</span>
+    <span class="c1"># only be disjoint counts, so add the cache tokens back to avoid pricing a negative count.</span>
+    <span class="c1"># Disjoint counts where the uncached input is at least the cache tokens are indistinguishable</span>
+    <span class="c1"># from inclusive counts, so they are still priced as inclusive.</span>
+    <span class="k">with</span> <span class="n">suppress</span><span class="p">(</span><span class="ne">TypeError</span><span class="p">):</span>  <span class="c1"># Malformed counts are left for the pricer to reject, as before.</span>
+        <span class="n">cache_tokens</span> <span class="o">=</span> <span class="p">(</span><span class="n">cached</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">created</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">prompt_tokens</span> <span class="o">&lt;</span> <span class="n">cache_tokens</span><span class="p">:</span>
+            <span class="n">prompt_tokens</span> <span class="o">+=</span> <span class="n">cache_tokens</span>
+
     <span class="c1"># The 1-hour cache-creation breakdown is only understood by MLflow's builtin cost_per_token;</span>
     <span class="c1"># litellm's signature does not accept it, so only pass it to the builtin.</span>
     <span class="n">builtin_cache_kwargs</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">cache_kwargs</span><span class="p">)</span>
@@ -717,6 +728,14 @@
         <span class="k">return</span> <span class="kc">None</span>
 
     <span class="n">input_cost_usd</span><span class="p">,</span> <span class="n">output_cost_usd</span> <span class="o">=</span> <span class="n">result</span>
+    <span class="c1"># A negative cost would silently cancel out other spans when costs are aggregated.</span>
+    <span class="k">if</span> <span class="n">input_cost_usd</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">output_cost_usd</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">_logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Discarding negative cost for model </span><span class="si">{</span><span class="n">model_name</span><span class="si">}</span><span class="s2">: "</span>
+            <span class="sa">f</span><span class="s2">"input_cost=</span><span class="si">{</span><span class="n">input_cost_usd</span><span class="si">}</span><span class="s2">, output_cost=</span><span class="si">{</span><span class="n">output_cost_usd</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
     <span class="k">return</span> <span class="p">{</span>
         <span class="n">CostKey</span><span class="o">.</span><span class="n">INPUT_COST</span><span class="p">:</span> <span class="n">input_cost_usd</span><span class="p">,</span>
         <span class="n">CostKey</span><span class="o">.</span><span class="n">OUTPUT_COST</span><span class="p">:</span> <span class="n">output_cost_usd</span><span class="p">,</span>
@@ -1282,7 +1301,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.0',
+      VERSION:'3.18.1',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

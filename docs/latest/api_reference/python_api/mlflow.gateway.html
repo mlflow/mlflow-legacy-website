@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="MLflow 3.18.0 documentation" href="../index.html"/>
+    <link rel="top" title="MLflow 3.18.1 documentation" href="../index.html"/>
         <link rel="up" title="Python API" href="index.html"/>
         <link rel="next" title="mlflow.gemini" href="/mlflow.gemini.html"/>
         <link rel="prev" title="mlflow.environment_variables" href="/mlflow.environment_variables.html"/> 
@@ -89,7 +89,7 @@
 <script type="text/javascript" src="../_static/underscore.js"></script>
 <script type="text/javascript" src="../_static/doctools.js"></script>
 <script type="text/javascript" src="../_static/languagesections.js"></script>
-<script type="text/javascript" src="../_static/runllm.js"></script>
+<script type="text/javascript" src="https://mlflow.org/ask-mlflow.js"></script>
 
 <body class="wy-body-for-nav" role="document">
   
@@ -149,7 +149,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.0</span>
+  <span class="header-link version">3.18.1</span>
 </div>
   </nav>
   <page>
@@ -349,7 +349,7 @@ route definition including route name, model name, API keys, etc.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.AI21LabsConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.AI21LabsConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.AI21LabsConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -370,9 +370,14 @@ route definition including route name, model name, API keys, etc.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.AWSBaseConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{}</span></em><a class="headerlink" href="#mlflow.gateway.config.AWSBaseConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.AWSBaseConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mlflow.gateway.config.AWSBaseConfig.validate_aws_region">
+<em class="property"><span class="pre">classmethod</span> </em><span class="sig-name descname"><span class="pre">validate_aws_region</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/mlflow/gateway/config.html#AWSBaseConfig.validate_aws_region"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mlflow.gateway.config.AWSBaseConfig.validate_aws_region" title="Permalink to this definition"> </a></dt>
+<dd></dd></dl>
 
 </dd></dl>
 
@@ -386,7 +391,7 @@ route definition including route name, model name, API keys, etc.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.AWSBearerToken.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{}</span></em><a class="headerlink" href="#mlflow.gateway.config.AWSBearerToken.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.AWSBearerToken.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -412,7 +417,7 @@ route definition including route name, model name, API keys, etc.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.AWSIdAndKey.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{}</span></em><a class="headerlink" href="#mlflow.gateway.config.AWSIdAndKey.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.AWSIdAndKey.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -428,7 +433,7 @@ route definition including route name, model name, API keys, etc.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.AWSRole.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{}</span></em><a class="headerlink" href="#mlflow.gateway.config.AWSRole.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.AWSRole.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -445,7 +450,7 @@ route definition including route name, model name, API keys, etc.</p>
 <dd><p>Enables use of field aliases in a configuration model for backwards compatibility</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.AliasedConfigModel.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'populate_by_name':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.AliasedConfigModel.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True,</span> <span class="pre">'populate_by_name':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.AliasedConfigModel.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -461,7 +466,7 @@ route definition including route name, model name, API keys, etc.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.AmazonBedrockConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.AmazonBedrockConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.AmazonBedrockConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -487,7 +492,7 @@ route definition including route name, model name, API keys, etc.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.AnthropicConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.AnthropicConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.AnthropicConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -508,7 +513,7 @@ route definition including route name, model name, API keys, etc.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.CohereConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.CohereConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.CohereConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -539,7 +544,7 @@ route definition including route name, model name, API keys, etc.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.EndpointConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'populate_by_name':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.EndpointConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True,</span> <span class="pre">'populate_by_name':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.EndpointConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -632,7 +637,7 @@ route definition including route name, model name, API keys, etc.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.GatewayConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'populate_by_name':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.GatewayConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True,</span> <span class="pre">'populate_by_name':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.GatewayConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -709,7 +714,7 @@ route definition including route name, model name, API keys, etc.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.GeminiConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.GeminiConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.GeminiConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -735,7 +740,7 @@ route definition including route name, model name, API keys, etc.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.HuggingFaceTextGenerationInferenceConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.HuggingFaceTextGenerationInferenceConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.HuggingFaceTextGenerationInferenceConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -777,7 +782,7 @@ route definition including route name, model name, API keys, etc.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.LimitsConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.LimitsConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.LimitsConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -798,7 +803,7 @@ route definition including route name, model name, API keys, etc.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.LiteLLMConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.LiteLLMConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.LiteLLMConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -819,7 +824,7 @@ route definition including route name, model name, API keys, etc.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.MistralConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.MistralConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.MistralConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -835,7 +840,7 @@ route definition including route name, model name, API keys, etc.</p>
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mlflow.gateway.config.</span></span><span class="sig-name descname"><span class="pre">MlflowModelServingConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model_server_url</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/mlflow/gateway/config.html#MlflowModelServingConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mlflow.gateway.config.MlflowModelServingConfig" title="Permalink to this definition"> </a></dt>
 <dd><dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.MlflowModelServingConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'protected_namespaces':</span> <span class="pre">()}</span></em><a class="headerlink" href="#mlflow.gateway.config.MlflowModelServingConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True,</span> <span class="pre">'protected_namespaces':</span> <span class="pre">()}</span></em><a class="headerlink" href="#mlflow.gateway.config.MlflowModelServingConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -856,7 +861,7 @@ route definition including route name, model name, API keys, etc.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.Model.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.Model.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.Model.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -908,7 +913,7 @@ route definition including route name, model name, API keys, etc.</p>
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mlflow.gateway.config.</span></span><span class="sig-name descname"><span class="pre">MosaicMLConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mosaicml_api_key</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mosaicml_api_base</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span> <span class="p"><span class="pre">|</span></span> <span class="pre">None</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/mlflow/gateway/config.html#MosaicMLConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mlflow.gateway.config.MosaicMLConfig" title="Permalink to this definition"> </a></dt>
 <dd><dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.MosaicMLConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.MosaicMLConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.MosaicMLConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -955,7 +960,7 @@ route definition including route name, model name, API keys, etc.</p>
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mlflow.gateway.config.</span></span><span class="sig-name descname"><span class="pre">OpenAIConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">openai_api_key</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">openai_api_type</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><a class="reference internal" href="#mlflow.gateway.config.OpenAIAPIType" title="mlflow.gateway.config.OpenAIAPIType"><span class="pre">mlflow.gateway.config.OpenAIAPIType</span></a></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">OpenAIAPIType.OPENAI</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">openai_api_base</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span> <span class="p"><span class="pre">|</span></span> <span class="pre">None</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">openai_api_version</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span> <span class="p"><span class="pre">|</span></span> <span class="pre">None</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">openai_deployment_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span> <span class="p"><span class="pre">|</span></span> <span class="pre">None</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">openai_organization</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span> <span class="p"><span class="pre">|</span></span> <span class="pre">None</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/mlflow/gateway/config.html#OpenAIConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mlflow.gateway.config.OpenAIConfig" title="Permalink to this definition"> </a></dt>
 <dd><dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.OpenAIConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.OpenAIConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.OpenAIConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -1006,7 +1011,7 @@ route definition including route name, model name, API keys, etc.</p>
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mlflow.gateway.config.</span></span><span class="sig-name descname"><span class="pre">PaLMConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">palm_api_key</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/mlflow/gateway/config.html#PaLMConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mlflow.gateway.config.PaLMConfig" title="Permalink to this definition"> </a></dt>
 <dd><dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.PaLMConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.PaLMConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.PaLMConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -1046,7 +1051,7 @@ provider slug whose credentials are not stored in Portkey.</p></li>
 </dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.PortkeyConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.PortkeyConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.PortkeyConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -1218,7 +1223,7 @@ provider slug whose credentials are not stored in Portkey.</p></li>
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mlflow.gateway.config.</span></span><span class="sig-name descname"><span class="pre">RouteDestinationConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">traffic_percentage</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/mlflow/gateway/config.html#RouteDestinationConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mlflow.gateway.config.RouteDestinationConfig" title="Permalink to this definition"> </a></dt>
 <dd><dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.RouteDestinationConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.RouteDestinationConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.RouteDestinationConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -1239,7 +1244,7 @@ provider slug whose credentials are not stored in Portkey.</p></li>
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mlflow.gateway.config.</span></span><span class="sig-name descname"><span class="pre">TogetherAIConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">togetherai_api_key</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/mlflow/gateway/config.html#TogetherAIConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mlflow.gateway.config.TogetherAIConfig" title="Permalink to this definition"> </a></dt>
 <dd><dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.TogetherAIConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.TogetherAIConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.TogetherAIConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -1265,7 +1270,7 @@ provider slug whose credentials are not stored in Portkey.</p></li>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.TrafficRouteConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.TrafficRouteConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.TrafficRouteConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -1291,7 +1296,7 @@ provider slug whose credentials are not stored in Portkey.</p></li>
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mlflow.gateway.config.</span></span><span class="sig-name descname"><span class="pre">TypeSafeConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">typesafe_api_key</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">typesafe_api_base</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">'https://api.typesafe.ai/v1'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/mlflow/gateway/config.html#TypeSafeConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mlflow.gateway.config.TypeSafeConfig" title="Permalink to this definition"> </a></dt>
 <dd><dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.TypeSafeConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.TypeSafeConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.TypeSafeConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -1317,7 +1322,7 @@ provider slug whose credentials are not stored in Portkey.</p></li>
 <em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mlflow.gateway.config.</span></span><span class="sig-name descname"><span class="pre">VertexAIConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vertex_project</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vertex_location</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span> <span class="p"><span class="pre">|</span></span> <span class="pre">None</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vertex_credentials</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span> <span class="p"><span class="pre">|</span></span> <span class="pre">None</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vertex_anthropic_betas</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span> <span class="p"><span class="pre">|</span></span> <span class="pre">None</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/mlflow/gateway/config.html#VertexAIConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mlflow.gateway.config.VertexAIConfig" title="Permalink to this definition"> </a></dt>
 <dd><dl class="py attribute">
 <dt class="sig sig-object py" id="mlflow.gateway.config.VertexAIConfig.model_config">
-<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore'}</span></em><a class="headerlink" href="#mlflow.gateway.config.VertexAIConfig.model_config" title="Permalink to this definition"> </a></dt>
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="pre">:</span> <span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"> <span class="pre">=</span> <span class="pre">{'extra':</span> <span class="pre">'ignore',</span> <span class="pre">'hide_input_in_errors':</span> <span class="pre">True}</span></em><a class="headerlink" href="#mlflow.gateway.config.VertexAIConfig.model_config" title="Permalink to this definition"> </a></dt>
 <dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
 </dd></dl>
 
@@ -1393,7 +1398,7 @@ provider slug whose credentials are not stored in Portkey.</p></li>
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../',
-      VERSION:'3.18.0',
+      VERSION:'3.18.1',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',
