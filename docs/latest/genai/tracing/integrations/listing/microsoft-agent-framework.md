@@ -12,9 +12,9 @@ bash
 pip install 'mlflow>=3.6.0' agent-framework opentelemetry-exporter-otlp-proto-http
 ```
 
-## Step 2: Start the MLflow Tracking Server[​](#step-2-start-the-mlflow-tracking-server "Direct link to Step 2: Start the MLflow Tracking Server")
+## Step 2: Start the MLflow server[​](#step-2-start-the-mlflow-server "Direct link to Step 2: Start the MLflow server")
 
-Start the MLflow Tracking Server with a SQL-based backend store:
+Start the MLflow server with a SQL-based backend store:
 
 bash
 
@@ -26,9 +26,9 @@ This example uses SQLite as the backend store. To use other types of SQL databas
 
 ## Step 3: Configure OpenTelemetry[​](#step-3-configure-opentelemetry "Direct link to Step 3: Configure OpenTelemetry")
 
-Configure the OpenTelemetry tracer to export traces to the MLflow Tracking Server endpoint.
+Configure the OpenTelemetry tracer to export traces to the MLflow server endpoint.
 
-* Set the endpoint to the MLflow Tracking Server's `/v1/traces` endpoint (OTLP).
+* Set the endpoint to the MLflow server's `/v1/traces` endpoint (OTLP).
 * Set the `x-mlflow-experiment-id` header to the MLflow experiment ID. If you don't have an experiment ID, create it from Python SDK or the MLflow UI.
 
 python
@@ -65,7 +65,7 @@ setup_observability(enable_sensitive_data=True, exporters=[exporter])
 
 ## Step 4: Run the Agent[​](#step-4-run-the-agent "Direct link to Step 4: Run the Agent")
 
-Define and invoke the agent in a Python script like `agent.py` as usual. Microsoft Agent Framework will generate traces for your agent and send them to the MLflow Tracking Server endpoint.
+Define and invoke the agent in a Python script like `agent.py` as usual. Microsoft Agent Framework will generate traces for your agent and send them to the MLflow server endpoint.
 
 python
 

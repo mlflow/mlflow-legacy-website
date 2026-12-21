@@ -16,9 +16,9 @@ bash
 mlflow gateway start --config-path config.yaml --port 7000
 ```
 
-### Step 2: Connect the MLflow AI Gateway to your MLflow Tracking Server[​](#step-2-connect-the-mlflow-ai-gateway-to-your-mlflow-tracking-server "Direct link to Step 2: Connect the MLflow AI Gateway to your MLflow Tracking Server")
+### Step 2: Connect the MLflow AI Gateway to your MLflow server[​](#step-2-connect-the-mlflow-ai-gateway-to-your-mlflow-server "Direct link to Step 2: Connect the MLflow AI Gateway to your MLflow server")
 
-The prompt engineering UI also requires a connection between the MLflow AI Gateway and the MLflow Tracking Server. To connect the MLflow AI Gateway with the MLflow Tracking Server, simply set the `MLFLOW_DEPLOYMENTS_TARGET` environment variable in the environment where the server is running and restart the server. For example, if the MLflow AI Gateway is running at `http://localhost:7000`, you can start an MLflow Tracking Server in a shell on your local machine and connect it to the MLflow AI Gateway using the [mlflow server](/docs/latest/api_reference/cli.html#mlflow-server) command as follows:
+The prompt engineering UI also requires a connection between the MLflow AI Gateway and the MLflow server. To connect the MLflow AI Gateway with the MLflow server, simply set the `MLFLOW_DEPLOYMENTS_TARGET` environment variable in the environment where the server is running and restart the server. For example, if the MLflow AI Gateway is running at `http://localhost:7000`, you can start an MLflow server in a shell on your local machine and connect it to the MLflow AI Gateway using the [mlflow server](/docs/latest/api_reference/cli.html#mlflow-server) command as follows:
 
 bash
 

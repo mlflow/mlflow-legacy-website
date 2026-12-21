@@ -443,21 +443,21 @@ client.set_registered_model_alias("example-model", "champion", 1)
 
 
 
-# reassign the "Champion" alias to version 2
+# reassign the "champion" alias to version 2
 
-client.set_registered_model_alias("example-model", "Champion", 2)
+client.set_registered_model_alias("example-model", "champion", 2)
 
 
 
 # get a model version by alias
 
-client.get_model_version_by_alias("example-model", "Champion")
+client.get_model_version_by_alias("example-model", "champion")
 
 
 
 # delete the alias
 
-client.delete_registered_model_alias("example-model", "Champion")
+client.delete_registered_model_alias("example-model", "champion")
 ```
 
 **Set and delete tags on models**

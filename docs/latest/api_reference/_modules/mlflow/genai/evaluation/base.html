@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../../index.html"/>
         <link rel="up" title="Module code" href="../../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -554,8 +554,10 @@
 <span class="sd">            ``min``, ``max``, ``mean``, ``median``, ``variance``, or ``p90``. ``OR`` isn't</span>
 <span class="sd">            supported, and each metric can have only one condition. Each scorer name</span>
 <span class="sd">            must match exactly one scorer in ``scorers``. The run counts as passing only when</span>
-<span class="sd">            every condition holds. The criteria are recorded on the evaluation run; they</span>
-<span class="sd">            don't change how rows are scored.</span>
+<span class="sd">            every condition holds: a condition that doesn't hold, or whose metric this</span>
+<span class="sd">            evaluation didn't produce, makes ``result.passed`` ``False`` and is named in</span>
+<span class="sd">            ``result.reason``, alongside any row that failed its scorer. The criteria are</span>
+<span class="sd">            recorded on the evaluation run; they don't change how rows are scored.</span>
 
 <span class="sd">            .. code-block:: python</span>
 
@@ -607,6 +609,7 @@
     <span class="c1"># Handle ConversationSimulator: prepare for simulation, but run it inside the run context</span>
     <span class="c1"># so that traces are logged to the correct run.</span>
     <span class="n">simulator</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">simulator_source_dataset</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">sim_predict_fn</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">precomputed_digest</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">precomputed_dataset_name</span> <span class="o">=</span> <span class="kc">None</span>
@@ -621,6 +624,7 @@
         <span class="c1"># produce the same digest regardless of LLM non-determinism in generated conversations.</span>
         <span class="n">precomputed_digest</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">_compute_test_case_digest</span><span class="p">()</span>
         <span class="n">precomputed_dataset_name</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">_get_dataset_name</span><span class="p">()</span>
+        <span class="n">simulator_source_dataset</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">_source_dataset</span>
 
         <span class="c1"># Wrap async predict_fn for synchronous execution during simulation</span>
         <span class="n">sim_predict_fn</span> <span class="o">=</span> <span class="n">predict_fn</span>
@@ -694,7 +698,12 @@
             <span class="p">)</span>
             <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="n">MLFLOW_GENAI_EVAL_MAX_WORKERS</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"RAG_EVAL_MAX_WORKERS"</span><span class="p">]</span>
 
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="p">(</span><span class="n">EvaluationDataset</span><span class="p">,</span> <span class="n">EntityEvaluationDataset</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="n">simulator_source_dataset</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># Keep the generated traces as evaluation rows while logging the managed dataset</span>
+            <span class="c1"># that supplied the simulator's test cases as the run input.</span>
+            <span class="n">mlflow_dataset</span> <span class="o">=</span> <span class="n">simulator_source_dataset</span>
+            <span class="n">df</span> <span class="o">=</span> <span class="n">data</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="p">(</span><span class="n">EvaluationDataset</span><span class="p">,</span> <span class="n">EntityEvaluationDataset</span><span class="p">)):</span>
             <span class="n">mlflow_dataset</span> <span class="o">=</span> <span class="n">data</span>
             <span class="n">df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">to_df</span><span class="p">()</span>
         <span class="k">elif</span> <span class="n">dataset_entity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -745,8 +754,13 @@
             <span class="n">eval_df</span><span class="o">=</span><span class="n">df</span><span class="p">,</span>
             <span class="n">scorers</span><span class="o">=</span><span class="n">scorers</span><span class="p">,</span>
             <span class="n">run_id</span><span class="o">=</span><span class="n">run_id</span><span class="p">,</span>
-            <span class="n">dataset</span><span class="o">=</span><span class="n">mlflow_dataset</span> <span class="k">if</span> <span class="n">is_managed_dataset</span> <span class="ow">or</span> <span class="n">dataset_entity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">dataset</span><span class="o">=</span><span class="n">mlflow_dataset</span>
+            <span class="k">if</span> <span class="n">is_managed_dataset</span>
+            <span class="ow">or</span> <span class="n">dataset_entity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="ow">or</span> <span class="n">simulator_source_dataset</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
             <span class="n">extra_aggregations</span><span class="o">=</span><span class="n">get_extra_aggregations</span><span class="p">(</span><span class="n">quality_criteria_rules</span><span class="p">),</span>
+            <span class="n">quality_criteria</span><span class="o">=</span><span class="n">quality_criteria_rules</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">warn_on_unmeasured_quality_criteria</span><span class="p">(</span><span class="n">quality_criteria_rules</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">metrics</span><span class="p">)</span>
 
@@ -1061,7 +1075,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

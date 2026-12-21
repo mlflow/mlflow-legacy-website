@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../index.html"/>
         <link rel="up" title="Module code" href="../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -2988,7 +2988,8 @@
         <span class="n">sage_client</span> <span class="o">=</span> <span class="n">boto3</span><span class="o">.</span><span class="n">client</span><span class="p">(</span>
             <span class="s2">"sagemaker"</span><span class="p">,</span> <span class="n">region_name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">region_name</span><span class="p">,</span> <span class="o">**</span><span class="n">assume_role_credentials</span>
         <span class="p">)</span>
-        <span class="k">return</span> <span class="n">sage_client</span><span class="o">.</span><span class="n">list_endpoints</span><span class="p">()[</span><span class="s2">"Endpoints"</span><span class="p">]</span></div>
+        <span class="n">pages</span> <span class="o">=</span> <span class="n">sage_client</span><span class="o">.</span><span class="n">get_paginator</span><span class="p">(</span><span class="s2">"list_endpoints"</span><span class="p">)</span><span class="o">.</span><span class="n">paginate</span><span class="p">(</span><span class="n">MaxResults</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">endpoint</span> <span class="k">for</span> <span class="n">page</span> <span class="ow">in</span> <span class="n">pages</span> <span class="k">for</span> <span class="n">endpoint</span> <span class="ow">in</span> <span class="n">page</span><span class="p">[</span><span class="s2">"Endpoints"</span><span class="p">]]</span></div>
 
 <div class="viewcode-block" id="SageMakerDeploymentClient.get_deployment"><a class="viewcode-back" href="../../python_api/mlflow.sagemaker.html#mlflow.sagemaker.SageMakerDeploymentClient.get_deployment">[docs]</a>    <span class="k">def</span><span class="w"> </span><span class="nf">get_deployment</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">endpoint</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -3301,7 +3302,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

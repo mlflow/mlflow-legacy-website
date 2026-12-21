@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../index.html"/>
         <link rel="up" title="Module code" href="../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -819,18 +819,10 @@
             <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="k">else</span> <span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">input_example</span>
         <span class="p">]</span>
 
-        <span class="c1"># `torch.export` specializes size-0 and size-1 dimensions to constants. Marking such a</span>
-        <span class="c1"># dimension as a hard dynamic `Dim` raises a ConstraintViolation ("You marked ... as</span>
-        <span class="c1"># dynamic but your code specialized it to be a constant (1)"), which breaks logging a</span>
-        <span class="c1"># model whose `input_example` has a batch size of 1. `Dim.AUTO` (available in torch&gt;=2.6)</span>
-        <span class="c1"># lets the exporter decide dynamic-vs-static per dimension and tolerates specialization,</span>
-        <span class="c1"># so a size-1 dimension is exported as static instead of failing. On older torch we fall</span>
-        <span class="c1"># back to only marking dimensions whose example size is &gt; 1 as dynamic.</span>
-        <span class="c1">#</span>
-        <span class="c1"># Note: a size-1 dimension is exported as STATIC on every supported torch version</span>
-        <span class="c1"># (`Dim.AUTO` specializes it on torch&gt;=2.6; the fallback skips it on torch 2.4-2.5), so a</span>
-        <span class="c1"># dynamic batch dimension requires an `input_example` with a batch size &gt; 1. This is</span>
-        <span class="c1"># expected behavior, not a limitation of this code.</span>
+        <span class="c1"># torch.export specializes size-0 and size-1 dimensions to constants. Dim.AUTO</span>
+        <span class="c1"># allows this specialization. On torch 2.4, which lacks Dim.AUTO, only mark</span>
+        <span class="c1"># dimensions larger than 1 as dynamic to avoid a constraint violation.</span>
+        <span class="c1"># A dynamic batch dimension requires an input example with batch size &gt; 1.</span>
         <span class="n">dynamic_shapes</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="c1"># `strict=True` so a signature/`input_example` arity mismatch fails loudly instead of</span>
         <span class="c1"># silently truncating and misaligning `dynamic_shapes` with the exported inputs.</span>
@@ -849,7 +841,7 @@
                     <span class="c1"># requires the same-index dynamic dims to use one `Dim`. Per-input-unique</span>
                     <span class="c1"># names make it treat them as independent and then raise "Constraints</span>
                     <span class="c1"># violated" when it discovers they must be equal. `Dim.AUTO` infers this</span>
-                    <span class="c1"># coupling automatically on torch&gt;=2.6.</span>
+                    <span class="c1"># coupling automatically.</span>
                     <span class="n">dynamic_shape</span><span class="p">[</span><span class="n">dim_idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">ExportDim</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dim_</span><span class="si">{</span><span class="n">dim_idx</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="n">dynamic_shapes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dynamic_shape</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">)</span>
 
@@ -1212,29 +1204,18 @@
         <span class="n">is_exported_model</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="n">model_path</span> <span class="o">=</span> <span class="n">path</span>
 
-    <span class="k">if</span> <span class="n">Version</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"1.5.0"</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">is_exported_model</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">Version</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"2.4"</span><span class="p">):</span>
-                <span class="k">raise</span> <span class="n">MlflowException</span><span class="p">(</span>
-                    <span class="s2">"The model is exported by `torch.export` API. To load the model, "</span>
-                    <span class="s2">"`torch` package version must be &gt;= 2.4"</span>
-                <span class="p">)</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_pickle_loading_allowed</span><span class="p">():</span>
-                <span class="n">_validate_pt2_archive_is_pickle_free</span><span class="p">(</span><span class="n">model_path</span><span class="p">)</span>
-            <span class="n">pytorch_model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">export</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span><span class="o">.</span><span class="n">module</span><span class="p">()</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">_load_by_pickle_check</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
-            <span class="n">pytorch_model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">is_exported_model</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">Version</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"2.4"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">MlflowException</span><span class="p">(</span>
+                <span class="s2">"The model is exported by `torch.export` API. To load the model, "</span>
+                <span class="s2">"`torch` package version must be &gt;= 2.4"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_pickle_loading_allowed</span><span class="p">():</span>
+            <span class="n">_validate_pt2_archive_is_pickle_free</span><span class="p">(</span><span class="n">model_path</span><span class="p">)</span>
+        <span class="n">pytorch_model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">export</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span><span class="o">.</span><span class="n">module</span><span class="p">()</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="c1"># load the model as an eager model.</span>
-            <span class="n">_load_by_pickle_check</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
-            <span class="n">pytorch_model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-            <span class="c1"># If fails, assume the model as a scripted model</span>
-            <span class="c1"># `torch.jit.load` does not accept `pickle_module`.</span>
-            <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"pickle_module"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-            <span class="n">pytorch_model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">jit</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">_load_by_pickle_check</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">pytorch_model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">is_exported_model</span><span class="p">:</span>
         <span class="n">pytorch_model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
@@ -1368,12 +1349,9 @@
     <span class="c1"># `False` to `True`. this can cause pickle deserialization errors when loading</span>
     <span class="c1"># models, unless the model classes have been explicitly marked as safe using</span>
     <span class="c1"># `torch.serialization.add_safe_globals()`</span>
-    <span class="k">if</span> <span class="n">Version</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"2.6.0"</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">_PyTorchWrapper</span><span class="p">(</span>
-            <span class="n">_load_model</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span> <span class="n">weights_only</span><span class="o">=</span><span class="n">weights_only</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span>
-        <span class="p">)</span>
-
-    <span class="k">return</span> <span class="n">_PyTorchWrapper</span><span class="p">(</span><span class="n">_load_model</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_PyTorchWrapper</span><span class="p">(</span>
+        <span class="n">_load_model</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span> <span class="n">weights_only</span><span class="o">=</span><span class="n">weights_only</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span>
+    <span class="p">)</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">_PyTorchWrapper</span><span class="p">:</span>
@@ -1627,8 +1605,7 @@
 <span class="sd">            new model version of the registered model with this name. The registered model is</span>
 <span class="sd">            created if it does not already exist.</span>
 <span class="sd">        extra_tags: A dictionary of extra tags to set on each managed run created by autologging.</span>
-<span class="sd">        checkpoint: Enable automatic model checkpointing, this feature only supports</span>
-<span class="sd">            pytorch-lightning &gt;= 1.6.0.</span>
+<span class="sd">        checkpoint: Enable automatic model checkpointing.</span>
 <span class="sd">        checkpoint_monitor: In automatic model checkpointing, the metric name to monitor if</span>
 <span class="sd">            you set `model_checkpoint_save_best_only` to True.</span>
 <span class="sd">        checkpoint_mode: one of {"min", "max"}. In automatic model checkpointing,</span>
@@ -1898,7 +1875,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

@@ -8,6 +8,7 @@
 - [MLflow: AI Engineering Platform for LLMs and Agents](/docs/latest/genai.md): Ship AI agents and LLM apps to production with MLflow's observability, evaluation, prompt management, AI Gateway, and 100+ integrations.
 - [Ground Truth Expectations](/docs/latest/genai/assessments/expectations.md): Define and log ground truth expectations in MLflow to establish reference outputs for evaluating LLM and AI agent quality.
 - [Feedback Collection](/docs/latest/genai/assessments/feedback.md): Collect and log feedback from human reviewers, AI judges, and automated rules to evaluate LLM and AI agent performance in MLflow.
+- [Moving from Labeling Sessions to Review Queues](/docs/latest/genai/assessments/labeling-sessions-to-review-queues.md): Move labeling session code on Databricks to review queues. Migrate existing sessions, find the review queue call for each labeling session call, and see what works differently.
 - [Review Queues](/docs/latest/genai/assessments/review-queues.md): Organize traces into review queues, assign them to human reviewers, and collect structured feedback and ground-truth annotations in the MLflow UI.
 - [Evaluation Dataset Concepts](/docs/latest/genai/concepts/evaluation-datasets.md): Learn about MLflow Evaluation Datasets for organizing and managing test data for LLM applications and AI agents.
 - [Expectation Concepts](/docs/latest/genai/concepts/expectations.md): Learn about MLflow Expectations for defining ground truth and desired outputs to evaluate LLM and AI agent performance.
@@ -96,7 +97,7 @@
 - [Create and Manage LLM Connections](/docs/latest/genai/governance/ai-gateway/api-keys/create-and-manage.md): Centrally store and manage LLM provider API keys in MLflow AI Gateway. Create reusable, encrypted credentials to share securely across multiple endpoints.
 - [Encryption & Rotation](/docs/latest/genai/governance/ai-gateway/api-keys/key-rotation.md): Secure LLM provider credentials in MLflow AI Gateway with encryption and seamless key rotation. Learn best practices for updating API keys without service disruption.
 - [Performance & Benchmarks](/docs/latest/genai/governance/ai-gateway/benchmarks.md): The MLflow AI Gateway is designed to add minimal overhead over a direct LLM call. The gateway handles
-- [Budget Alerts & Limits](/docs/latest/genai/governance/ai-gateway/budget-alerts-limits.md): Control AI Gateway spending with budget policies. Set daily, weekly, or monthly cost thresholds to trigger webhook alerts or block requests when LLM spend exceeds limits.
+- [Budget Alerts & Limits](/docs/latest/genai/governance/ai-gateway/budget-alerts-limits.md): Control AI Gateway spending with budget policies. Set cost thresholds over windows from minutes to months to trigger webhook alerts or block requests when LLM spend exceeds limits.
 - [Coding Agents & Long-Running Agents](/docs/latest/genai/governance/ai-gateway/coding-agents.md): Use Claude Code, OpenAI Codex, Gemini CLI, and Hermes Agent with the MLflow AI Gateway for centralized observability and governance.
 - [Claude Code + MLflow AI Gateway](/docs/latest/genai/governance/ai-gateway/coding-agents/claude-code.md): Use Claude Code with the MLflow AI Gateway to get centralized observability while authenticating with your own Anthropic subscription.
 - [OpenAI Codex + MLflow AI Gateway](/docs/latest/genai/governance/ai-gateway/coding-agents/codex.md): Use OpenAI Codex with the MLflow AI Gateway to get centralized observability while authenticating with your own OpenAI subscription.
@@ -297,7 +298,6 @@
 - [MLflow Model Registry](/docs/latest/ml/model-registry.md): Version, stage, and manage ML model lifecycle with MLflow's centralized model registry.
 - [Model Registry Tutorials](/docs/latest/ml/model-registry/tutorial.md): Explore the full functionality of the Model Registry in this tutorial — from registering a model and inspecting its structure, to loading a specific model version for further use.
 - [Model Registry Workflows](/docs/latest/ml/model-registry/workflow.md): This guide walks you through using the MLflow Model Registry via both the UI and API. Learn how to register models, manage versions, apply aliases and tags, and organize your models for deployment.
-- [MLflow Plugins](/docs/latest/ml/plugins.md): Extend MLflow with custom plugins for tracking backends, artifact storage, model deployment, and more.
 - [MLflow Projects](/docs/latest/ml/projects.md): Package and reproduce ML code with MLflow Projects for portable, shareable experiment workflows.
 - [Search Experiments](/docs/latest/ml/search/search-experiments.md): and MlflowClient.search_experiments()
 - [Search Logged Models](/docs/latest/ml/search/search-models.md): This guide will walk you through how to search for logged models in MLflow using both the MLflow UI and Python API. This resource will be valuable if you're interested in querying specific models based on their metrics, params, tags, or model metadata.
@@ -333,19 +333,22 @@
 - [MLflow XGBoost Integration](/docs/latest/ml/traditional-ml/xgboost.md): Log, track, and deploy XGBoost models with MLflow. Autologging for gradient-boosted models with feature importance, metrics, and model versioning.
 - [Tutorials and Examples](/docs/latest/ml/tutorials-and-examples.md): Hands-on tutorials and examples for MLflow experiment tracking, model deployment, and ML lifecycle management.
 - [Search the documentation](/docs/latest/search.md)
-- [Self-Hosting MLflow](/docs/latest/self-hosting.md): Deploy and manage your own MLflow instance. Open-source, vendor-neutral MLOps and LLMOps platform for experiment tracking, model registry, and LLM observability.
+- [Self-Hosting MLflow](/docs/latest/self-hosting.md): Self-host MLflow, the open source AI engineering platform, on your own infrastructure — LLM tracing, evaluation, prompt management, the AI Gateway, and classic experiment tracking and model registry with Docker, Kubernetes, or any cloud.
 - [Artifact Stores](/docs/latest/self-hosting/architecture/artifact-store.md): The artifact store is a core component in MLflow Tracking where MLflow stores (typically large) artifacts
 - [Backend Stores](/docs/latest/self-hosting/architecture/backend-store.md): The backend store is a core component in MLflow that stores metadata for
 - [Architecture Overview](/docs/latest/self-hosting/architecture/overview.md): MLflow's architecture is simple yet flexible. Whether your needs are for local solo development or production-scale deployment, you can choose the right components and backend options to fit your needs.
+- [Flexible Trace Storage](/docs/latest/self-hosting/architecture/trace-store.md): MLflow Tracing supports pluggable trace stores so you can choose where trace data lives without
 - [MLflow Tracking Server](/docs/latest/self-hosting/architecture/tracking-server.md): MLflow tracking server is a stand-alone HTTP server that serves multiple REST API endpoints for tracking runs/experiments.
 - [Deploying MLflow to cloud](/docs/latest/self-hosting/deploy-to-cloud.md): This section covers deploying MLflow to major cloud providers.
 - [Deploying MLflow to AWS](/docs/latest/self-hosting/deploy-to-cloud/aws.md): MLflow core components include:
 - [Deploying MLflow to Azure](/docs/latest/self-hosting/deploy-to-cloud/azure.md): MLflow core components include:
 - [Deploying MLflow to Google Cloud platform](/docs/latest/self-hosting/deploy-to-cloud/gcp.md): MLflow core components include:
+- [Docker Compose Deployment](/docs/latest/self-hosting/docker-compose.md): Run a self-hosted MLflow server with a PostgreSQL backend store and S3-compatible artifact storage using the Docker Compose bundle in the MLflow repository.
 - [Run code-based scorers in job containers](/docs/latest/self-hosting/job-containers.md): Set up a self-hosted MLflow server to run code-based scorers in Docker job containers without network access, for automatic evaluation.
 - [Kubernetes Helm Deployment](/docs/latest/self-hosting/kubernetes-helm.md): Deploy MLflow on Kubernetes using the official Helm chart. Covers quick-start, production configuration, TLS, Ingress, Prometheus metrics, and more.
 - [Migrate from File Store to Database](/docs/latest/self-hosting/migrate-from-file-store.md): If you have existing data in a file-based backend (./mlruns), you can migrate it to a database using the built-in migration command.
 - [How to Upgrade MLflow](/docs/latest/self-hosting/migration.md): MLflow evolves rapidly to provide new features and improve the framework. This document outlines the steps to upgrade self-hosted MLflow servers to the latest version.
+- [MLflow Plugins](/docs/latest/self-hosting/plugins.md): Extend MLflow with custom plugins for tracking backends, artifact storage, model deployment, and more.
 - [Authentication with Username and Password](/docs/latest/self-hosting/security/basic-http-auth.md): MLflow supports basic HTTP authentication to enable access control over experiments, registered models, and scorers.
 - [Custom Authentication](/docs/latest/self-hosting/security/custom.md): MLflow's authentication system is designed to be extensible. You can use custom authentication methods through plugins or pluggable functions.
 - [Kubernetes Authentication](/docs/latest/self-hosting/security/kubernetes.md): MLflow includes built-in request auth providers for Kubernetes environments. These providers automatically add authorization headers to outgoing MLflow client requests using Kubernetes credentials.

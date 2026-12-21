@@ -33,7 +33,7 @@ pip install mlflow boto3
 * Local (pip)
 * Local (docker)
 
-If you have a local Python environment >= 3.10, you can start the MLflow server locally using the `mlflow` CLI command.
+If you have a local Python environment >= 3.11, you can start the MLflow server locally using the `mlflow` CLI command.
 
 bash
 

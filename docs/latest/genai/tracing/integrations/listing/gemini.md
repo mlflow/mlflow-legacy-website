@@ -42,7 +42,7 @@ npm install @mlflow/gemini @google/generative-ai
 * Local (pip)
 * Local (docker)
 
-If you have a local Python environment >= 3.10, you can start the MLflow server locally using the `mlflow` CLI command.
+If you have a local Python environment >= 3.11, you can start the MLflow server locally using the `mlflow` CLI command.
 
 bash
 
@@ -165,7 +165,7 @@ MLflow supports automatic tracing for the following Gemini APIs:
 
 | Text Generation | Chat | Function Calling | Streaming | Async    | Image | Video |
 | --------------- | ---- | ---------------- | --------- | -------- | ----- | ----- |
-| ✅              | ✅   | ✅               | -         | ✅ (\*1) | -     | -     |
+| ✅              | ✅   | ✅               | ✅        | ✅ (\*1) | -     | -     |
 
 (\*1) Async support was added in MLflow 3.2.0.
 
@@ -275,6 +275,24 @@ response = chat.send_message("Okay, how about a more detailed explanation to a h
 
 print(response.text)
 ```
+
+## Streaming[​](#streaming "Direct link to Streaming")
+
+MLflow supports tracing streaming calls to the Gemini SDK, including `generate_content_stream` and `send_message_stream` (Python only). The generated trace shows the aggregated output message in the `Chat` tab, while the individual chunks are displayed in the `Events` tab.
+
+python
+
+```
+for chunk in client.models.generate_content_stream(
+
+    model="gemini-1.5-flash", contents="Write a short poem about the sea."
+
+):
+
+    print(chunk.text, end="")
+```
+
+If you stop reading the stream early, the trace is still logged with the chunks received so far.
 
 ## Async[​](#async "Direct link to Async")
 

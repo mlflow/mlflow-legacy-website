@@ -138,7 +138,7 @@ The admin UI uses **Platform Admin** for the first tier and **Workspace Manager*
 
 ### Direct grants without a role[​](#direct-grants-without-a-role "Direct link to Direct grants without a role")
 
-For the one-user one-resource case, you don't need to author a single-user role. Each user has a reserved per-user role that holds their direct grants; the `grant_user_permission` / `revoke_user_permission` APIs and the admin UI's *Direct permissions* section write to it directly. From an operator's perspective it's one call or one form field - the reserved role is an implementation detail you never touch.
+For the one-user one-resource case, you don't need to author a single-user role. Each user has a reserved per-user role that holds their direct grants; the `grant_user_permission` / `revoke_user_permission` APIs and the admin UI's *Direct permissions* section write to it directly. From an operator's perspective it's one call or one form field - the reserved role is an implementation detail you never touch. The role API refuses to add or change grants on a reserved per-user role, to rename it, or to assign it to anyone but its owner; removing its grants or assignments through the role API still works. Assignments of a reserved per-user role to other users made before this restriction stay in effect until removed; after upgrading, audit them and unassign non-owners through the role API. To change a workspace grant held by a reserved per-user role, grant it through a named role and remove the old row through the role API.
 
 **Admin UI:** `/admin` → **Users** → click the user → **Edit access** → in the *Direct permissions* section, add the `(resource, permission)` grant → review → apply.
 

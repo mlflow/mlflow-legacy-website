@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -249,38 +249,15 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">TypedDict</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">uuid</span><span class="w"> </span><span class="kn">import</span> <span class="n">uuid4</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">packaging.version</span><span class="w"> </span><span class="kn">import</span> <span class="n">Version</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_installed_version</span>
-
 <span class="k">try</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.messages</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnyMessage</span><span class="p">,</span> <span class="n">BaseMessage</span><span class="p">,</span> <span class="n">convert_to_messages</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.runnables</span><span class="w"> </span><span class="kn">import</span> <span class="n">RunnableConfig</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.runnables.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">Input</span>
-
-    <span class="k">try</span><span class="p">:</span>
-        <span class="c1"># LangGraph &gt;= 0.3</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.prebuilt</span><span class="w"> </span><span class="kn">import</span> <span class="n">ToolNode</span>
-    <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="c1"># If LangGraph 0.3.x is installed but langgraph_prebuilt is not,</span>
-        <span class="c1"># show a friendlier error message</span>
-        <span class="n">langgraph_version</span> <span class="o">=</span> <span class="n">get_installed_version</span><span class="p">(</span><span class="s2">"langgraph"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">langgraph_version</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">langgraph_version</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"0.3.0"</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
-                <span class="s2">"Please install `langgraph-prebuilt&gt;=0.1.2` to use MLflow LangGraph ChatAgent "</span>
-                <span class="s2">"helpers with LangGraph 0.3.x.</span><span class="se">\n</span><span class="s2">"</span>
-                <span class="s2">"If you already have the proper versions installed, please try running "</span>
-                <span class="s2">"`pip install --force-reinstall langgraph`. This is a known issue. See: "</span>
-                <span class="s2">"https://github.com/langchain-ai/langgraph/issues/3662"</span>
-            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
-
-        <span class="c1"># LangGraph &lt; 0.3</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.prebuilt.tool_node</span><span class="w"> </span><span class="kn">import</span> <span class="n">ToolNode</span>
-
+    <span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.prebuilt</span><span class="w"> </span><span class="kn">import</span> <span class="n">ToolNode</span>
 <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
-        <span class="s2">"Please install `langchain&gt;=0.2.17` and `langgraph&gt;=0.2.0` to use LangGraph ChatAgent"</span>
-        <span class="s2">"helpers."</span>
+        <span class="s2">"Please install `langchain`, `langgraph`, and `langgraph-prebuilt` to use LangGraph "</span>
+        <span class="s2">"ChatAgent helpers."</span>
     <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
 
 
@@ -354,7 +331,7 @@
 
 <span class="sd">    **LangGraph ChatAgent Example**</span>
 
-<span class="sd">    This example has been tested to work with LangGraph 0.2.70.</span>
+<span class="sd">    This example targets LangGraph 1.0.6 and later.</span>
 
 <span class="sd">    Step 1: Create the LangGraph Agent</span>
 
@@ -641,7 +618,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -296,9 +296,10 @@
     <span class="n">INVALID_PARAMETER_VALUE</span><span class="p">,</span>
     <span class="n">RESOURCE_DOES_NOT_EXIST</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.store.tracking</span><span class="w"> </span><span class="kn">import</span> <span class="n">SEARCH_MAX_RESULTS_DEFAULT</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.store.tracking</span><span class="w"> </span><span class="kn">import</span> <span class="n">SEARCH_MAX_RESULTS_DEFAULT</span><span class="p">,</span> <span class="n">SEARCH_MAX_RESULTS_THRESHOLD</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.telemetry.events</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutologgingEvent</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.telemetry.track</span><span class="w"> </span><span class="kn">import</span> <span class="n">_record_event</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tracing.databricks</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_default_trace_location</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tracing.provider</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">_get_trace_exporter</span><span class="p">,</span>
 <span class="p">)</span>
@@ -306,6 +307,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tracking._tracking_service.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">_resolve_tracking_uri</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tracking._uc_upsell</span><span class="w"> </span><span class="kn">import</span> <span class="n">show_existing_experiment_upsell</span><span class="p">,</span> <span class="n">show_new_experiment_upsell</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_results_from_paginated_fn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.annotations</span><span class="w"> </span><span class="kn">import</span> <span class="n">experimental</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.async_logging.run_operations</span><span class="w"> </span><span class="kn">import</span> <span class="n">RunOperations</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.autologging_utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">AUTOLOGGING_CONF_KEY_IS_GLOBALLY_CONFIGURED</span><span class="p">,</span>
@@ -326,12 +328,14 @@
     <span class="n">MLFLOW_DATABRICKS_SGC_RESUME_RUN_JOB_RUN_ID_PREFIX</span><span class="p">,</span>
     <span class="n">MLFLOW_DATASET_CONTEXT</span><span class="p">,</span>
     <span class="n">MLFLOW_EXPERIMENT_DATABRICKS_TRACE_DESTINATION_PATH</span><span class="p">,</span>
+    <span class="n">MLFLOW_EXPERIMENT_KIND</span><span class="p">,</span>
     <span class="n">MLFLOW_EXPERIMENT_PRIMARY_METRIC_GREATER_IS_BETTER</span><span class="p">,</span>
     <span class="n">MLFLOW_EXPERIMENT_PRIMARY_METRIC_NAME</span><span class="p">,</span>
     <span class="n">MLFLOW_MODEL_IS_EXTERNAL</span><span class="p">,</span>
     <span class="n">MLFLOW_PARENT_RUN_ID</span><span class="p">,</span>
     <span class="n">MLFLOW_RUN_NAME</span><span class="p">,</span>
     <span class="n">MLFLOW_RUN_NOTE</span><span class="p">,</span>
+    <span class="n">ExperimentKind</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.thread_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadLocalVariable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.time</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_current_time_millis</span>
@@ -459,15 +463,16 @@
                 <span class="k">try</span><span class="p">:</span>
                     <span class="n">experiment_id</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">create_experiment</span><span class="p">(</span><span class="n">experiment_name</span><span class="p">)</span>
                 <span class="k">except</span> <span class="n">MlflowException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">error_code</span> <span class="o">==</span> <span class="s2">"RESOURCE_ALREADY_EXISTS"</span><span class="p">:</span>
-                        <span class="c1"># NB: If two simultaneous processes attempt to set the same experiment</span>
-                        <span class="c1"># simultaneously, a race condition may be encountered here wherein</span>
-                        <span class="c1"># experiment creation fails</span>
-                        <span class="k">return</span> <span class="n">client</span><span class="o">.</span><span class="n">get_experiment_by_name</span><span class="p">(</span><span class="n">experiment_name</span><span class="p">)</span>
-                    <span class="k">raise</span>
-
-                <span class="n">experiment</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_experiment</span><span class="p">(</span><span class="n">experiment_id</span><span class="p">)</span>
-                <span class="n">is_newly_created</span> <span class="o">=</span> <span class="kc">True</span>
+                    <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">error_code</span> <span class="o">!=</span> <span class="s2">"RESOURCE_ALREADY_EXISTS"</span><span class="p">:</span>
+                        <span class="k">raise</span>
+                    <span class="c1"># NB: If two simultaneous processes attempt to set the same experiment,</span>
+                    <span class="c1"># creation fails in all but one of them. Use the experiment created by the</span>
+                    <span class="c1"># other process and fall through so that it is still validated and set as</span>
+                    <span class="c1"># the active experiment below.</span>
+                    <span class="n">experiment</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_experiment_by_name</span><span class="p">(</span><span class="n">experiment_name</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">experiment</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_experiment</span><span class="p">(</span><span class="n">experiment_id</span><span class="p">)</span>
+                    <span class="n">is_newly_created</span> <span class="o">=</span> <span class="kc">True</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">experiment</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_experiment</span><span class="p">(</span><span class="n">experiment_id</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">experiment</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -604,6 +609,84 @@
         <span class="n">location</span><span class="o">=</span><span class="n">resolved</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">resolved</span>
+
+
+<div class="viewcode-block" id="set_agent"><a class="viewcode-back" href="../../../python_api/mlflow.html#mlflow.set_agent">[docs]</a><span class="nd">@experimental</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="s2">"3.19.0"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">set_agent</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">experiment_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">trace_location</span><span class="p">:</span> <span class="n">UnityCatalog</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="c1"># Returns nothing for now, so that an object representing the agent can be returned later</span>
+    <span class="c1"># without breaking callers.</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Set the experiment of a GenAI agent or application as the active experiment. This works like</span>
+<span class="sd">    :py:func:`mlflow.set_experiment` and additionally:</span>
+
+<span class="sd">    - Marks the experiment as a GenAI experiment, so the MLflow UI opens it with the GenAI views.</span>
+<span class="sd">    - On Databricks, stores traces in Unity Catalog. If ``trace_location`` is not specified and</span>
+<span class="sd">      the experiment is not linked to a trace location yet, the experiment is linked to the</span>
+<span class="sd">      location returned by :py:func:`mlflow.tracing.get_default_trace_location`. If there is no</span>
+<span class="sd">      such location, traces are stored in the experiment.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        name: Case sensitive name of the agent's experiment. If an experiment with this name does</span>
+<span class="sd">            not exist, a new experiment is created. On Databricks, the name must be an absolute</span>
+<span class="sd">            workspace path, for example ``"/Users/&lt;username&gt;/my-agent"``.</span>
+<span class="sd">        experiment_id: ID of the agent's experiment. Cannot be specified together with ``name``.</span>
+<span class="sd">        trace_location: Optional UC trace location to link to the experiment. Must be an instance</span>
+<span class="sd">            of ``mlflow.entities.trace_location.UnityCatalog(...)``. Only supported with a</span>
+<span class="sd">            Databricks tracking URI.</span>
+
+<span class="sd">    .. code-block:: python</span>
+<span class="sd">        :test:</span>
+<span class="sd">        :caption: Example</span>
+
+<span class="sd">        import mlflow</span>
+
+<span class="sd">        mlflow.set_agent(name="my-agent")</span>
+
+
+<span class="sd">        @mlflow.trace</span>
+<span class="sd">        def answer(question: str) -&gt; str:</span>
+<span class="sd">            return f"You asked: {question}"</span>
+
+
+<span class="sd">        # The trace is logged to the "my-agent" experiment.</span>
+<span class="sd">        answer("What is MLflow?")</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="n">experiment_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">MlflowException</span><span class="o">.</span><span class="n">invalid_parameter_value</span><span class="p">(</span>
+            <span class="s2">"Must specify exactly one of: `name` or `experiment_id`."</span>
+        <span class="p">)</span>
+
+    <span class="n">tracking_uri</span> <span class="o">=</span> <span class="n">_resolve_tracking_uri</span><span class="p">()</span>
+    <span class="n">client</span> <span class="o">=</span> <span class="n">TrackingServiceClient</span><span class="p">(</span><span class="n">tracking_uri</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">trace_location</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">is_databricks_uri</span><span class="p">(</span><span class="n">tracking_uri</span><span class="p">):</span>
+        <span class="n">existing</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">client</span><span class="o">.</span><span class="n">get_experiment_by_name</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">experiment_id</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="n">client</span><span class="o">.</span><span class="n">get_experiment</span><span class="p">(</span><span class="n">experiment_id</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="c1"># An experiment that is already linked keeps its trace location, and passing a</span>
+        <span class="c1"># different one to `set_experiment` would fail.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">existing</span> <span class="ow">and</span> <span class="n">MLFLOW_EXPERIMENT_DATABRICKS_TRACE_DESTINATION_PATH</span> <span class="ow">in</span> <span class="n">existing</span><span class="o">.</span><span class="n">tags</span><span class="p">):</span>
+            <span class="n">trace_location</span> <span class="o">=</span> <span class="n">get_default_trace_location</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">trace_location</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">_logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                    <span class="s2">"No default Unity Catalog trace location is available, so traces will be "</span>
+                    <span class="s2">"stored in the experiment. Specify `trace_location` to store them in "</span>
+                    <span class="s2">"Unity Catalog."</span>
+                <span class="p">)</span>
+
+    <span class="n">experiment</span> <span class="o">=</span> <span class="n">set_experiment</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">experiment_id</span><span class="p">,</span> <span class="n">trace_location</span><span class="o">=</span><span class="n">trace_location</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">experiment</span><span class="o">.</span><span class="n">tags</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">MLFLOW_EXPERIMENT_KIND</span><span class="p">)</span> <span class="o">!=</span> <span class="n">ExperimentKind</span><span class="o">.</span><span class="n">GENAI_DEVELOPMENT</span><span class="p">:</span>
+        <span class="n">client</span><span class="o">.</span><span class="n">set_experiment_tag</span><span class="p">(</span>
+            <span class="n">experiment</span><span class="o">.</span><span class="n">experiment_id</span><span class="p">,</span> <span class="n">MLFLOW_EXPERIMENT_KIND</span><span class="p">,</span> <span class="n">ExperimentKind</span><span class="o">.</span><span class="n">GENAI_DEVELOPMENT</span><span class="o">.</span><span class="n">value</span>
+        <span class="p">)</span></div>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_set_experiment_primary_metric</span><span class="p">(</span>
@@ -3322,11 +3405,16 @@
     <span class="n">models</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">page_token</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">page_size</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="kc">None</span>
+            <span class="k">if</span> <span class="n">max_results</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="nb">min</span><span class="p">(</span><span class="n">max_results</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">models</span><span class="p">),</span> <span class="n">SEARCH_MAX_RESULTS_THRESHOLD</span><span class="p">)</span>
+        <span class="p">)</span>
         <span class="n">logged_models_page</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">search_logged_models</span><span class="p">(</span>
             <span class="n">experiment_ids</span><span class="o">=</span><span class="n">experiment_ids</span><span class="p">,</span>
             <span class="n">filter_string</span><span class="o">=</span><span class="n">filter_string</span><span class="p">,</span>
             <span class="n">datasets</span><span class="o">=</span><span class="n">datasets</span><span class="p">,</span>
-            <span class="n">max_results</span><span class="o">=</span><span class="n">max_results</span><span class="p">,</span>
+            <span class="n">max_results</span><span class="o">=</span><span class="n">page_size</span><span class="p">,</span>
             <span class="n">order_by</span><span class="o">=</span><span class="n">order_by</span><span class="p">,</span>
             <span class="n">page_token</span><span class="o">=</span><span class="n">page_token</span><span class="p">,</span>
         <span class="p">)</span>
@@ -4468,7 +4556,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

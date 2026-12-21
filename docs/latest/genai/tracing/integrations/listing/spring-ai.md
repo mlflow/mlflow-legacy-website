@@ -162,9 +162,9 @@ spring.ai.chat.observations.include-completion=true
 management.tracing.sampling.probability=1.0
 ```
 
-## Step 2: Start the MLflow Tracking Server[​](#step-2-start-the-mlflow-tracking-server "Direct link to Step 2: Start the MLflow Tracking Server")
+## Step 2: Start the MLflow server[​](#step-2-start-the-mlflow-server "Direct link to Step 2: Start the MLflow server")
 
-Start the MLflow Tracking Server:
+Start the MLflow server:
 
 bash
 

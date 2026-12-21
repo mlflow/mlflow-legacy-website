@@ -48,6 +48,10 @@ Alternatively, if you already have a local MLflow instance running, click the **
 
 ![MLflow GenAI Demo UI](/docs/latest/images/llms/demo/demo.png)
 
+Select **AI Registry** in the sidebar, then open **Skills** or **MCP** to explore the sample entries in the workspace registries. The Python Style skill and Support Knowledge Base MCP server each have active and draft versions to inspect. The MCP entries include sample tool definitions for browsing and version comparison. Their placeholder access endpoints let you preview connection instructions.
+
+When you load demo data on an existing MLflow server that serves artifacts, open `claude-code-tracing-setup` in the Skills registry and select `SKILL.md` under **Files** to preview the setup steps.
+
 ## Next steps[​](#next-steps "Direct link to Next steps")
 
 Once you've explored the demo, get started with your own MLflow environment:

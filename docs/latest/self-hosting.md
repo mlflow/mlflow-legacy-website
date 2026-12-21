@@ -1,8 +1,10 @@
 # Self-Hosting MLflow
 
-> #### ***The most vendor-neutral MLOps/LLMOps platform in the world.***[​](#the-most-vendor-neutral-mlopsllmops-platform-in-the-world "Direct link to the-most-vendor-neutral-mlopsllmops-platform-in-the-world")
+> #### ***The complete open source AI engineering platform, on your own infrastructure.***[​](#the-complete-open-source-ai-engineering-platform-on-your-own-infrastructure "Direct link to the-complete-open-source-ai-engineering-platform-on-your-own-infrastructure")
 
 MLflow is fully open-source. Thousands of users and organizations run their own MLflow instances to meet their specific needs. Being open-source and trusted by the popular cloud providers, MLflow is the best choice for teams/organizations that worry about vendor lock-in.
+
+Everything runs self-hosted: [LLM tracing and observability](/docs/latest/genai/tracing.md), [evaluation with LLM judges](/docs/latest/genai/eval-monitor.md), [prompt management](/docs/latest/genai/prompt-registry.md), the [AI Gateway](/docs/latest/genai/governance/ai-gateway.md), and classic [experiment tracking](/docs/latest/ml/tracking.md) and [model registry](/docs/latest/ml/model-registry.md). For an introduction to self-hosting options — from a one-command local server to Docker, Kubernetes, and cloud deployments — see [Self-Hosting MLflow](https://mlflow.org/self-hosting) on mlflow\.org.
 
 Default Storage Backend Change
 
@@ -71,7 +73,7 @@ For production deployments or custom backend configurations, see [Backend Store]
 
 ### Docker Compose[​](#docker-compose "Direct link to Docker Compose")
 
-The MLflow repository includes a ready-to-run Compose project under `docker-compose/` that provisions MLflow, PostgreSQL, and [RustFS](https://github.com/rustfs/rustfs).
+The MLflow repository includes a ready-to-run Compose project under `docker-compose/` that provisions MLflow, PostgreSQL, and [RustFS](https://github.com/rustfs/rustfs). See the [Docker Compose Deployment guide](/docs/latest/self-hosting/docker-compose.md) for step-by-step instructions and configuration options.
 
 bash
 
@@ -86,8 +88,6 @@ docker compose up -d
 
 # Open http://localhost:5000 in your browser to view the UI.
 ```
-
-Read the instructions [here](https://github.com/mlflow/mlflow/tree/master/docker-compose) for more details and configuration options for the docker compose bundle.
 
 ### Kubernetes[​](#kubernetes "Direct link to Kubernetes")
 

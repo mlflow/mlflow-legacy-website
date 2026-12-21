@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -252,9 +252,57 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">ConfigDict</span><span class="p">,</span> <span class="n">Field</span><span class="p">,</span> <span class="n">model_serializer</span>
 
 
+<div class="viewcode-block" id="CacheControl"><a class="viewcode-back" href="../../../python_api/mlflow.types.html#mlflow.types.chat.CacheControl">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">CacheControl</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Marks the end of a prompt prefix that the provider should cache (prompt caching).</span>
+
+<span class="sd">    Uses the shape of Anthropic's ``cache_control`` field:</span>
+<span class="sd">    https://docs.claude.com/en/docs/build-with-claude/prompt-caching</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        type: The cache type. ``"ephemeral"`` is the only type.</span>
+<span class="sd">        ttl: How long the cache entry lives, e.g. ``"5m"`` (the default) or ``"1h"``. Not</span>
+<span class="sd">            checked here, so a value the provider does not accept gets the provider's own</span>
+<span class="sd">            error, and chat prompts saved with other values still load.</span>
+<span class="sd">    """</span>
+
+    <span class="nb">type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"ephemeral"</span><span class="p">]</span>
+    <span class="n">ttl</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="nd">@model_serializer</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"wrap"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_serialize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">handler</span><span class="p">):</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">handler</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ttl"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">data</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"ttl"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">data</span></div>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_drop_unset_cache_control</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+    <span class="c1"># Leave `cache_control` out when it is not set, so content parts without it serialize</span>
+    <span class="c1"># exactly as they did before the field existed.</span>
+    <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cache_control"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">data</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"cache_control"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">data</span>
+
+
 <div class="viewcode-block" id="TextContentPart"><a class="viewcode-back" href="../../../python_api/mlflow.types.html#mlflow.types.chat.TextContentPart">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">TextContentPart</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A text content part.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        type: Always ``"text"``.</span>
+<span class="sd">        text: The text.</span>
+<span class="sd">        cache_control: Optional prompt caching marker. Providers that support prompt caching</span>
+<span class="sd">            cache the prompt up to and including this part. Other providers never receive it.</span>
+<span class="sd">    """</span>
+
     <span class="nb">type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span>
-    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span></div>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">cache_control</span><span class="p">:</span> <span class="n">CacheControl</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="nd">@model_serializer</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"wrap"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_serialize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">handler</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">_drop_unset_cache_control</span><span class="p">(</span><span class="n">handler</span><span class="p">(</span><span class="bp">self</span><span class="p">))</span></div>
 
 
 <div class="viewcode-block" id="ImageUrl"><a class="viewcode-back" href="../../../python_api/mlflow.types.html#mlflow.types.chat.ImageUrl">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">ImageUrl</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
@@ -276,8 +324,23 @@
 
 
 <div class="viewcode-block" id="ImageContentPart"><a class="viewcode-back" href="../../../python_api/mlflow.types.html#mlflow.types.chat.ImageContentPart">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">ImageContentPart</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    An image content part.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        type: Always ``"image_url"``.</span>
+<span class="sd">        image_url: The image.</span>
+<span class="sd">        cache_control: Optional prompt caching marker, as on</span>
+<span class="sd">            :py:class:`TextContentPart &lt;mlflow.types.chat.TextContentPart&gt;`.</span>
+<span class="sd">    """</span>
+
     <span class="nb">type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"image_url"</span><span class="p">]</span>
-    <span class="n">image_url</span><span class="p">:</span> <span class="n">ImageUrl</span></div>
+    <span class="n">image_url</span><span class="p">:</span> <span class="n">ImageUrl</span>
+    <span class="n">cache_control</span><span class="p">:</span> <span class="n">CacheControl</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="nd">@model_serializer</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"wrap"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_serialize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">handler</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">_drop_unset_cache_control</span><span class="p">(</span><span class="n">handler</span><span class="p">(</span><span class="bp">self</span><span class="p">))</span></div>
 
 
 <div class="viewcode-block" id="InputAudio"><a class="viewcode-back" href="../../../python_api/mlflow.types.html#mlflow.types.chat.InputAudio">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">InputAudio</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
@@ -410,7 +473,11 @@
     <span class="c1"># parameter is reduced to a bare `{"type": "object"}` and the model can only</span>
     <span class="c1"># guess its fields (e.g. Gemini returns `{}` for it).</span>
     <span class="n">properties</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ParamProperty</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">required</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span></div>
+    <span class="n">required</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># Recursive for the same reason as `items`. Pydantic renders `Optional[T]` as</span>
+    <span class="c1"># `anyOf: [T, {"type": "null"}]`, so without this an optional parameter loses</span>
+    <span class="c1"># its type and shape.</span>
+    <span class="n">anyOf</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ParamProperty</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span></div>
 
 
 <div class="viewcode-block" id="FunctionParams"><a class="viewcode-back" href="../../../python_api/mlflow.types.html#mlflow.types.chat.FunctionParams">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">FunctionParams</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
@@ -646,7 +713,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

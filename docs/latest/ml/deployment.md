@@ -57,9 +57,9 @@ MLflow offers support for a variety of deployment targets. For detailed informat
 
 [Modal is a serverless cloud platform for AI/ML with on-demand GPU access (T4 to H200), auto-scaling, and one-command deployment via the mlflow-modal-deploy plugin.](/docs/latest/ml/deployment/deploy-model-to-modal.md)
 
-[Community Supported Targets](/docs/latest/ml/plugins.md)
+[Community Supported Targets](/docs/latest/self-hosting/plugins.md)
 
-[MLflow also supports more deployment targets such as Ray Serve, Redis AI, Torch Serve, Oracle Cloud Infrastructure (OCI), through community-supported plugins.](/docs/latest/ml/plugins.md)
+[MLflow also supports more deployment targets such as Ray Serve, Redis AI, Torch Serve, Oracle Cloud Infrastructure (OCI), through community-supported plugins.](/docs/latest/self-hosting/plugins.md)
 
 ## API References[​](#api-references "Direct link to API References")
 

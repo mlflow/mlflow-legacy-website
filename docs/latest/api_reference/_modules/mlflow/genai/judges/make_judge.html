@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../../index.html"/>
         <link rel="up" title="Module code" href="../../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -411,6 +411,12 @@
 <span class="sd">                        requests to the LLM provider will be routed through this URL.</span>
 <span class="sd">                        This is useful when LLM access must go through an internal gateway,</span>
 <span class="sd">                        security proxy, or custom API endpoint.</span>
+<span class="sd">                        For chat providers such as ``openai:/``, this can be either the full</span>
+<span class="sd">                        endpoint URL (e.g. ``http://localhost:11434/v1/chat/completions``) or</span>
+<span class="sd">                        an API base (e.g. ``http://localhost:11434/v1``). MLflow sends the</span>
+<span class="sd">                        request to the URL as given first; if that does not return a chat</span>
+<span class="sd">                        response, it retries with the provider's chat path appended and uses</span>
+<span class="sd">                        whichever URL answers for the rest of the process.</span>
 <span class="sd">                        Not supported for Databricks-backed models (including Databricks</span>
 <span class="sd">                        endpoints, the default managed judge model, or "databricks:/..."</span>
 <span class="sd">                        model URIs).</span>
@@ -438,9 +444,10 @@
 <span class="sd">        model_api: API route for the judge model. ``ModelAPI.DEFAULT`` uses Chat Completions</span>
 <span class="sd">                        for OpenAI and other chat providers, TypeSafe's System One API for</span>
 <span class="sd">                        ``typesafe:/`` models, and endpoint detection for ``gateway:/`` models.</span>
-<span class="sd">                        ``ModelAPI.DECISIONS`` explicitly selects OpenAI's Decision API or</span>
-<span class="sd">                        TypeSafe's System One API, according to the provider. Databricks System</span>
-<span class="sd">                        One model services use ``databricks:/&lt;catalog&gt;.&lt;schema&gt;.&lt;model&gt;`` with</span>
+<span class="sd">                        ``ModelAPI.DECISIONS`` explicitly selects OpenAI's Decision API,</span>
+<span class="sd">                        Gemini's Decisions API, or TypeSafe's System One API, according to</span>
+<span class="sd">                        the provider. Databricks System One model services use</span>
+<span class="sd">                        ``databricks:/&lt;catalog&gt;.&lt;schema&gt;.&lt;model&gt;`` with</span>
 <span class="sd">                        ``ModelAPI.DECISIONS`` and Databricks workspace authentication.</span>
 <span class="sd">                        Decision models return probabilities but no rationale and do not support</span>
 <span class="sd">                        ``{{ trace }}`` tool calling. ``ModelAPI.CHAT_COMPLETIONS`` requires</span>
@@ -592,7 +599,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

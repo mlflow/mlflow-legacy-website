@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../index.html"/>
         <link rel="up" title="Module code" href="../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -249,7 +249,6 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">posixpath</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
@@ -258,6 +257,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.entities.file_info</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileInfo</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">MlflowException</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.protos.databricks_pb2</span><span class="w"> </span><span class="kn">import</span> <span class="n">BAD_REQUEST</span><span class="p">,</span> <span class="n">INVALID_PARAMETER_VALUE</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.store.artifact.runs_artifact_repo</span><span class="w"> </span><span class="kn">import</span> <span class="n">RunsArtifactRepository</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tracking</span><span class="w"> </span><span class="kn">import</span> <span class="n">_get_store</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tracking.artifact_utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">_download_artifact_from_uri</span><span class="p">,</span>
@@ -306,7 +306,9 @@
 <span class="sd">            specified artifacts. If the directory does not exist, it is created. If</span>
 <span class="sd">            unspecified, the artifacts are downloaded to a new uniquely-named directory on</span>
 <span class="sd">            the local filesystem, unless the artifacts already exist on the local</span>
-<span class="sd">            filesystem, in which case their local path is returned directly.</span>
+<span class="sd">            filesystem, in which case their local path is returned directly. When ``run_id``</span>
+<span class="sd">            is specified, artifacts keep their path relative to the run's artifact root, so</span>
+<span class="sd">            ``artifact_path="a/b.txt"`` is downloaded to ``&lt;dst_path&gt;/a/b.txt``.</span>
 <span class="sd">        tracking_uri: The tracking URI to be used when downloading artifacts.</span>
 <span class="sd">        registry_uri: The registry URI to be used when downloading artifacts.</span>
 
@@ -332,14 +334,14 @@
             <span class="n">artifact_uri</span><span class="p">,</span> <span class="n">output_path</span><span class="o">=</span><span class="n">dst_path</span><span class="p">,</span> <span class="n">tracking_uri</span><span class="o">=</span><span class="n">tracking_uri</span><span class="p">,</span> <span class="n">registry_uri</span><span class="o">=</span><span class="n">registry_uri</span>
         <span class="p">)</span>
 
-    <span class="c1"># Use `runs:/&lt;run_id&gt;/&lt;artifact_path&gt;` to download both run and model (if exists) artifacts</span>
+    <span class="c1"># Use a `runs:/&lt;run_id&gt;` repository to download both run and model (if exists) artifacts.</span>
+    <span class="c1"># `artifact_path` is passed separately because embedding it in the URI would percent-decode</span>
+    <span class="c1"># it and treat `?` as the start of a query string.</span>
     <span class="k">if</span> <span class="n">run_id</span> <span class="ow">and</span> <span class="n">artifact_path</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">_download_artifact_from_uri</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"runs:/</span><span class="si">{</span><span class="n">posixpath</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run_id</span><span class="p">,</span><span class="w"> </span><span class="n">artifact_path</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-            <span class="n">output_path</span><span class="o">=</span><span class="n">dst_path</span><span class="p">,</span>
-            <span class="n">tracking_uri</span><span class="o">=</span><span class="n">tracking_uri</span><span class="p">,</span>
-            <span class="n">registry_uri</span><span class="o">=</span><span class="n">registry_uri</span><span class="p">,</span>
+        <span class="n">repo</span> <span class="o">=</span> <span class="n">RunsArtifactRepository</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"runs:/</span><span class="si">{</span><span class="n">run_id</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">tracking_uri</span><span class="o">=</span><span class="n">tracking_uri</span><span class="p">,</span> <span class="n">registry_uri</span><span class="o">=</span><span class="n">registry_uri</span>
         <span class="p">)</span>
+        <span class="k">return</span> <span class="n">repo</span><span class="o">.</span><span class="n">download_artifacts</span><span class="p">(</span><span class="n">artifact_path</span><span class="p">,</span> <span class="n">dst_path</span><span class="o">=</span><span class="n">dst_path</span><span class="p">)</span>
 
     <span class="n">artifact_path</span> <span class="o">=</span> <span class="n">artifact_path</span> <span class="k">if</span> <span class="n">artifact_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">""</span>
 
@@ -571,7 +573,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

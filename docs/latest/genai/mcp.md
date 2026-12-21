@@ -3,28 +3,42 @@
 info
 
 * This feature is experimental and may change in future releases.
-* MLflow 3.5.1 or newer is required.
+* Local stdio support requires MLflow 3.5.1 or newer.
 
-The MLflow Model Context Protocol (MCP) server enables AI applications and coding assistants to interact with MLflow traces programmatically. MCP is an open protocol that provides a standardized way for AI tools like Claude, VS Code extensions, and other language models to access external data sources and tools.
+Connect your AI assistant to MLflow using the Model Context Protocol (MCP). For example, ask it to find failed traces, compare runs in an experiment, or log feedback on a response. Connect over HTTP if your tracking server has MCP enabled, or run the MCP server locally over stdio.
 
-The MLflow MCP server exposes all MLflow trace management operations through the MCP protocol, allowing AI assistants to:
+## Connect to a tracking server over HTTP[​](#connect-to-a-tracking-server-over-http "Direct link to Connect to a tracking server over HTTP")
 
-* Search and retrieve trace data
-* Analyze trace performance and behavior
-* Log feedback and assessments
-* Manage trace tags and metadata
-* Delete traces and assessments
+On a tracking server with [MCP enabled](/docs/latest/self-hosting/architecture/tracking-server.md#enable-the-mcp-endpoint), select **Connect via MCP** above **Docs** in the sidebar or under **Getting Started** on the home page. Copy the setup command or configuration for your client. For manual setup, select **Streamable HTTP** and use the server's base URL followed by `/mcp`. No local MLflow installation is needed.
 
-This integration makes it easy to incorporate MLflow tracing capabilities into AI-powered development workflows, enabling more intelligent analysis and management of your LLM applications and AI agents.
+![Connect via MCP drawer showing the Codex setup command and optional workspace configuration.](/docs/latest/assets/images/connect-via-mcp-c7539cfb44edccdc1681a0ab8f2c8a12.png)
+
+Use HTTPS and the same credentials as for the tracking API. For Basic auth, the drawer shows how to supply the `Authorization` header. Keep credentials in the client's secret settings, not in shared configuration files.
+
+To let assistants read tracking data without changing it, set `MLFLOW_SERVER_MCP_READ_ONLY=true` before starting the tracking server. HTTP MCP clients can still search traces and compare runs, but cannot list or call write tools such as `delete_run`. Read-only mode is off by default and does not affect the REST API or local stdio clients.
+
+To check a server with the MLflow CLI, pass its **base URL**, not `/mcp`:
+
+bash
+
+```
+mlflow mcp status --tracking-uri https://mlflow.example.com
+
+mlflow mcp list-tools --tracking-uri https://mlflow.example.com
+```
+
+`status` reports whether MCP is enabled, disabled, or not reported. `list-tools` requires `mlflow[mcp]` and lists the available tools without invoking them.
+
+On workspace-enabled servers, a tool's `workspace` argument selects the workspace for that call only. Over HTTP it overrides the `X-MLFLOW-WORKSPACE` header; if neither is set, the server uses its default. The caller's permissions still apply.
 
 ## Prerequisites[​](#prerequisites "Direct link to Prerequisites")
 
-* MLflow version 3.5.1 or newer
+* For local stdio: MLflow version 3.5.1 or newer
 * An MCP-compatible client (VS Code, Cursor, Claude, etc.)
 
 ## Installation[​](#installation "Direct link to Installation")
 
-To use the MLflow MCP server, install MLflow with the `mcp` extra:
+To run the MLflow MCP server locally over stdio, install MLflow with the `mcp` extra:
 
 bash
 
@@ -34,7 +48,7 @@ pip install 'mlflow[mcp]>=3.5.1'
 
 ## Set up[​](#set-up "Direct link to Set up")
 
-Configure the MLflow MCP server in your MCP client by adding the server configuration to your client's settings file:
+To use stdio, configure your MCP client to launch `mlflow mcp run` as shown below. The tracking server it connects to does not need to expose `/mcp`.
 
 * VS Code
 * Cursor
@@ -134,7 +148,7 @@ json
 }
 ```
 
-Replace `<MLFLOW_TRACKING_URI>` with your MLflow tracking server URL:
+Replace `<MLFLOW_TRACKING_URI>` with your MLflow server URL:
 
 * **Local server**: `http://localhost:5000`
 * **Remote server**: `https://your-mlflow-server.com`
@@ -142,24 +156,28 @@ Replace `<MLFLOW_TRACKING_URI>` with your MLflow tracking server URL:
 
 ## Available Tools[​](#available-tools "Direct link to Available Tools")
 
-The MLflow MCP server provides comprehensive trace management capabilities:
+HTTP and stdio share tracking tools for experiments, runs, traces, assessments, and scorers. `evaluate_traces` and the model and deployment tools are stdio-only. The trace tools are:
 
-| Tool                | Description                             | Key Parameters                                                    |
-| ------------------- | --------------------------------------- | ----------------------------------------------------------------- |
-| `search_traces`     | Search and filter traces in experiments | `experiment_id`, `filter_string`, `max_results`, `extract_fields` |
-| `get_trace`         | Get detailed trace information          | `trace_id`, `extract_fields`                                      |
-| `delete_traces`     | Delete traces by ID or timestamp        | `experiment_id`, `trace_ids`, `max_timestamp_millis`              |
-| `set_trace_tag`     | Add custom tags to traces               | `trace_id`, `key`, `value`                                        |
-| `delete_trace_tag`  | Remove tags from traces                 | `trace_id`, `key`                                                 |
-| `log_feedback`      | Log evaluation scores or judgments      | `trace_id`, `name`, `value`, `source_type`, `rationale`           |
-| `log_expectation`   | Log ground truth labels                 | `trace_id`, `name`, `value`, `source_type`                        |
-| `get_assessment`    | Retrieve assessment details             | `trace_id`, `assessment_id`                                       |
-| `update_assessment` | Modify existing assessments             | `trace_id`, `assessment_id`, `value`, `rationale`                 |
-| `delete_assessment` | Remove assessments                      | `trace_id`, `assessment_id`                                       |
+| Tool                      | Description                             | Key Parameters                                                    |
+| ------------------------- | --------------------------------------- | ----------------------------------------------------------------- |
+| `search_traces`           | Search and filter traces in experiments | `experiment_id`, `filter_string`, `max_results`, `extract_fields` |
+| `get_trace`               | Get detailed trace information          | `trace_id`, `extract_fields`                                      |
+| `delete_traces`           | Delete traces by ID or timestamp        | `experiment_id`, `trace_ids`, `max_timestamp_millis`              |
+| `set_trace_tag`           | Add custom tags to traces               | `trace_id`, `key`, `value`                                        |
+| `delete_trace_tag`        | Remove tags from traces                 | `trace_id`, `key`                                                 |
+| `log_trace_feedback`      | Log evaluation scores or judgments      | `trace_id`, `name`, `value`, `source_type`, `rationale`           |
+| `log_trace_expectation`   | Log ground truth labels                 | `trace_id`, `name`, `value`, `source_type`                        |
+| `get_trace_assessment`    | Retrieve assessment details             | `trace_id`, `assessment_id`                                       |
+| `update_trace_assessment` | Modify existing assessments             | `trace_id`, `assessment_id`, `value`, `rationale`                 |
+| `delete_trace_assessment` | Remove assessments                      | `trace_id`, `assessment_id`                                       |
+
+Searches return up to 100 traces or 1,000 runs or experiments per page. For the next page, pass the returned `next_page_token` as `page_token`.
+
+On servers with [trace archival](/docs/latest/self-hosting/architecture/tracking-server.md#trace-archival) enabled, you can also set an experiment's trace retention period. If archival is enabled or disabled while the server is running, list the HTTP MCP tools again after the server refreshes its configuration to see the available archival options.
 
 ## Field Selection and Filtering[​](#field-selection-and-filtering "Direct link to Field Selection and Filtering")
 
-The MCP server supports sophisticated field selection through the `extract_fields` parameter, available in both `search_traces` and `get_trace` tools. This parameter accepts comma-separated field paths using dot notation, allowing you to retrieve only the data you need, reducing response size and improving performance. The `extract_fields` parameter lets you:
+`search_traces` and `get_trace` accept a JSON array of field paths in `extract_fields`. The `extract_fields` parameter lets you:
 
 * Select specific fields from trace data instead of retrieving everything
 * Use wildcards (`*`) to select all items in arrays or objects
@@ -177,7 +195,7 @@ search_traces(
 
     experiment_id="1",
 
-    extract_fields="info.trace_id,info.state,data.spans.*.name",
+    extract_fields=["info.trace_id", "info.state", "data.spans.*.name"],
 
 )
 
@@ -189,10 +207,12 @@ get_trace(
 
     trace_id="tr-abc123",
 
-    extract_fields="info.assessments.*,info.tags.*",
+    extract_fields=["info.assessments.*", "info.tags.*"],
 
 )
 ```
+
+For metadata-only searches, set `include_spans` to `false`.
 
 ### Common Field Patterns[​](#common-field-patterns "Direct link to Common Field Patterns")
 
@@ -200,14 +220,14 @@ get_trace(
 
 * `info.trace_id`: Unique trace identifier
 * `info.state`: Trace status
-* `info.execution_duration`: Total execution time
+* `info.execution_duration_ms`: Total execution time in milliseconds
 * `info.request_preview`: Truncated request preview
 * `info.response_preview`: Truncated response preview
 
 **Tags and Metadata:**
 
 * `info.tags.*`: All trace tags
-* `info.tags.mlflow.traceName`: Trace name
+* ``info.tags.`mlflow.traceName` ``: Trace name
 * `info.trace_metadata.*`: Custom metadata fields
 
 **Assessments:**
@@ -220,40 +240,40 @@ get_trace(
 
 * `data.spans.*`: All span information
 * `data.spans.*.name`: Span operation names
-* `data.spans.*.attributes.mlflow.spanType`: Span types (AGENT, TOOL, LLM)
+* ``data.spans.*.attributes.`mlflow.spanType` ``: Span types (AGENT, TOOL, LLM)
 
 ### Field Selection Examples[​](#field-selection-examples "Direct link to Field Selection Examples")
 
-bash
+text
 
 ```
-# Get basic trace info
+# Get basic trace info (extract_fields)
 
-info.trace_id,info.state,info.execution_duration
+["info.trace_id", "info.state", "info.execution_duration_ms"]
 
 
 
 # Get all assessments
 
-info.assessments.*
+["info.assessments.*"]
 
 
 
 # Get feedback values only
 
-info.assessments.*.feedback.value
+["info.assessments.*.feedback.value"]
 
 
 
 # Get span names
 
-data.spans.*.name
+["data.spans.*.name"]
 
 
 
 # Get trace name (use backticks for dots in field names)
 
-info.tags.`mlflow.traceName`
+["info.tags.`mlflow.traceName`"]
 ```
 
 ## Use Cases and Examples[​](#use-cases-and-examples "Direct link to Use Cases and Examples")
@@ -279,7 +299,7 @@ text
 ```
 User: Show me the slowest traces in experiment 2 with execution times over 5 seconds
 
-Agent: Uses `search_traces` with `filter_string="execution_time_ms > 5000"` and `order_by="execution_time_ms DESC"`
+Agent: Uses `search_traces` with `filter_string="execution_time_ms > 5000"` and `order_by=["execution_time_ms DESC"]`
 ```
 
 ### Quality Assessment Workflow[​](#quality-assessment-workflow "Direct link to Quality Assessment Workflow")
@@ -291,7 +311,7 @@ text
 ```
 User: Log a relevance score of 0.85 for trace tr-abc123 with rationale about accuracy
 
-Agent: Uses `log_feedback` with appropriate parameters
+Agent: Uses `log_trace_feedback` with appropriate parameters
 ```
 
 ### Data Cleanup[​](#data-cleanup "Direct link to Data Cleanup")
@@ -308,9 +328,9 @@ Agent: Uses `delete_traces` with timestamp-based filtering
 
 ## Environment Configuration[​](#environment-configuration "Direct link to Environment Configuration")
 
-The MCP server respects standard MLflow environment variables:
+The local stdio process respects standard MLflow environment variables:
 
-* `MLFLOW_TRACKING_URI`: MLflow tracking server URL
+* `MLFLOW_TRACKING_URI`: MLflow server URL
 * `MLFLOW_EXPERIMENT_ID`: Default experiment ID
 * `MLFLOW_MCP_TOOLS`: Controls which tool categories are enabled (see below)
 * Authentication variables for cloud providers (AWS, Azure, GCP)
@@ -319,7 +339,7 @@ For Databricks environments, ensure you have appropriate authentication configur
 
 ### Tool Categories[​](#tool-categories "Direct link to Tool Categories")
 
-The `MLFLOW_MCP_TOOLS` environment variable controls which tools are exposed by the MCP server. This is useful for limiting the number of tools available to your AI assistant, which can improve performance and reduce token usage.
+The `MLFLOW_MCP_TOOLS` environment variable controls which tools are exposed over stdio. It does not change the HTTP endpoint's tool list.
 
 **Supported values:**
 

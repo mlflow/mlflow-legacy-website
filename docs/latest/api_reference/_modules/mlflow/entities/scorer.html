@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -245,10 +245,11 @@
   <h1>Source code for mlflow.entities.scorer</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">cached_property</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.entities._mlflow_object</span><span class="w"> </span><span class="kn">import</span> <span class="n">_MlflowObject</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.protos.service_pb2</span><span class="w"> </span><span class="kn">import</span> <span class="n">Scorer</span> <span class="k">as</span> <span class="n">ProtoScorer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.proto_json_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_dict</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.genai.scorers.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">SerializedScorer</span>
@@ -275,6 +276,7 @@
 <span class="sd">        serialized_scorer (str): JSON-serialized string containing the scorer's metadata and code.</span>
 <span class="sd">        creation_time (int): Unix timestamp (in milliseconds) when this version was created.</span>
 <span class="sd">        scorer_id (str, optional): The unique identifier for the scorer.</span>
+<span class="sd">        tags (dict[str, str], optional): Tags shared by all versions of the scorer.</span>
 
 <span class="sd">    Example:</span>
 <span class="sd">        .. code-block:: python</span>
@@ -303,6 +305,7 @@
         <span class="n">serialized_scorer</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">creation_time</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
         <span class="n">scorer_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">tags</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_experiment_id</span> <span class="o">=</span> <span class="n">experiment_id</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_scorer_name</span> <span class="o">=</span> <span class="n">scorer_name</span>
@@ -310,6 +313,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_serialized_scorer</span> <span class="o">=</span> <span class="n">serialized_scorer</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_creation_time</span> <span class="o">=</span> <span class="n">creation_time</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_scorer_id</span> <span class="o">=</span> <span class="n">scorer_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_tags</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">tags</span> <span class="ow">or</span> <span class="p">{})</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">experiment_id</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -387,8 +391,15 @@
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_scorer_id</span>
 
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">tags</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The registered scorer's tags, shared across versions."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tags</span>
+
 <div class="viewcode-block" id="ScorerVersion.from_proto"><a class="viewcode-back" href="../../../python_api/mlflow.entities.html#mlflow.entities.ScorerVersion.from_proto">[docs]</a>    <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">from_proto</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">proto</span><span class="p">:</span> <span class="n">ProtoScorer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ScorerVersion"</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_proto</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span> <span class="n">proto</span><span class="p">:</span> <span class="n">ProtoScorer</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ScorerVersion"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Create a ScorerVersion instance from a protobuf message.</span>
 
@@ -398,6 +409,7 @@
 
 <span class="sd">        Args:</span>
 <span class="sd">            proto: A protobuf message containing scorer version data.</span>
+<span class="sd">            tags: Scorer tags from the tracking server response, if present.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            ScorerVersion: A new ScorerVersion instance populated with data from the protobuf.</span>
@@ -414,7 +426,14 @@
             <span class="n">serialized_scorer</span><span class="o">=</span><span class="n">proto</span><span class="o">.</span><span class="n">serialized_scorer</span><span class="p">,</span>
             <span class="n">creation_time</span><span class="o">=</span><span class="n">proto</span><span class="o">.</span><span class="n">creation_time</span><span class="p">,</span>
             <span class="n">scorer_id</span><span class="o">=</span><span class="n">proto</span><span class="o">.</span><span class="n">scorer_id</span> <span class="k">if</span> <span class="n">proto</span><span class="o">.</span><span class="n">HasField</span><span class="p">(</span><span class="s2">"scorer_id"</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">tags</span><span class="o">=</span><span class="n">tags</span><span class="p">,</span>
         <span class="p">)</span></div>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_from_json</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="s2">"ScorerVersion"</span><span class="p">:</span>
+        <span class="n">proto</span> <span class="o">=</span> <span class="n">ProtoScorer</span><span class="p">()</span>
+        <span class="n">parse_dict</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">proto</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">from_proto</span><span class="p">(</span><span class="n">proto</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"tags"</span><span class="p">))</span>
 
 <div class="viewcode-block" id="ScorerVersion.to_proto"><a class="viewcode-back" href="../../../python_api/mlflow.entities.html#mlflow.entities.ScorerVersion.to_proto">[docs]</a>    <span class="k">def</span><span class="w"> </span><span class="nf">to_proto</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ProtoScorer</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -484,7 +503,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

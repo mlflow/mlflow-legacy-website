@@ -313,7 +313,7 @@ Open the tabs below to see examples of custom scorers that evaluate the detailed
 python
 
 ```
-from mlflow.entities import SpanType, Trace
+from mlflow.entities import Feedback, SpanType, Trace
 
 from mlflow.genai import scorer
 
@@ -324,6 +324,16 @@ from mlflow.genai import scorer
 @scorer
 
 def retrieved_document_recall(trace: Trace, expectations: dict) -> Feedback:
+
+    # Expected documents, e.g. [{"doc_uri": "doc://a"}, {"doc_uri": "doc://b"}]
+
+    expected_uris = {doc["doc_uri"] for doc in expectations["expected_retrieved_context"]}
+
+    if not expected_uris:
+
+        return Feedback(error="expected_retrieved_context is empty, so recall is undefined.")
+
+
 
     # Search for retriever spans in the trace
 
@@ -345,29 +355,27 @@ def retrieved_document_recall(trace: Trace, expectations: dict) -> Feedback:
 
 
 
-    # Gather all retrieved document URLs from the retriever spans
+    # Gather the URIs of all retrieved documents (stored in each document's metadata)
 
-    all_document_urls = []
+    retrieved_uris = set()
 
     for span in retriever_spans:
 
-        all_document_urls.extend([document["doc_uri"] for document in span.outputs])
+        retrieved_uris.update(doc.get("metadata", {}).get("doc_uri") for doc in span.outputs or [])
 
 
 
     # Compute the recall
 
-    true_positives = len(set(all_document_urls) & set(expectations["relevant_document_urls"]))
+    true_positives = len(expected_uris & retrieved_uris)
 
-    expected_positives = len(expectations["relevant_document_urls"])
-
-    recall = true_positives / expected_positives
+    recall = true_positives / len(expected_uris)
 
     return Feedback(
 
         value=recall,
 
-        rationale=f"Retrieved {true_positives} relevant documents out of {expected_positives} expected.",
+        rationale=f"Retrieved {true_positives} relevant documents out of {len(expected_uris)} expected.",
 
     )
 ```
@@ -377,7 +385,7 @@ def retrieved_document_recall(trace: Trace, expectations: dict) -> Feedback:
 python
 
 ```
-from mlflow.entities import SpanType, Trace
+from mlflow.entities import Feedback, SpanType, Trace
 
 from mlflow.genai import scorer
 
@@ -431,7 +439,7 @@ def tool_call_trajectory(trace: Trace, expectations: dict) -> Feedback:
 python
 
 ```
-from mlflow.entities import SpanType, Trace
+from mlflow.entities import Feedback, SpanType, Trace
 
 from mlflow.genai import scorer
 

@@ -34,7 +34,7 @@ By the end of this tutorial you will:
 * MLflow version 2.11.0 or higher installed for use of [`mlflow.pyfunc.ChatModel`](/docs/latest/api_reference/python_api/mlflow.pyfunc.html#mlflow.pyfunc.ChatModel).
 * MLflow version 2.14.0 or higher installed for use of [MLflow Tracing](/docs/latest/genai/tracing.md).
 
-This tutorial uses the [Databricks Foundation Model APIs](https://docs.databricks.com/en/machine-learning/foundation-models/index.html) purely as an example of interfacing with an external service. You can easily swap the provider example to use any managed LLM hosting service with ease ([Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html), [Azure AI Studio](https://learn.microsoft.com/en-us/azure/ai-studio/concepts/deployments-overview), [OpenAI](https://platform.openai.com/docs/libraries/python-library), [Anthropic](https://docs.anthropic.com/en/api/client-sdks#python), and many others).
+This tutorial uses the [Databricks Foundation Model APIs](https://docs.databricks.com/en/machine-learning/foundation-models/index.html) purely as an example of interfacing with an external service. You can easily swap the provider example to use any managed LLM hosting service with ease ([Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html), [Azure AI Studio](https://learn.microsoft.com/en-us/azure/ai-studio/concepts/deployments-overview), [OpenAI](https://developers.openai.com/api/docs/libraries), [Anthropic](https://docs.anthropic.com/en/api/client-sdks#python), and many others).
 
 ## Core Concepts[​](#core-concepts "Direct link to Core Concepts")
 

@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../index.html"/>
         <link rel="up" title="Module code" href="../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -306,31 +306,24 @@
         <span class="s2">"crewai.Task"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"execute_sync"</span><span class="p">],</span>
         <span class="s2">"crewai.LLM"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"call"</span><span class="p">],</span>
         <span class="s2">"crewai.Flow"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"kickoff"</span><span class="p">],</span>
+        <span class="s2">"crewai.Knowledge"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"query"</span><span class="p">],</span>
         <span class="n">_executor_path</span><span class="p">:</span> <span class="p">[</span><span class="n">_memory_method</span><span class="p">],</span>
     <span class="p">}</span>
-    <span class="n">standalone_method_map</span> <span class="o">=</span> <span class="p">{}</span>
 
-    <span class="k">if</span> <span class="n">CREWAI_VERSION</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"0.83.0"</span><span class="p">):</span>
-        <span class="c1"># knowledge and memory are not available before 0.83.0</span>
-        <span class="c1"># ShortTermMemory/LongTermMemory/EntityMemory were replaced by unified MemoryScope in 1.10.0</span>
-        <span class="k">if</span> <span class="n">CREWAI_VERSION</span> <span class="o">&lt;</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"1.10.0"</span><span class="p">):</span>
-            <span class="n">class_method_map</span><span class="o">.</span><span class="n">update</span><span class="p">({</span>
-                <span class="s2">"crewai.memory.ShortTermMemory"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"save"</span><span class="p">,</span> <span class="s2">"search"</span><span class="p">],</span>
-                <span class="s2">"crewai.memory.LongTermMemory"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"save"</span><span class="p">,</span> <span class="s2">"search"</span><span class="p">],</span>
-                <span class="s2">"crewai.memory.EntityMemory"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"save"</span><span class="p">,</span> <span class="s2">"search"</span><span class="p">],</span>
-            <span class="p">})</span>
-            <span class="k">if</span> <span class="n">CREWAI_VERSION</span> <span class="o">&lt;</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"0.157.0"</span><span class="p">):</span>
-                <span class="n">class_method_map</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"crewai.memory.UserMemory"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"save"</span><span class="p">,</span> <span class="s2">"search"</span><span class="p">]})</span>
-        <span class="n">class_method_map</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"crewai.Knowledge"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"query"</span><span class="p">]})</span>
+    <span class="c1"># ShortTermMemory/LongTermMemory/EntityMemory were replaced by unified MemoryScope in 1.10.0</span>
+    <span class="k">if</span> <span class="n">CREWAI_VERSION</span> <span class="o">&lt;</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"1.10.0"</span><span class="p">):</span>
+        <span class="n">class_method_map</span><span class="o">.</span><span class="n">update</span><span class="p">({</span>
+            <span class="s2">"crewai.memory.ShortTermMemory"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"save"</span><span class="p">,</span> <span class="s2">"search"</span><span class="p">],</span>
+            <span class="s2">"crewai.memory.LongTermMemory"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"save"</span><span class="p">,</span> <span class="s2">"search"</span><span class="p">],</span>
+            <span class="s2">"crewai.memory.EntityMemory"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"save"</span><span class="p">,</span> <span class="s2">"search"</span><span class="p">],</span>
+        <span class="p">})</span>
 
-    <span class="c1"># Modern Tool calling support for CrewAI &gt;= 0.114.0</span>
-    <span class="k">if</span> <span class="n">CREWAI_VERSION</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"0.114.0"</span><span class="p">):</span>
-        <span class="n">tool_module</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="s2">"crewai.agents.agent_executor"</span>
-            <span class="k">if</span> <span class="n">CREWAI_VERSION</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"1.15.29"</span><span class="p">)</span>
-            <span class="k">else</span> <span class="s2">"crewai.agents.crew_agent_executor"</span>
-        <span class="p">)</span>
-        <span class="n">standalone_method_map</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="n">tool_module</span><span class="p">:</span> <span class="p">[</span><span class="s2">"execute_tool_and_check_finality"</span><span class="p">]})</span>
+    <span class="n">tool_module</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"crewai.agents.agent_executor"</span>
+        <span class="k">if</span> <span class="n">CREWAI_VERSION</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"1.15.29"</span><span class="p">)</span>
+        <span class="k">else</span> <span class="s2">"crewai.agents.crew_agent_executor"</span>
+    <span class="p">)</span>
+    <span class="n">standalone_method_map</span> <span class="o">=</span> <span class="p">{</span><span class="n">tool_module</span><span class="p">:</span> <span class="p">[</span><span class="s2">"execute_tool_and_check_finality"</span><span class="p">]}</span>
 
     <span class="c1"># Native function calling support for CrewAI &gt;= 1.9.0</span>
     <span class="n">native_tool_method_map</span> <span class="o">=</span> <span class="p">{}</span>
@@ -408,7 +401,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

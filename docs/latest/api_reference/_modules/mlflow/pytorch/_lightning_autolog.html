@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="mlflow.pytorch" href="../pytorch.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -251,11 +251,14 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytorch_lightning</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">packaging.version</span><span class="w"> </span><span class="kn">import</span> <span class="n">Version</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pytorch_lightning.core.optimizer</span><span class="w"> </span><span class="kn">import</span> <span class="n">LightningOptimizer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pytorch_lightning.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">rank_zero_only</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pytorch_lightning.utilities.model_summary</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelSummary</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">mlflow.pytorch</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">MlflowException</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.ml_package_versions</span><span class="w"> </span><span class="kn">import</span> <span class="n">_ML_PACKAGE_VERSIONS</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">infer_signature</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tracking.fluent</span><span class="w"> </span><span class="kn">import</span> <span class="n">_initialize_logged_model</span>
@@ -269,12 +272,8 @@
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.checkpoint_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">MlflowModelCheckpointCallbackBase</span>
 
-<span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">ERROR</span><span class="p">)</span>
 <span class="n">MIN_REQ_VERSION</span> <span class="o">=</span> <span class="n">Version</span><span class="p">(</span><span class="n">_ML_PACKAGE_VERSIONS</span><span class="p">[</span><span class="s2">"pytorch-lightning"</span><span class="p">][</span><span class="s2">"autologging"</span><span class="p">][</span><span class="s2">"minimum"</span><span class="p">])</span>
 <span class="n">MAX_REQ_VERSION</span> <span class="o">=</span> <span class="n">Version</span><span class="p">(</span><span class="n">_ML_PACKAGE_VERSIONS</span><span class="p">[</span><span class="s2">"pytorch-lightning"</span><span class="p">][</span><span class="s2">"autologging"</span><span class="p">][</span><span class="s2">"maximum"</span><span class="p">])</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">pytorch_lightning</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pytorch_lightning.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">rank_zero_only</span>
 
 <span class="c1"># The following are the downsides of using PyTorch Lightning's built-in MlflowLogger.</span>
 <span class="c1"># 1. MlflowLogger doesn't provide a mechanism to store an entire model into mlflow.</span>
@@ -290,32 +289,14 @@
 <span class="n">_logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
 <span class="n">_pl_version</span> <span class="o">=</span> <span class="n">Version</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
-<span class="k">if</span> <span class="n">_pl_version</span> <span class="o">&lt;</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"1.5.0"</span><span class="p">):</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">pytorch_lightning.core.memory</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelSummary</span>
-<span class="k">else</span><span class="p">:</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">pytorch_lightning.utilities.model_summary</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelSummary</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_get_optimizer_name</span><span class="p">(</span><span class="n">optimizer</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    In pytorch-lightning 1.1.0, `LightningOptimizer` was introduced:</span>
-<span class="sd">    https://github.com/PyTorchLightning/pytorch-lightning/pull/4658</span>
-
-<span class="sd">    If a user sets `enable_pl_optimizer` to True when instantiating a `Trainer` object,</span>
-<span class="sd">    each optimizer will be wrapped by `LightningOptimizer`:</span>
-<span class="sd">    https://pytorch-lightning.readthedocs.io/en/stable/api/pytorch_lightning.trainer.trainer.html</span>
-<span class="sd">    #pytorch_lightning.trainer.trainer.Trainer.params.enable_pl_optimizer</span>
-<span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">Version</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"1.1.0"</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">optimizer</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">pytorch_lightning.core.optimizer</span><span class="w"> </span><span class="kn">import</span> <span class="n">LightningOptimizer</span>
-
-        <span class="k">return</span> <span class="p">(</span>
-            <span class="n">optimizer</span><span class="o">.</span><span class="n">_optimizer</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">optimizer</span><span class="p">,</span> <span class="n">LightningOptimizer</span><span class="p">)</span>
-            <span class="k">else</span> <span class="n">optimizer</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span>
-        <span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">optimizer</span><span class="o">.</span><span class="n">_optimizer</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">optimizer</span><span class="p">,</span> <span class="n">LightningOptimizer</span><span class="p">)</span>
+        <span class="k">else</span> <span class="n">optimizer</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span>
+    <span class="p">)</span>
 
 
 <span class="n">_MLFLOW_LIGHTNING_AUTOLOGGING_TMP_DIR_ENV</span> <span class="o">=</span> <span class="s2">"_MLFLOW_LIGHTNING_AUTOLOGGING_TMP_DIR"</span>
@@ -337,10 +318,6 @@
         <span class="n">log_every_n_step</span><span class="p">,</span>
         <span class="n">log_model_signatures</span><span class="p">,</span>
     <span class="p">):</span>
-        <span class="k">if</span> <span class="n">log_every_n_step</span> <span class="ow">and</span> <span class="n">_pl_version</span> <span class="o">&lt;</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"1.1.0"</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="n">MlflowException</span><span class="p">(</span>
-                <span class="s2">"log_every_n_step is only supported for PyTorch-Lightning &gt;= 1.1.0"</span>
-            <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">early_stopping</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">client</span> <span class="o">=</span> <span class="n">client</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">metrics_logger</span> <span class="o">=</span> <span class="n">metrics_logger</span>
@@ -361,21 +338,15 @@
         <span class="c1"># as a sanity check to catch bugs without having to wait for the training routine</span>
         <span class="c1"># to complete. During this check, we should skip logging metrics.</span>
         <span class="c1"># https://pytorch-lightning.readthedocs.io/en/stable/common/trainer.html#num-sanity-val-steps</span>
-        <span class="n">sanity_checking</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="c1"># `running_sanity_check` has been renamed to `sanity_checking`:</span>
-            <span class="c1"># https://github.com/PyTorchLightning/pytorch-lightning/pull/9209</span>
-            <span class="n">trainer</span><span class="o">.</span><span class="n">sanity_checking</span>
-            <span class="k">if</span> <span class="n">Version</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"1.4.5"</span><span class="p">)</span>
-            <span class="k">else</span> <span class="n">trainer</span><span class="o">.</span><span class="n">running_sanity_check</span>
-        <span class="p">)</span>
-        <span class="k">if</span> <span class="n">sanity_checking</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">trainer</span><span class="o">.</span><span class="n">sanity_checking</span><span class="p">:</span>
             <span class="k">return</span>
 
         <span class="c1"># Cast metric value as  float before passing into logger.</span>
         <span class="n">metrics</span> <span class="o">=</span> <span class="p">{</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span> <span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">metric_items</span><span class="p">}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">metrics_logger</span><span class="o">.</span><span class="n">record_metrics</span><span class="p">(</span><span class="n">metrics</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_log_epoch_metrics</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trainer</span><span class="p">,</span> <span class="n">pl_module</span><span class="p">):</span>
+    <span class="nd">@rank_zero_only</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_train_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trainer</span><span class="p">,</span> <span class="n">pl_module</span><span class="p">):</span>
         <span class="c1"># `trainer.callback_metrics` contains both training and validation metrics</span>
         <span class="c1"># and includes metrics logged on steps and epochs.</span>
         <span class="c1"># If we have logged any metrics on a step basis in mlflow, we exclude these from the</span>
@@ -389,69 +360,6 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_epoch_metrics</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">name</span> <span class="k">for</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">_</span><span class="p">)</span> <span class="ow">in</span> <span class="n">metric_items</span><span class="p">)</span>
         <span class="k">if</span> <span class="p">(</span><span class="n">pl_module</span><span class="o">.</span><span class="n">current_epoch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">log_every_n_epoch</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_log_metrics</span><span class="p">(</span><span class="n">trainer</span><span class="p">,</span> <span class="n">pl_module</span><span class="o">.</span><span class="n">current_epoch</span><span class="p">,</span> <span class="n">metric_items</span><span class="p">)</span>
-
-    <span class="n">_pl_version</span> <span class="o">=</span> <span class="n">Version</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
-
-    <span class="c1"># In pytorch-lightning &gt;= 1.4.0, validation is run inside the training epoch and</span>
-    <span class="c1"># `trainer.callback_metrics` contains both training and validation metrics of the</span>
-    <span class="c1"># current training epoch when `on_train_epoch_end` is called:</span>
-    <span class="c1"># https://github.com/PyTorchLightning/pytorch-lightning/pull/7357</span>
-    <span class="k">if</span> <span class="n">_pl_version</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"1.4.0dev"</span><span class="p">):</span>
-
-        <span class="nd">@rank_zero_only</span>
-        <span class="k">def</span><span class="w"> </span><span class="nf">on_train_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trainer</span><span class="p">,</span> <span class="n">pl_module</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_log_epoch_metrics</span><span class="p">(</span><span class="n">trainer</span><span class="p">,</span> <span class="n">pl_module</span><span class="p">)</span>
-
-    <span class="c1"># In pytorch-lightning &gt;= 1.2.0, logging metrics in `on_epoch_end` results in duplicate</span>
-    <span class="c1"># metrics records because `on_epoch_end` is called after both train and validation</span>
-    <span class="c1"># epochs (related PR: https://github.com/PyTorchLightning/pytorch-lightning/pull/5986)</span>
-    <span class="c1"># As a workaround, use `on_train_epoch_end` and `on_validation_epoch_end` instead</span>
-    <span class="c1"># in pytorch-lightning &gt;= 1.2.0.</span>
-    <span class="k">elif</span> <span class="n">_pl_version</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"1.2.0"</span><span class="p">):</span>
-        <span class="c1"># NB: Override `on_train_epoch_end` with an additional `*args` parameter for</span>
-        <span class="c1"># compatibility with versions of pytorch-lightning &lt;= 1.2.0, which required an</span>
-        <span class="c1"># `outputs` argument that was not used and is no longer defined in</span>
-        <span class="c1"># pytorch-lightning &gt;= 1.3.0</span>
-
-        <span class="nd">@rank_zero_only</span>
-        <span class="k">def</span><span class="w"> </span><span class="nf">on_train_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trainer</span><span class="p">,</span> <span class="n">pl_module</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
-<span class="w">            </span><span class="sd">"""</span>
-<span class="sd">            Log loss and other metrics values after each train epoch</span>
-
-<span class="sd">            Args:</span>
-<span class="sd">                trainer: pytorch lightning trainer instance</span>
-<span class="sd">                pl_module: pytorch lightning base module</span>
-<span class="sd">                args: additional positional arguments</span>
-<span class="sd">            """</span>
-            <span class="c1"># If validation loop is enabled (meaning `validation_step` is overridden),</span>
-            <span class="c1"># log metrics in `on_validaion_epoch_end` to avoid logging the same metrics</span>
-            <span class="c1"># records twice</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">trainer</span><span class="o">.</span><span class="n">enable_validation</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_log_epoch_metrics</span><span class="p">(</span><span class="n">trainer</span><span class="p">,</span> <span class="n">pl_module</span><span class="p">)</span>
-
-        <span class="nd">@rank_zero_only</span>
-        <span class="k">def</span><span class="w"> </span><span class="nf">on_validation_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trainer</span><span class="p">,</span> <span class="n">pl_module</span><span class="p">):</span>
-<span class="w">            </span><span class="sd">"""</span>
-<span class="sd">            Log loss and other metrics values after each validation epoch</span>
-
-<span class="sd">            Args:</span>
-<span class="sd">                trainer: pytorch lightning trainer instance</span>
-<span class="sd">                pl_module: pytorch lightning base module</span>
-<span class="sd">            """</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_log_epoch_metrics</span><span class="p">(</span><span class="n">trainer</span><span class="p">,</span> <span class="n">pl_module</span><span class="p">)</span>
-
-    <span class="k">else</span><span class="p">:</span>
-
-        <span class="nd">@rank_zero_only</span>
-        <span class="k">def</span><span class="w"> </span><span class="nf">on_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trainer</span><span class="p">,</span> <span class="n">pl_module</span><span class="p">):</span>
-<span class="w">            </span><span class="sd">"""</span>
-<span class="sd">            Log loss and other metrics values after each epoch</span>
-
-<span class="sd">            Args:</span>
-<span class="sd">                trainer: pytorch lightning trainer instance</span>
-<span class="sd">                pl_module: pytorch lightning base module</span>
-<span class="sd">            """</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_log_epoch_metrics</span><span class="p">(</span><span class="n">trainer</span><span class="p">,</span> <span class="n">pl_module</span><span class="p">)</span>
 
     <span class="nd">@rank_zero_only</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">on_train_batch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trainer</span><span class="p">,</span> <span class="n">pl_module</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
@@ -470,7 +378,7 @@
         <span class="c1"># metric with the non-forked name (eg. "loss" when we have "loss", "loss_step" and</span>
         <span class="c1"># "loss_epoch") so that this is only logged on epochs. We also record which metrics</span>
         <span class="c1"># we've logged per step, so we can later exclude these from metrics logged on epochs.</span>
-        <span class="n">metrics</span> <span class="o">=</span> <span class="n">_get_step_metrics</span><span class="p">(</span><span class="n">trainer</span><span class="p">)</span>
+        <span class="n">metrics</span> <span class="o">=</span> <span class="n">trainer</span><span class="o">.</span><span class="n">callback_metrics</span>
         <span class="n">metric_items</span> <span class="o">=</span> <span class="p">[</span>
             <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">val</span><span class="p">)</span>
             <span class="k">for</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">val</span><span class="p">)</span> <span class="ow">in</span> <span class="n">metrics</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
@@ -503,10 +411,9 @@
         <span class="c1">#    to rename the optimizer parameters based on keys in default dictionary.</span>
 
         <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">trainer</span><span class="p">,</span> <span class="s2">"optimizers"</span><span class="p">):</span>
-            <span class="c1"># Lightning &gt;= 1.6.0 increments the global step every time an optimizer is stepped.</span>
+            <span class="c1"># Lightning increments the global step every time an optimizer is stepped.</span>
             <span class="c1"># We assume every optimizer will be stepped in each training step.</span>
-            <span class="k">if</span> <span class="n">_pl_version</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"1.6.0"</span><span class="p">):</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_global_steps_per_training_step</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">trainer</span><span class="o">.</span><span class="n">optimizers</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_global_steps_per_training_step</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">trainer</span><span class="o">.</span><span class="n">optimizers</span><span class="p">)</span>
             <span class="n">optimizer</span> <span class="o">=</span> <span class="n">trainer</span><span class="o">.</span><span class="n">optimizers</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
             <span class="n">params</span><span class="p">[</span><span class="s2">"optimizer_name"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_get_optimizer_name</span><span class="p">(</span><span class="n">optimizer</span><span class="p">)</span>
 
@@ -605,7 +512,6 @@
 
 <div class="viewcode-block" id="MlflowModelCheckpointCallback"><a class="viewcode-back" href="../../../python_api/mlflow.pytorch.html#mlflow.pytorch.MlflowModelCheckpointCallback">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">MlflowModelCheckpointCallback</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">Callback</span><span class="p">,</span> <span class="n">MlflowModelCheckpointCallbackBase</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Callback for auto-logging pytorch-lightning model checkpoints to MLflow.</span>
-<span class="sd">    This callback implementation only supports pytorch-lightning &gt;= 1.6.0.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        monitor: In automatic model checkpointing, the metric name to monitor if</span>
@@ -705,21 +611,6 @@
                 <span class="n">global_step</span><span class="o">=</span><span class="n">trainer</span><span class="o">.</span><span class="n">global_step</span><span class="p">,</span>
                 <span class="n">metric_dict</span><span class="o">=</span><span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">trainer</span><span class="o">.</span><span class="n">callback_metrics</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
             <span class="p">)</span></div></div>
-
-
-<span class="c1"># PyTorch-Lightning refactored the LoggerConnector class in version 1.4.0 and made metrics</span>
-<span class="c1"># update on demand. Prior to this, the metrics from the current step were not available to</span>
-<span class="c1"># callbacks immediately, so the view of metrics was off by one step.</span>
-<span class="c1"># To avoid this problem, we access the metrics via the logger_connector for older versions.</span>
-<span class="k">if</span> <span class="n">_pl_version</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"1.4.0"</span><span class="p">):</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_get_step_metrics</span><span class="p">(</span><span class="n">trainer</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">trainer</span><span class="o">.</span><span class="n">callback_metrics</span>
-
-<span class="k">else</span><span class="p">:</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_get_step_metrics</span><span class="p">(</span><span class="n">trainer</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">trainer</span><span class="o">.</span><span class="n">logger_connector</span><span class="o">.</span><span class="n">cached_results</span><span class="o">.</span><span class="n">get_latest_batch_log_metrics</span><span class="p">()</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_log_early_stop_params</span><span class="p">(</span><span class="n">early_stop_callback</span><span class="p">,</span> <span class="n">client</span><span class="p">,</span> <span class="n">run_id</span><span class="p">):</span>
@@ -849,42 +740,34 @@
 
         <span class="n">model_checkpoint</span> <span class="o">=</span> <span class="n">get_autologging_config</span><span class="p">(</span><span class="n">mlflow</span><span class="o">.</span><span class="n">pytorch</span><span class="o">.</span><span class="n">FLAVOR_NAME</span><span class="p">,</span> <span class="s2">"checkpoint"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">model_checkpoint</span><span class="p">:</span>
-            <span class="c1"># __MLflowModelCheckpoint only supports pytorch-lightning &gt;= 1.6.0</span>
-            <span class="k">if</span> <span class="n">_pl_version</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"1.6.0"</span><span class="p">):</span>
-                <span class="n">checkpoint_monitor</span> <span class="o">=</span> <span class="n">get_autologging_config</span><span class="p">(</span>
-                    <span class="n">mlflow</span><span class="o">.</span><span class="n">pytorch</span><span class="o">.</span><span class="n">FLAVOR_NAME</span><span class="p">,</span> <span class="s2">"checkpoint_monitor"</span><span class="p">,</span> <span class="s2">"val_loss"</span>
-                <span class="p">)</span>
-                <span class="n">checkpoint_mode</span> <span class="o">=</span> <span class="n">get_autologging_config</span><span class="p">(</span>
-                    <span class="n">mlflow</span><span class="o">.</span><span class="n">pytorch</span><span class="o">.</span><span class="n">FLAVOR_NAME</span><span class="p">,</span> <span class="s2">"checkpoint_mode"</span><span class="p">,</span> <span class="s2">"min"</span>
-                <span class="p">)</span>
-                <span class="n">checkpoint_save_best_only</span> <span class="o">=</span> <span class="n">get_autologging_config</span><span class="p">(</span>
-                    <span class="n">mlflow</span><span class="o">.</span><span class="n">pytorch</span><span class="o">.</span><span class="n">FLAVOR_NAME</span><span class="p">,</span> <span class="s2">"checkpoint_save_best_only"</span><span class="p">,</span> <span class="kc">True</span>
-                <span class="p">)</span>
-                <span class="n">checkpoint_save_weights_only</span> <span class="o">=</span> <span class="n">get_autologging_config</span><span class="p">(</span>
-                    <span class="n">mlflow</span><span class="o">.</span><span class="n">pytorch</span><span class="o">.</span><span class="n">FLAVOR_NAME</span><span class="p">,</span> <span class="s2">"checkpoint_save_weights_only"</span><span class="p">,</span> <span class="kc">False</span>
-                <span class="p">)</span>
-                <span class="n">checkpoint_save_freq</span> <span class="o">=</span> <span class="n">get_autologging_config</span><span class="p">(</span>
-                    <span class="n">mlflow</span><span class="o">.</span><span class="n">pytorch</span><span class="o">.</span><span class="n">FLAVOR_NAME</span><span class="p">,</span> <span class="s2">"checkpoint_save_freq"</span><span class="p">,</span> <span class="s2">"epoch"</span>
-                <span class="p">)</span>
+            <span class="n">checkpoint_monitor</span> <span class="o">=</span> <span class="n">get_autologging_config</span><span class="p">(</span>
+                <span class="n">mlflow</span><span class="o">.</span><span class="n">pytorch</span><span class="o">.</span><span class="n">FLAVOR_NAME</span><span class="p">,</span> <span class="s2">"checkpoint_monitor"</span><span class="p">,</span> <span class="s2">"val_loss"</span>
+            <span class="p">)</span>
+            <span class="n">checkpoint_mode</span> <span class="o">=</span> <span class="n">get_autologging_config</span><span class="p">(</span>
+                <span class="n">mlflow</span><span class="o">.</span><span class="n">pytorch</span><span class="o">.</span><span class="n">FLAVOR_NAME</span><span class="p">,</span> <span class="s2">"checkpoint_mode"</span><span class="p">,</span> <span class="s2">"min"</span>
+            <span class="p">)</span>
+            <span class="n">checkpoint_save_best_only</span> <span class="o">=</span> <span class="n">get_autologging_config</span><span class="p">(</span>
+                <span class="n">mlflow</span><span class="o">.</span><span class="n">pytorch</span><span class="o">.</span><span class="n">FLAVOR_NAME</span><span class="p">,</span> <span class="s2">"checkpoint_save_best_only"</span><span class="p">,</span> <span class="kc">True</span>
+            <span class="p">)</span>
+            <span class="n">checkpoint_save_weights_only</span> <span class="o">=</span> <span class="n">get_autologging_config</span><span class="p">(</span>
+                <span class="n">mlflow</span><span class="o">.</span><span class="n">pytorch</span><span class="o">.</span><span class="n">FLAVOR_NAME</span><span class="p">,</span> <span class="s2">"checkpoint_save_weights_only"</span><span class="p">,</span> <span class="kc">False</span>
+            <span class="p">)</span>
+            <span class="n">checkpoint_save_freq</span> <span class="o">=</span> <span class="n">get_autologging_config</span><span class="p">(</span>
+                <span class="n">mlflow</span><span class="o">.</span><span class="n">pytorch</span><span class="o">.</span><span class="n">FLAVOR_NAME</span><span class="p">,</span> <span class="s2">"checkpoint_save_freq"</span><span class="p">,</span> <span class="s2">"epoch"</span>
+            <span class="p">)</span>
 
-                <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span>
-                    <span class="nb">isinstance</span><span class="p">(</span><span class="n">callbacks</span><span class="p">,</span> <span class="n">MlflowModelCheckpointCallback</span><span class="p">)</span>
-                    <span class="k">for</span> <span class="n">callbacks</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">callbacks</span>
-                <span class="p">):</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">callbacks</span> <span class="o">+=</span> <span class="p">[</span>
-                        <span class="n">MlflowModelCheckpointCallback</span><span class="p">(</span>
-                            <span class="n">monitor</span><span class="o">=</span><span class="n">checkpoint_monitor</span><span class="p">,</span>
-                            <span class="n">mode</span><span class="o">=</span><span class="n">checkpoint_mode</span><span class="p">,</span>
-                            <span class="n">save_best_only</span><span class="o">=</span><span class="n">checkpoint_save_best_only</span><span class="p">,</span>
-                            <span class="n">save_weights_only</span><span class="o">=</span><span class="n">checkpoint_save_weights_only</span><span class="p">,</span>
-                            <span class="n">save_freq</span><span class="o">=</span><span class="n">checkpoint_save_freq</span><span class="p">,</span>
-                        <span class="p">)</span>
-                    <span class="p">]</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                    <span class="s2">"Automatic model checkpointing is disabled because this feature only "</span>
-                    <span class="s2">"supports pytorch-lightning &gt;= 1.6.0."</span>
-                <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span>
+                <span class="nb">isinstance</span><span class="p">(</span><span class="n">callback</span><span class="p">,</span> <span class="n">MlflowModelCheckpointCallback</span><span class="p">)</span> <span class="k">for</span> <span class="n">callback</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">callbacks</span>
+            <span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">callbacks</span> <span class="o">+=</span> <span class="p">[</span>
+                    <span class="n">MlflowModelCheckpointCallback</span><span class="p">(</span>
+                        <span class="n">monitor</span><span class="o">=</span><span class="n">checkpoint_monitor</span><span class="p">,</span>
+                        <span class="n">mode</span><span class="o">=</span><span class="n">checkpoint_mode</span><span class="p">,</span>
+                        <span class="n">save_best_only</span><span class="o">=</span><span class="n">checkpoint_save_best_only</span><span class="p">,</span>
+                        <span class="n">save_weights_only</span><span class="o">=</span><span class="n">checkpoint_save_weights_only</span><span class="p">,</span>
+                        <span class="n">save_freq</span><span class="o">=</span><span class="n">checkpoint_save_freq</span><span class="p">,</span>
+                    <span class="p">)</span>
+                <span class="p">]</span>
 
         <span class="n">client</span><span class="o">.</span><span class="n">flush</span><span class="p">(</span><span class="n">synchronous</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
@@ -921,10 +804,7 @@
             <span class="k">if</span> <span class="n">early_stop_callback</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">_log_early_stop_metrics</span><span class="p">(</span><span class="n">early_stop_callback</span><span class="p">,</span> <span class="n">client</span><span class="p">,</span> <span class="n">run_id</span><span class="p">,</span> <span class="n">model_id</span><span class="o">=</span><span class="n">model_id</span><span class="p">)</span>
 
-            <span class="k">if</span> <span class="n">Version</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"1.4.0"</span><span class="p">):</span>
-                <span class="n">summary</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">ModelSummary</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"full"</span><span class="p">))</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">summary</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">ModelSummary</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=-</span><span class="mi">1</span><span class="p">))</span>
+            <span class="n">summary</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">ModelSummary</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=-</span><span class="mi">1</span><span class="p">))</span>
 
             <span class="n">summary_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tempdir</span><span class="p">,</span> <span class="s2">"model_summary.txt"</span><span class="p">)</span>
             <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">summary_file</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
@@ -984,7 +864,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

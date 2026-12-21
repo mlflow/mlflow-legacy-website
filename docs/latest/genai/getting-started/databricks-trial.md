@@ -36,7 +36,7 @@ Databricks MLflow UI
 
 ## Decisions about where to run your Notebook[​](#decisions-about-where-to-run-your-notebook "Direct link to Decisions about where to run your Notebook")
 
-With a Databricks managed instance of MLflow, you have two options for running the tutorial notebooks: importing notebooks directly into Databricks Workspace or running notebooks locally and using Databricks Workspace as a remote tracking server.
+With a Databricks managed instance of MLflow, you have two options for running the tutorial notebooks: importing notebooks directly into Databricks Workspace or running notebooks locally and using Databricks Workspace as a remote MLflow server.
 
 ### Importing Notebooks directly into Databricks Workspace[​](#importing-notebooks-directly-into-databricks-workspace "Direct link to Importing Notebooks directly into Databricks Workspace")
 
@@ -50,9 +50,9 @@ note
 
 On the Databricks platform, an MLflow experiment is automatically created for each notebook and you can skip `mlflow.set_tracking_uri()` and `mlflow.set_experiment()` calls in tutorials.
 
-### Running Notebooks locally and using Databricks Workspace as a remote tracking server[​](#running-notebooks-locally-and-using-databricks-workspace-as-a-remote-tracking-server "Direct link to Running Notebooks locally and using Databricks Workspace as a remote tracking server")
+### Running Notebooks locally and using Databricks Workspace as a remote MLflow server[​](#running-notebooks-locally-and-using-databricks-workspace-as-a-remote-mlflow-server "Direct link to Running Notebooks locally and using Databricks Workspace as a remote MLflow server")
 
-In order to stay within the comfortable confines of your local machine and still have the use of the managed MLflow Tracking Server, you need to:
+In order to stay within the comfortable confines of your local machine and still have the use of the managed MLflow server, you need to:
 
 * Generate a Personal Access Token (PAT)
 * Set up Databricks workspace authentication in your dev environment.
@@ -221,4 +221,4 @@ Clicking on the run name, in our example it is "skillful-jay-111" (it's a random
 
 In the run view, you will see your dummy metrics *"foo"* and *"bar"* are logged successfully.
 
-At this point, you're ready to go! You can run any of the tutorials locally and they will log to the managed MLflow Tracking Server.
+At this point, you're ready to go! You can run any of the tutorials locally and they will log to the managed MLflow server.

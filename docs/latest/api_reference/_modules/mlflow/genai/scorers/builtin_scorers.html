@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../../index.html"/>
         <link rel="up" title="Module code" href="../../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -254,6 +254,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pydantic</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_core</span><span class="w"> </span><span class="kn">import</span> <span class="n">PydanticUndefined</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.genai.utils.type</span><span class="w"> </span><span class="kn">import</span> <span class="n">FunctionCall</span>
@@ -358,7 +359,6 @@
     <span class="n">validate_session</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.protos.databricks_pb2</span><span class="w"> </span><span class="kn">import</span> <span class="n">INVALID_PARAMETER_VALUE</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.annotations</span><span class="w"> </span><span class="kn">import</span> <span class="n">experimental</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.docstring_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_docstring</span>
 
 <span class="n">GENAI_CONFIG_NAME</span> <span class="o">=</span> <span class="s2">"databricks-agent"</span>
@@ -826,6 +826,7 @@
 <span class="sd">    Args:</span>
 <span class="sd">        name: The name of the scorer. Defaults to "retrieval_sufficiency".</span>
 <span class="sd">        model: {{ model }}</span>
+<span class="sd">        inference_params: {{ inference_params }}</span>
 
 <span class="sd">    Example (direct usage):</span>
 
@@ -944,6 +945,7 @@
                 <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
                 <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
                 <span class="n">extra_headers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">extra_headers</span><span class="p">,</span>
+                <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_params</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="n">feedback</span><span class="o">.</span><span class="n">span_id</span> <span class="o">=</span> <span class="n">span_id</span>
             <span class="n">feedbacks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">feedback</span><span class="p">)</span>
@@ -963,6 +965,7 @@
 <span class="sd">    Args:</span>
 <span class="sd">        name: The name of the scorer. Defaults to "retrieval_groundedness".</span>
 <span class="sd">        model: {{ model }}</span>
+<span class="sd">        inference_params: {{ inference_params }}</span>
 
 <span class="sd">    Example (direct usage):</span>
 
@@ -1052,6 +1055,7 @@
                 <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
                 <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
                 <span class="n">extra_headers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">extra_headers</span><span class="p">,</span>
+                <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_params</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="n">feedback</span><span class="o">.</span><span class="n">span_id</span> <span class="o">=</span> <span class="n">span_id</span>
             <span class="n">feedbacks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">feedback</span><span class="p">)</span>
@@ -1068,12 +1072,16 @@
 <span class="sd">    It checks for duplicate or near-duplicate tool invocations that could be avoided</span>
 <span class="sd">    for more efficient task completion.</span>
 
+<span class="sd">    When the trace has no tool definitions, the model extracts them from the trace.</span>
+<span class="sd">    ``inference_params`` also apply to that request.</span>
+
 <span class="sd">    You can invoke the scorer directly with a single input for testing, or pass it to</span>
 <span class="sd">    `mlflow.genai.evaluate` for running full evaluation on a dataset.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        name: The name of the scorer. Defaults to "tool_call_efficiency".</span>
 <span class="sd">        model: {{ model }}</span>
+<span class="sd">        inference_params: {{ inference_params }}</span>
 
 <span class="sd">    Example (direct usage):</span>
 
@@ -1126,7 +1134,9 @@
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">trace</span><span class="p">:</span> <span class="n">Trace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Feedback</span><span class="p">:</span>
         <span class="n">request</span> <span class="o">=</span> <span class="n">extract_request_from_trace</span><span class="p">(</span><span class="n">trace</span><span class="p">)</span>
-        <span class="n">available_tools</span> <span class="o">=</span> <span class="n">extract_available_tools_from_trace</span><span class="p">(</span><span class="n">trace</span><span class="p">)</span>
+        <span class="n">available_tools</span> <span class="o">=</span> <span class="n">extract_available_tools_from_trace</span><span class="p">(</span>
+            <span class="n">trace</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_params</span>
+        <span class="p">)</span>
         <span class="n">tools_called</span> <span class="o">=</span> <span class="n">extract_tools_called_from_trace</span><span class="p">(</span><span class="n">trace</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">judges</span><span class="o">.</span><span class="n">is_tool_call_efficient</span><span class="p">(</span>
@@ -1136,6 +1146,7 @@
             <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
             <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
             <span class="n">extra_headers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">extra_headers</span><span class="p">,</span>
+            <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_params</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
@@ -1161,12 +1172,16 @@
 <span class="sd">    3. **With expectations (exact match)**: When expectations are provided and</span>
 <span class="sd">       ``should_exact_match=True``, performs direct comparison of tool names and arguments.</span>
 
+<span class="sd">    When the trace has no tool definitions, the model extracts them from the trace.</span>
+<span class="sd">    ``inference_params`` also apply to that request. Exact matching does not call the model.</span>
+
 <span class="sd">    You can invoke the scorer directly with a single input for testing, or pass it to</span>
 <span class="sd">    `mlflow.genai.evaluate` for running full evaluation on a dataset.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        name: The name of the scorer. Defaults to "tool_call_correctness".</span>
 <span class="sd">        model: {{ model }}</span>
+<span class="sd">        inference_params: {{ inference_params }}</span>
 <span class="sd">        should_exact_match: If True, use exact matching for tool names and arguments.</span>
 <span class="sd">            If False (default), use LLM-based fuzzy matching for semantic comparison.</span>
 <span class="sd">        should_consider_ordering: If True, consider the order of tool calls when comparing.</span>
@@ -1367,7 +1382,6 @@
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">trace</span><span class="p">:</span> <span class="n">Trace</span><span class="p">,</span> <span class="n">expectations</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Feedback</span><span class="p">:</span>
         <span class="n">request</span> <span class="o">=</span> <span class="n">extract_request_from_trace</span><span class="p">(</span><span class="n">trace</span><span class="p">)</span>
-        <span class="n">available_tools</span> <span class="o">=</span> <span class="n">extract_available_tools_from_trace</span><span class="p">(</span><span class="n">trace</span><span class="p">)</span>
         <span class="n">actual_calls</span> <span class="o">=</span> <span class="n">extract_tools_called_from_trace</span><span class="p">(</span><span class="n">trace</span><span class="p">)</span>
 
         <span class="n">expected_calls</span> <span class="o">=</span> <span class="n">parse_tool_call_expectations</span><span class="p">(</span><span class="n">expectations</span><span class="p">)</span>
@@ -1381,11 +1395,14 @@
             <span class="k">return</span> <span class="n">judges</span><span class="o">.</span><span class="n">is_tool_call_correct</span><span class="p">(</span>
                 <span class="n">request</span><span class="o">=</span><span class="n">request</span><span class="p">,</span>
                 <span class="n">tools_called</span><span class="o">=</span><span class="n">actual_calls</span><span class="p">,</span>
-                <span class="n">available_tools</span><span class="o">=</span><span class="n">available_tools</span><span class="p">,</span>
+                <span class="n">available_tools</span><span class="o">=</span><span class="n">extract_available_tools_from_trace</span><span class="p">(</span>
+                    <span class="n">trace</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_params</span>
+                <span class="p">),</span>
                 <span class="n">check_order</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">should_consider_ordering</span><span class="p">,</span>
                 <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
                 <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
                 <span class="n">extra_headers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">extra_headers</span><span class="p">,</span>
+                <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_params</span><span class="p">,</span>
             <span class="p">)</span>
 
         <span class="c1"># Only compare arguments if all expected calls have arguments specified</span>
@@ -1412,13 +1429,16 @@
         <span class="k">return</span> <span class="n">judges</span><span class="o">.</span><span class="n">is_tool_call_correct</span><span class="p">(</span>
             <span class="n">request</span><span class="o">=</span><span class="n">request</span><span class="p">,</span>
             <span class="n">tools_called</span><span class="o">=</span><span class="n">actual_calls</span><span class="p">,</span>
-            <span class="n">available_tools</span><span class="o">=</span><span class="n">available_tools</span><span class="p">,</span>
+            <span class="n">available_tools</span><span class="o">=</span><span class="n">extract_available_tools_from_trace</span><span class="p">(</span>
+                <span class="n">trace</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_params</span>
+            <span class="p">),</span>
             <span class="n">expected_tool_calls</span><span class="o">=</span><span class="n">expected_calls</span><span class="p">,</span>
             <span class="n">include_arguments</span><span class="o">=</span><span class="n">include_arguments</span><span class="p">,</span>
             <span class="n">check_order</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">should_consider_ordering</span><span class="p">,</span>
             <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
             <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
             <span class="n">extra_headers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">extra_headers</span><span class="p">,</span>
+            <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_params</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
@@ -1435,6 +1455,7 @@
 <span class="sd">        name: The name of the scorer. Defaults to "guidelines".</span>
 <span class="sd">        guidelines: A single guideline text or a list of guidelines.</span>
 <span class="sd">        model: {{ model }}</span>
+<span class="sd">        inference_params: {{ inference_params }}</span>
 <span class="sd">        model_api: Model API to use. Set to ``"decisions"`` for a Databricks System One</span>
 <span class="sd">            model service. Direct ``typesafe:/`` models select Decisions automatically.</span>
 
@@ -1571,6 +1592,7 @@
             <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
             <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
             <span class="n">extra_headers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">extra_headers</span><span class="p">,</span>
+            <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_params</span><span class="p">,</span>
             <span class="o">**</span><span class="p">({</span><span class="s2">"model_api"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_api</span><span class="p">}</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_api</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{}),</span>
         <span class="p">)</span>
         <span class="n">sanitized</span> <span class="o">=</span> <span class="n">_sanitize_scorer_feedback</span><span class="p">(</span><span class="n">feedback</span><span class="p">)</span>
@@ -1597,6 +1619,7 @@
 <span class="sd">    Args:</span>
 <span class="sd">        name: The name of the scorer. Defaults to "expectations_guidelines".</span>
 <span class="sd">        model: {{ model }}</span>
+<span class="sd">        inference_params: {{ inference_params }}</span>
 <span class="sd">        model_api: Model API to use. Set to ``"decisions"`` for a Databricks System One</span>
 <span class="sd">            model service. Direct ``typesafe:/`` models select Decisions automatically.</span>
 
@@ -1741,6 +1764,7 @@
             <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
             <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
             <span class="n">extra_headers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">extra_headers</span><span class="p">,</span>
+            <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_params</span><span class="p">,</span>
             <span class="o">**</span><span class="p">({</span><span class="s2">"model_api"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_api</span><span class="p">}</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_api</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{}),</span>
         <span class="p">)</span>
         <span class="n">sanitized</span> <span class="o">=</span> <span class="n">_sanitize_scorer_feedback</span><span class="p">(</span><span class="n">feedback</span><span class="p">)</span>
@@ -1763,6 +1787,7 @@
 <span class="sd">    Args:</span>
 <span class="sd">        name: The name of the scorer. Defaults to "relevance_to_query".</span>
 <span class="sd">        model: {{ model }}</span>
+<span class="sd">        inference_params: {{ inference_params }}</span>
 
 <span class="sd">    Example (direct usage):</span>
 
@@ -1869,6 +1894,7 @@
             <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
             <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
             <span class="n">extra_headers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">extra_headers</span><span class="p">,</span>
+            <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_params</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">return</span> <span class="n">_sanitize_scorer_feedback</span><span class="p">(</span><span class="n">feedback</span><span class="p">)</span></div>
 
@@ -1884,6 +1910,7 @@
 <span class="sd">    Args:</span>
 <span class="sd">        name: The name of the scorer. Defaults to "safety".</span>
 <span class="sd">        model: {{ model }}</span>
+<span class="sd">        inference_params: {{ inference_params }}</span>
 
 <span class="sd">    Example (direct usage):</span>
 
@@ -1976,6 +2003,7 @@
             <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
             <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
             <span class="n">extra_headers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">extra_headers</span><span class="p">,</span>
+            <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_params</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">return</span> <span class="n">_sanitize_scorer_feedback</span><span class="p">(</span><span class="n">feedback</span><span class="p">)</span></div>
 
@@ -2000,6 +2028,7 @@
 <span class="sd">    Args:</span>
 <span class="sd">        name: The name of the scorer. Defaults to "correctness".</span>
 <span class="sd">        model: {{ model }}</span>
+<span class="sd">        inference_params: {{ inference_params }}</span>
 
 <span class="sd">    Example (direct usage):</span>
 
@@ -2167,6 +2196,7 @@
             <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
             <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
             <span class="n">extra_headers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">extra_headers</span><span class="p">,</span>
+            <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_params</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">return</span> <span class="n">_sanitize_scorer_feedback</span><span class="p">(</span><span class="n">feedback</span><span class="p">)</span></div>
 
@@ -2185,6 +2215,7 @@
 <span class="sd">    Args:</span>
 <span class="sd">        name: The name of the scorer. Defaults to "fluency".</span>
 <span class="sd">        model: {{ model }}</span>
+<span class="sd">        inference_params: {{ inference_params }}</span>
 
 <span class="sd">    Example (direct usage):</span>
 
@@ -2239,6 +2270,7 @@
                 <span class="n">description</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">description</span><span class="p">,</span>
                 <span class="n">feedback_value_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">feedback_value_type</span><span class="p">,</span>
                 <span class="n">extra_headers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">extra_headers</span><span class="p">,</span>
+                <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_params</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_judge</span>
 
@@ -3302,6 +3334,7 @@
 <span class="sd">    Args:</span>
 <span class="sd">        name: The name of the scorer. Defaults to "completeness".</span>
 <span class="sd">        model: {{ model }}</span>
+<span class="sd">        inference_params: {{ inference_params }}</span>
 
 <span class="sd">    Example (direct usage):</span>
 
@@ -3353,6 +3386,7 @@
                 <span class="n">description</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">description</span><span class="p">,</span>
                 <span class="n">feedback_value_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">feedback_value_type</span><span class="p">,</span>
                 <span class="n">extra_headers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">extra_headers</span><span class="p">,</span>
+                <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_params</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_judge</span>
 
@@ -3404,6 +3438,7 @@
 <span class="sd">    Args:</span>
 <span class="sd">        name: The name of the scorer. Defaults to "summarization".</span>
 <span class="sd">        model: {{ model }}</span>
+<span class="sd">        inference_params: {{ inference_params }}</span>
 
 <span class="sd">    Example (direct usage):</span>
 
@@ -3459,6 +3494,7 @@
                 <span class="n">description</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">description</span><span class="p">,</span>
                 <span class="n">feedback_value_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">feedback_value_type</span><span class="p">,</span>
                 <span class="n">extra_headers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">extra_headers</span><span class="p">,</span>
+                <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_params</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_judge</span>
 
@@ -3538,8 +3574,7 @@
     <span class="k">return</span> <span class="n">parse_outputs_to_str</span><span class="p">(</span><span class="n">outputs</span><span class="p">)</span>
 
 
-<div class="viewcode-block" id="RegexMatch"><a class="viewcode-back" href="../../../../python_api/mlflow.genai.html#mlflow.genai.scorers.RegexMatch">[docs]</a><span class="nd">@experimental</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="s2">"3.12.0"</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">RegexMatch</span><span class="p">(</span><span class="n">BuiltInScorer</span><span class="p">):</span>
+<div class="viewcode-block" id="RegexMatch"><a class="viewcode-back" href="../../../../python_api/mlflow.genai.html#mlflow.genai.scorers.RegexMatch">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">RegexMatch</span><span class="p">(</span><span class="n">BuiltInScorer</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    RegexMatch checks whether an output matches a regular expression pattern.</span>
 
@@ -3647,8 +3682,7 @@
         <span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="PIIDetection"><a class="viewcode-back" href="../../../../python_api/mlflow.genai.html#mlflow.genai.scorers.PIIDetection">[docs]</a><span class="nd">@experimental</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="s2">"3.12.0"</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">PIIDetection</span><span class="p">(</span><span class="n">BuiltInScorer</span><span class="p">):</span>
+<div class="viewcode-block" id="PIIDetection"><a class="viewcode-back" href="../../../../python_api/mlflow.genai.html#mlflow.genai.scorers.PIIDetection">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">PIIDetection</span><span class="p">(</span><span class="n">BuiltInScorer</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    PIIDetection checks whether the output contains personally identifiable information.</span>
 
@@ -3756,8 +3790,7 @@
         <span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="ResponseLength"><a class="viewcode-back" href="../../../../python_api/mlflow.genai.html#mlflow.genai.scorers.ResponseLength">[docs]</a><span class="nd">@experimental</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="s2">"3.12.0"</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">ResponseLength</span><span class="p">(</span><span class="n">BuiltInScorer</span><span class="p">):</span>
+<div class="viewcode-block" id="ResponseLength"><a class="viewcode-back" href="../../../../python_api/mlflow.genai.html#mlflow.genai.scorers.ResponseLength">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">ResponseLength</span><span class="p">(</span><span class="n">BuiltInScorer</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    ResponseLength checks whether an output's length is within a specified range.</span>
 
@@ -3928,6 +3961,58 @@
     <span class="k">return</span> <span class="n">get_concrete_subclasses</span><span class="p">(</span><span class="n">BuiltInScorer</span><span class="p">)</span>
 
 
+<span class="c1"># Fields shared by all built-in scorers (name, description, required_columns,</span>
+<span class="c1"># inference_params, extra_headers). Excluded when deriving the constructor arguments a</span>
+<span class="c1"># specific scorer requires, so only scorer-specific required fields (e.g. Guidelines'</span>
+<span class="c1"># ``guidelines``) are reported.</span>
+<span class="n">_SHARED_SCORER_FIELDS</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">BuiltInScorer</span><span class="o">.</span><span class="n">model_fields</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_builtin_scorer_catalog</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Describe every built-in scorer by reading its class, without instantiating it.</span>
+
+<span class="sd">    ``get_all_scorers()`` only returns scorers instantiable with no arguments, so</span>
+<span class="sd">    scorers with required constructor arguments (``Guidelines``, ``RegexMatch``,</span>
+<span class="sd">    ``ResponseLength``, ``ConversationalGuidelines``) never appear. Reading fields off</span>
+<span class="sd">    the class instead surfaces all of them, along with the data contract and the</span>
+<span class="sd">    arguments needed to construct each one.</span>
+
+<span class="sd">    Reports the statically declared requirements only. Some scorers enforce</span>
+<span class="sd">    additional, alternative, or conditional requirements at construction or evaluation</span>
+<span class="sd">    time that this flat view does not represent:</span>
+
+<span class="sd">    - ``required_columns`` reflects the field default; scorers such as ``correctness``,</span>
+<span class="sd">      ``equivalence``, and ``expectations_guidelines`` require one of</span>
+<span class="sd">      ``expectations/expected_response`` or ``expectations/expected_facts`` (enforced in</span>
+<span class="sd">      ``validate_columns()``).</span>
+<span class="sd">    - ``required_args`` lists individually required constructor fields; it does not</span>
+<span class="sd">      capture one-of requirements such as ``response_length`` needing at least one of</span>
+<span class="sd">      ``min_length`` or ``max_length`` (enforced by a model validator).</span>
+<span class="sd">    """</span>
+    <span class="n">catalog</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="bp">cls</span> <span class="ow">in</span> <span class="n">_get_all_concrete_builtin_scorers</span><span class="p">():</span>
+        <span class="n">fields</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">model_fields</span>
+        <span class="n">required_columns_field</span> <span class="o">=</span> <span class="n">fields</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"required_columns"</span><span class="p">)</span>
+        <span class="n">required_columns</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">required_columns_field</span><span class="o">.</span><span class="n">default</span>
+            <span class="k">if</span> <span class="n">required_columns_field</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="ow">and</span> <span class="n">required_columns_field</span><span class="o">.</span><span class="n">default</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">PydanticUndefined</span>
+            <span class="k">else</span> <span class="kc">None</span>
+        <span class="p">)</span>
+        <span class="n">catalog</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s2">"name"</span><span class="p">:</span> <span class="n">fields</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span><span class="o">.</span><span class="n">default</span><span class="p">,</span>
+            <span class="s2">"description"</span><span class="p">:</span> <span class="n">fields</span><span class="p">[</span><span class="s2">"description"</span><span class="p">]</span><span class="o">.</span><span class="n">default</span><span class="p">,</span>
+            <span class="s2">"required_columns"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">required_columns</span><span class="p">)</span> <span class="k">if</span> <span class="n">required_columns</span> <span class="k">else</span> <span class="p">[],</span>
+            <span class="s2">"session_level"</span><span class="p">:</span> <span class="nb">issubclass</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">SessionLevelScorer</span><span class="p">),</span>
+            <span class="s2">"required_args"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span>
+                <span class="n">name</span>
+                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">fields</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">field</span><span class="o">.</span><span class="n">is_required</span><span class="p">()</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_SHARED_SCORER_FIELDS</span>
+            <span class="p">),</span>
+        <span class="p">})</span>
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">catalog</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span><span class="p">[</span><span class="s2">"name"</span><span class="p">])</span>
+
+
 <div class="viewcode-block" id="get_all_scorers"><a class="viewcode-back" href="../../../../python_api/mlflow.genai.html#mlflow.genai.scorers.get_all_scorers">[docs]</a><span class="k">def</span><span class="w"> </span><span class="nf">get_all_scorers</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">BuiltInScorer</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Returns a list of all built-in scorers that can be instantiated with default parameters.</span>
@@ -4000,7 +4085,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

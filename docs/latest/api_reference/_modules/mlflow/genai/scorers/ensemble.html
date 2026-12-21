@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../../index.html"/>
         <link rel="up" title="Module code" href="../../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -281,6 +281,21 @@
     <span class="k">return</span> <span class="kc">None</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_yes_no_reading</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="c1"># Narrower than _coerce_to_bool: majority_vote only merges bools with "yes"/"no" (which</span>
+    <span class="c1"># includes CategoricalRating). Other labels in the judge vocabulary, such as</span>
+    <span class="c1"># "great"/"good"/"bad", are ordinal categories and keep the raw vote.</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">value</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">normalized</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">normalized</span> <span class="o">==</span> <span class="s2">"yes"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="n">normalized</span> <span class="o">==</span> <span class="s2">"no"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_require_numeric</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="c1"># Numeric built-ins (mean/minimum/maximum) reject categorical/string values with a</span>
     <span class="c1"># clear error rather than letting statistics/min/max raise an opaque TypeError.</span>
@@ -354,19 +369,36 @@
         <span class="p">)</span>
 
 
-<div class="viewcode-block" id="majority_vote"><a class="viewcode-back" href="../../../../python_api/mlflow.genai.html#mlflow.genai.scorers.majority_vote">[docs]</a><span class="k">def</span><span class="w"> </span><span class="nf">majority_vote</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Feedback</span><span class="p">:</span>
-    <span class="n">_require_complete</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_most_common</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
     <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
     <span class="n">top</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
     <span class="c1"># Deterministic tie-break: lexicographic order of the string form of each tied value.</span>
     <span class="c1"># This is intended for categorical/bool values. For numerics the string ordering is NOT</span>
     <span class="c1"># numeric ordering (e.g. str(10) &lt; str(9), and False sorts before True), so majority_vote</span>
     <span class="c1"># is not appropriate for continuous numerics -- use mean/minimum/maximum for those.</span>
-    <span class="n">winner</span> <span class="o">=</span> <span class="nb">min</span><span class="p">((</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">counts</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">c</span> <span class="o">==</span> <span class="n">top</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">Feedback</span><span class="p">(</span>
-        <span class="n">value</span><span class="o">=</span><span class="n">winner</span><span class="p">,</span>
-        <span class="n">rationale</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Majority vote over </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="si">}</span><span class="s2"> scorers: </span><span class="si">{</span><span class="nb">dict</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-    <span class="p">)</span></div>
+    <span class="k">return</span> <span class="nb">min</span><span class="p">((</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">counts</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">c</span> <span class="o">==</span> <span class="n">top</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
+
+
+<div class="viewcode-block" id="majority_vote"><a class="viewcode-back" href="../../../../python_api/mlflow.genai.html#mlflow.genai.scorers.majority_vote">[docs]</a><span class="k">def</span><span class="w"> </span><span class="nf">majority_vote</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Feedback</span><span class="p">:</span>
+    <span class="n">_require_complete</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+    <span class="n">rationale</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Majority vote over </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="si">}</span><span class="s2"> scorers: </span><span class="si">{</span><span class="nb">dict</span><span class="p">(</span><span class="n">Counter</span><span class="p">(</span><span class="n">values</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">bools</span> <span class="o">=</span> <span class="p">[</span><span class="n">_yes_no_reading</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">b</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">bools</span><span class="p">):</span>
+        <span class="c1"># Judges return "yes"/"no" while code scorers usually return True/False, so vote on</span>
+        <span class="c1"># the shared yes/no reading rather than the raw values. Ties go to the negative side.</span>
+        <span class="c1"># Return the most common original value on the winning side to preserve its type.</span>
+        <span class="n">yes_count</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">bools</span><span class="p">)</span>
+        <span class="n">no_count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">bools</span><span class="p">)</span> <span class="o">-</span> <span class="n">yes_count</span>
+        <span class="n">passed</span> <span class="o">=</span> <span class="n">yes_count</span> <span class="o">&gt;</span> <span class="n">no_count</span>
+        <span class="n">winner</span> <span class="o">=</span> <span class="n">_most_common</span><span class="p">([</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">bools</span><span class="p">)</span> <span class="k">if</span> <span class="n">b</span> <span class="ow">is</span> <span class="n">passed</span><span class="p">])</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">winner</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">winner</span> <span class="o">!=</span> <span class="n">winner</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="c1"># Metric aggregation lowercases labels but doesn't trim them, so a padded label</span>
+            <span class="c1"># such as "yes " would be dropped from aggregate metrics.</span>
+            <span class="n">winner</span> <span class="o">=</span> <span class="n">winner</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="n">rationale</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">", counted as yes/no: </span><span class="se">{{</span><span class="s2">'yes': </span><span class="si">{</span><span class="n">yes_count</span><span class="si">}</span><span class="s2">, 'no': </span><span class="si">{</span><span class="n">no_count</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">winner</span> <span class="o">=</span> <span class="n">_most_common</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Feedback</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="n">winner</span><span class="p">,</span> <span class="n">rationale</span><span class="o">=</span><span class="n">rationale</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="mean"><a class="viewcode-back" href="../../../../python_api/mlflow.genai.html#mlflow.genai.scorers.mean">[docs]</a><span class="k">def</span><span class="w"> </span><span class="nf">mean</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Feedback</span><span class="p">:</span>
@@ -440,7 +472,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

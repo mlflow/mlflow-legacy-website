@@ -14,7 +14,7 @@ Captured via a local span relay. Cloudflare's hosted delivery was not tested; se
 
 The trace above shows a real Flue 2.3 `Calculator` agent calling the local `llama3.2:1b` model, executing `multiply(17, 23)`, and answering `391`. The deployment example below uses Anthropic Claude Haiku 4.5; see [Local Development](#local-development) for the screenshot's trace capture and validation.
 
-## Step 1: Start the MLflow Tracking Server[​](#step-1-start-the-mlflow-tracking-server "Direct link to Step 1: Start the MLflow Tracking Server")
+## Step 1: Start the MLflow server[​](#step-1-start-the-mlflow-server "Direct link to Step 1: Start the MLflow server")
 
 bash
 

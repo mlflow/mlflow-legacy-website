@@ -8,7 +8,7 @@ Koog<!-- --> can be integrated with MLflow via OpenTelemetry. Configure <!-- -->
 
 [MLflow Tracing](/docs/latest/genai/tracing.md) provides automatic tracing capability for [Koog](https://github.com/JetBrains/koog), JetBrains' framework for building AI agents in Kotlin. MLflow supports tracing for Koog through the [OpenTelemetry](/docs/latest/genai/tracing/opentelemetry.md) integration — Koog's built-in OpenTelemetry feature sends traces directly to MLflow's OTLP endpoint with no additional adapters needed.
 
-## Step 1: Start the MLflow Tracking Server[​](#step-1-start-the-mlflow-tracking-server "Direct link to Step 1: Start the MLflow Tracking Server")
+## Step 1: Start the MLflow server[​](#step-1-start-the-mlflow-server "Direct link to Step 1: Start the MLflow server")
 
 info
 
@@ -180,5 +180,5 @@ install(OpenTelemetry) {
 ## Reference[​](#reference "Direct link to Reference")
 
 * [Collect OpenTelemetry Traces into MLflow](/docs/latest/genai/tracing/opentelemetry/ingest.md) — complete reference for sending OpenTelemetry traces to MLflow
-* [Koog OpenTelemetry Support](https://docs.koog.ai/opentelemetry-support/) — background on Koog's OpenTelemetry feature
+* [Koog OpenTelemetry Support](https://docs.koog.ai/features/open-telemetry/) — background on Koog's OpenTelemetry feature
 * [Koog MLflow Export Guide](https://docs.koog.ai/opentelemetry-mlflow-exporter/) — Koog's guide for MLflow integration

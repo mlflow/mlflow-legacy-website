@@ -115,7 +115,7 @@ chain.invoke({
 
 ### 5. View the trace in the MLflow UI[​](#5-view-the-trace-in-the-mlflow-ui "Direct link to 5. View the trace in the MLflow UI")
 
-Visit `http://localhost:5000` (or your custom MLflow tracking server URL) to view the trace in the MLflow UI.
+Visit `http://localhost:5000` (or your custom MLflow server URL) to view the trace in the MLflow UI.
 
 ### 1. Start MLflow[​](#1-start-mlflow-1 "Direct link to 1. Start MLflow")
 
@@ -154,7 +154,7 @@ const provider = new NodeTracerProvider(
 
     spanProcessors: [new SimpleSpanProcessor(new OTLPTraceExporter({
 
-      // Set MLflow tracking server URL with `/v1/traces` path. You can also use the OTEL_EXPORTER_OTLP_TRACES_ENDPOINT environment variable instead.
+      // Set MLflow server URL with `/v1/traces` path. You can also use the OTEL_EXPORTER_OTLP_TRACES_ENDPOINT environment variable instead.
 
       url: "http://localhost:5000/v1/traces",
 
@@ -237,7 +237,7 @@ await agent.invoke({
 
 ### 5. View the trace in the MLflow UI[​](#5-view-the-trace-in-the-mlflow-ui-1 "Direct link to 5. View the trace in the MLflow UI")
 
-Visit `http://localhost:5000` (or your custom MLflow tracking server URL) to view the trace in the MLflow UI.
+Visit `http://localhost:5000` (or your custom MLflow server URL) to view the trace in the MLflow UI.
 
 ### 1. Start MLflow[​](#1-start-mlflow-2 "Direct link to 1. Start MLflow")
 
@@ -278,7 +278,7 @@ const provider = new NodeTracerProvider(
 
     spanProcessors: [new SimpleSpanProcessor(new OTLPTraceExporter({
 
-      // Set MLflow tracking server URL. You can also use the OTEL_EXPORTER_OTLP_TRACES_ENDPOINT environment variable instead.
+      // Set MLflow server URL. You can also use the OTEL_EXPORTER_OTLP_TRACES_ENDPOINT environment variable instead.
 
       url: "http://localhost:5000/v1/traces",
 
@@ -333,7 +333,7 @@ console.log({ res });
 
 ### 5. View the trace in the MLflow UI[​](#5-view-the-trace-in-the-mlflow-ui-2 "Direct link to 5. View the trace in the MLflow UI")
 
-Visit `http://localhost:5000` (or your custom MLflow tracking server URL) to view the trace in the MLflow UI.
+Visit `http://localhost:5000` (or your custom MLflow server URL) to view the trace in the MLflow UI.
 
 note
 
@@ -368,7 +368,7 @@ MLflow automatically tracks token usage and cost for LangChain. The token usage 
 
 ## Customize Tracing Behavior[​](#customize-tracing-behavior "Direct link to Customize Tracing Behavior")
 
-Sometimes you may want to customize what information is logged in the traces. You can achieve this by creating a custom callback handler that inherits from [`MlflowLangchainTracer`](/docs/latest/api_reference/python_api/mlflow.html#mlflow.langchai.langchain_tracer.MlflowLangchainTracer). MlflowLangchainTracer is a callback handler that is injected into the langchain model inference process to log traces automatically. It starts a new span upon a set of actions of the chain such as on\_chain\_start, on\_llm\_start, and concludes it when the action is finished. Various metadata such as span type, action name, input, output, latency, are automatically recorded to the span.
+Sometimes you may want to customize what information is logged in the traces. You can achieve this by creating a custom callback handler that inherits from [`MlflowLangchainTracer`](https://github.com/mlflow/mlflow/blob/master/mlflow/langchain/langchain_tracer.py). MlflowLangchainTracer is a callback handler that is injected into the langchain model inference process to log traces automatically. It starts a new span upon a set of actions of the chain such as on\_chain\_start, on\_llm\_start, and concludes it when the action is finished. Various metadata such as span type, action name, input, output, latency, are automatically recorded to the span.
 
 The following example demonstrates how to record an additional attribute to the span when a chat model starts running.
 

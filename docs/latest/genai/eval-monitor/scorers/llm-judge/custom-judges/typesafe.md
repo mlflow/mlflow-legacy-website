@@ -104,7 +104,7 @@ politeness = Guidelines(
 
 These scorers use the existing System One guideline instructions and convert the yes/no decision to Boolean feedback. The registered scorer preserves `model_api` for evaluation and monitoring jobs. The lower-level `meets_guidelines` judge accepts the same argument.
 
-MLflow sends the request to `/ai-gateway/typesafe/v1/systemone` using Databricks workspace authentication. A Databricks tracking profile selects the workspace; with an OSS tracking server, the default Databricks credentials select it. Credentials are resolved when the judge runs and are not stored in its serialized definition. No `TYPESAFE_API_KEY` is needed.
+MLflow sends the request to `/ai-gateway/typesafe/v1/systemone` using Databricks workspace authentication. A Databricks tracking profile selects the workspace; with an OSS MLflow server, the default Databricks credentials select it. Credentials are resolved when the judge runs and are not stored in its serialized definition. No `TYPESAFE_API_KEY` is needed.
 
 The model must be an accessible Unity Catalog model service backed by a System One model. For TypeSafe-hosted Jev, an account admin must enable the **Externally-hosted TypeSafe AI Models** preview. See the [Databricks System One documentation](https://docs.databricks.com/aws/en/machine-learning/model-serving/query-systemone-models).
 

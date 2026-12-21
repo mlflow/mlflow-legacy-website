@@ -15,7 +15,7 @@ Traces are created after each conversation turn.
 
 ### Requirements[​](#requirements "Direct link to Requirements")
 
-* MLflow tracking server running
+* MLflow server running
 * [Qwen Code](https://github.com/QwenLM/qwen-code) installed (`npm install -g @qwen-code/qwen-code`)
 * Node.js 18+
 * The `@mlflow/qwen-code` npm package
@@ -71,7 +71,7 @@ Configure MLflow tracing for Qwen Code
 
 Next steps
 
-  1. Start the MLflow tracking server in a separate terminal:
+  1. Start the MLflow server in a separate terminal:
 
        mlflow server --port 5000
 
@@ -84,7 +84,7 @@ note
 
 Older Qwen Code versions (prior to 0.14) disabled the hook system by default and required a top-level `"hooksConfig": { "enabled": true }` entry to turn it on. Current versions ignore that setting and run hooks unconditionally — it's safe to leave in if you already have it, but no longer needed.
 
-### Step 3: Start the MLflow Tracking Server[​](#step-3-start-the-mlflow-tracking-server "Direct link to Step 3: Start the MLflow Tracking Server")
+### Step 3: Start the MLflow server[​](#step-3-start-the-mlflow-server "Direct link to Step 3: Start the MLflow server")
 
 The MLflow server must be running to receive traces. Start it in a separate terminal:
 
@@ -161,7 +161,7 @@ MLflow automatically tracks token usage for each LLM call within Qwen Code conve
 **Missing traces:**
 
 * Traces are created per conversation turn, not per session
-* Verify the MLflow tracking server is accessible
+* Verify the MLflow server is accessible
 * Check the Qwen debug log (`~/.qwen/debug/latest`) for hook execution status
 
 **Duplicate traces:**

@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../index.html"/>
         <link rel="up" title="Module code" href="../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -1194,9 +1194,14 @@
 
         <span class="bp">self</span><span class="o">.</span><span class="n">input_schema</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get_input_schema</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">params_schema</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get_params_schema</span><span class="p">()</span>
-        <span class="n">data</span><span class="p">,</span> <span class="n">params</span> <span class="o">=</span> <span class="n">_validate_prediction_input</span><span class="p">(</span>
-            <span class="n">data</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">input_schema</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">params_schema</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">loader_module</span>
-        <span class="p">)</span>
+        <span class="c1"># A signature inferred from type hints describes `predict`'s batch input, so it does not</span>
+        <span class="c1"># apply to the single input of `predict_stream`</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">_is_signature_from_type_hint</span><span class="p">():</span>
+            <span class="n">params</span> <span class="o">=</span> <span class="n">_enforce_params_schema</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">params_schema</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">data</span><span class="p">,</span> <span class="n">params</span> <span class="o">=</span> <span class="n">_validate_prediction_input</span><span class="p">(</span>
+                <span class="n">data</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">input_schema</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">params_schema</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">loader_module</span>
+            <span class="p">)</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">_convert_llm_input_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
             <span class="c1"># `predict_stream` only accepts single input.</span>
@@ -1322,6 +1327,14 @@
     <span class="k">return</span> <span class="p">[</span><span class="n">req</span><span class="o">.</span><span class="n">req_str</span> <span class="k">for</span> <span class="n">req</span> <span class="ow">in</span> <span class="n">_parse_requirements</span><span class="p">(</span><span class="n">req_file_path</span><span class="p">,</span> <span class="n">is_constraint</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span>
 
 
+<span class="n">_PYFUNC_MODEL_LOADING_DISALLOWED_MESSAGE</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Loading PyFunc models is disallowed because a PyFunc model names the Python module "</span>
+    <span class="s2">"that loads it, which can run arbitrary code. If you trust this model, set "</span>
+    <span class="sa">f</span><span class="s2">"environment variable '</span><span class="si">{</span><span class="n">MLFLOW_ALLOW_MODEL_CODE_EXECUTION</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">' to 'true' to "</span>
+    <span class="s2">"load it."</span>
+<span class="p">)</span>
+
+
 <div class="viewcode-block" id="load_model"><a class="viewcode-back" href="../../python_api/mlflow.pyfunc.html#mlflow.pyfunc.load_model">[docs]</a><span class="nd">@trace_disabled</span>  <span class="c1"># Suppress traces while loading model</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">load_model</span><span class="p">(</span>
     <span class="n">model_uri</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
@@ -1368,12 +1381,7 @@
 
     <span class="c1"># Inferring pip requirements loads the user's own model while saving it.</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_model_code_loading_allowed</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">_MLFLOW_IN_CAPTURE_MODULE_PROCESS</span><span class="o">.</span><span class="n">get</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="n">MlflowException</span><span class="p">(</span>
-            <span class="s2">"Loading PyFunc models is disallowed because a PyFunc model names the Python module "</span>
-            <span class="s2">"that loads it, which can run arbitrary code. If you trust this model, set "</span>
-            <span class="sa">f</span><span class="s2">"environment variable '</span><span class="si">{</span><span class="n">MLFLOW_ALLOW_MODEL_CODE_EXECUTION</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">' to 'true' to "</span>
-            <span class="s2">"load it."</span>
-        <span class="p">)</span>
+        <span class="k">raise</span> <span class="n">MlflowException</span><span class="p">(</span><span class="n">_PYFUNC_MODEL_LOADING_DISALLOWED_MESSAGE</span><span class="p">)</span>
 
     <span class="n">lineage_header_info</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="p">(</span>
@@ -1517,6 +1525,12 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_env_manager</span> <span class="o">=</span> <span class="n">value</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_drain_server_output</span><span class="p">(</span><span class="n">server_stdout</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">server_stdout</span><span class="p">:</span>
+        <span class="n">decoded</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">)</span> <span class="k">else</span> <span class="n">line</span>
+        <span class="n">_logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"[model server] </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">decoded</span><span class="o">.</span><span class="n">rstrip</span><span class="p">())</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_load_model_or_server</span><span class="p">(</span>
     <span class="n">model_uri</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">env_manager</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">model_config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">):</span>
@@ -1593,6 +1607,15 @@
             <span class="s2">"MLflow model server failed to launch, server process stdout and stderr are:</span><span class="se">\n</span><span class="s2">"</span>
             <span class="o">+</span> <span class="n">server_output</span>
         <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+
+    <span class="k">if</span> <span class="n">scoring_server_proc</span><span class="o">.</span><span class="n">stdout</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">client</span><span class="p">,</span> <span class="n">ScoringServerClient</span><span class="p">):</span>
+        <span class="c1"># Drain the server output so the pipe buffer doesn't fill up and block the server</span>
+        <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span>
+            <span class="n">target</span><span class="o">=</span><span class="n">_drain_server_output</span><span class="p">,</span>
+            <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">scoring_server_proc</span><span class="o">.</span><span class="n">stdout</span><span class="p">,),</span>
+            <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">"mlflow_pyfunc_model_server_log_drainer_</span><span class="si">{</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">()</span><span class="o">.</span><span class="n">hex</span><span class="p">[:</span><span class="mi">8</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
 
     <span class="k">return</span> <span class="n">_ServedPyFuncModel</span><span class="p">(</span>
         <span class="n">model_meta</span><span class="o">=</span><span class="n">model_meta</span><span class="p">,</span>
@@ -2171,7 +2194,6 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_download_prebuilt_env_if_needed</span><span class="p">(</span><span class="n">prebuilt_env_uri</span><span class="p">):</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.file_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_or_create_tmp_dir</span>
 
     <span class="n">parsed_url</span> <span class="o">=</span> <span class="n">urlparse</span><span class="p">(</span><span class="n">prebuilt_env_uri</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">parsed_url</span><span class="o">.</span><span class="n">scheme</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"file"</span><span class="p">}:</span>
@@ -2488,6 +2510,13 @@
 
     <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.pyfunc.spark_model_cache</span><span class="w"> </span><span class="kn">import</span> <span class="n">SparkModelCache</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils._spark_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">_SparkDirectoryDistributor</span>
+
+    <span class="c1"># Refuse before the driver downloads or inspects the model: checking its requirements</span>
+    <span class="c1"># can import module names read from the model. With Databricks Connect the model runs on</span>
+    <span class="c1"># Databricks, where this setting does not apply, and the required prebuilt environment</span>
+    <span class="c1"># means the driver never checks the model's requirements.</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_model_code_loading_allowed</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">is_databricks_connect</span><span class="p">(</span><span class="n">spark</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">MlflowException</span><span class="p">(</span><span class="n">_PYFUNC_MODEL_LOADING_DISALLOWED_MESSAGE</span><span class="p">)</span>
 
     <span class="n">is_spark_connect</span> <span class="o">=</span> <span class="n">is_spark_connect_mode</span><span class="p">()</span>
     <span class="c1"># Used in test to force install local version of mlflow when starting a model server</span>
@@ -3076,7 +3105,7 @@
                     <span class="k">raise</span> <span class="n">MlflowException</span><span class="p">(</span>
                         <span class="n">message</span><span class="o">=</span><span class="s2">"Cannot apply udf because no column names specified. The udf "</span>
                         <span class="sa">f</span><span class="s2">"expects </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">input_schema</span><span class="o">.</span><span class="n">inputs</span><span class="p">)</span><span class="si">}</span><span class="s2"> columns with types: "</span>
-                        <span class="s2">"</span><span class="si">{input_schema.inputs}</span><span class="s2">. Input column names could not be inferred from the"</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">input_schema</span><span class="o">.</span><span class="n">inputs</span><span class="si">}</span><span class="s2">. Input column names could not be inferred from the"</span>
                         <span class="s2">" model signature (column names not found)."</span><span class="p">,</span>
                         <span class="n">error_code</span><span class="o">=</span><span class="n">INVALID_PARAMETER_VALUE</span><span class="p">,</span>
                     <span class="p">)</span>
@@ -4292,7 +4321,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

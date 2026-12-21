@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -249,6 +249,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">importlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ntpath</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
@@ -418,7 +419,9 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_handle_dataframe_nans</span><span class="p">(</span><span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">notnull</span><span class="p">(),</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="c1"># Cast to object first: float and datetime columns cannot hold `None`, so `where` would</span>
+    <span class="c1"># put `NaN`/`NaT` back, which serialize to invalid JSON (`NaN`) or the string "NaT".</span>
+    <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">object</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">notnull</span><span class="p">(),</span> <span class="kc">None</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_coerce_to_pandas_df</span><span class="p">(</span><span class="n">input_ex</span><span class="p">):</span>
@@ -460,7 +463,6 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_contains_nd_array</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
         <span class="k">return</span> <span class="kc">True</span>
@@ -981,7 +983,7 @@
     <span class="k">return</span> <span class="n">values</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_enforce_mlflow_datatype</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">DataType</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_enforce_mlflow_datatype</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">DataType</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">required</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Enforce the input column type matches the declared in model input schema.</span>
 
@@ -999,7 +1001,8 @@
 <span class="sd">    treated as float64.</span>
 <span class="sd">    7. decimal -&gt; double</span>
 
-<span class="sd">    Any other type mismatch will raise error.</span>
+<span class="sd">    Optional integer columns may retain pandas' float64 representation when missing</span>
+<span class="sd">    values are present and all other values are safely representable integers.</span>
 <span class="sd">    """</span>
 
     <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="nb">object</span> <span class="ow">and</span> <span class="n">t</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="n">DataType</span><span class="o">.</span><span class="n">binary</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">):</span>
@@ -1044,9 +1047,14 @@
                 <span class="sa">f</span><span class="s2">"datetime objects. Error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
 
-    <span class="k">if</span> <span class="n">t</span> <span class="o">==</span> <span class="n">DataType</span><span class="o">.</span><span class="n">datetime</span> <span class="ow">and</span> <span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="nb">object</span> <span class="ow">or</span> <span class="n">values</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="n">t</span><span class="o">.</span><span class="n">to_python</span><span class="p">()):</span>
+    <span class="k">if</span> <span class="n">t</span> <span class="o">==</span> <span class="n">DataType</span><span class="o">.</span><span class="n">datetime</span> <span class="ow">and</span> <span class="p">(</span>
+        <span class="n">values</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="nb">object</span>
+        <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">StringDtype</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="n">values</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="n">t</span><span class="o">.</span><span class="n">to_python</span><span class="p">()</span>
+    <span class="p">):</span>
         <span class="c1"># NB: Pyspark date columns get converted to object when converted to a pandas</span>
         <span class="c1"># DataFrame. To respect the original typing, we convert the column to datetime.</span>
+        <span class="c1"># pandas 3 infers columns of date strings as StringDtype rather than object.</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="s2">"datetime64[ns]"</span><span class="p">),</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"raise"</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
@@ -1097,16 +1105,27 @@
         <span class="c1"># NB: conversion between incompatible types (e.g. floats -&gt; ints or</span>
         <span class="c1"># double -&gt; float) are not allowed. While supported by pandas and numpy,</span>
         <span class="c1"># these conversions alter the values significantly.</span>
-        <span class="k">def</span><span class="w"> </span><span class="nf">all_ints</span><span class="p">(</span><span class="n">xs</span><span class="p">):</span>
-            <span class="k">return</span> <span class="nb">all</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">isnull</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">==</span> <span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">xs</span><span class="p">)</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">all_safe_integers</span><span class="p">(</span><span class="n">xs</span><span class="p">):</span>
+            <span class="n">present</span> <span class="o">=</span> <span class="n">xs</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+            <span class="n">bounds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">numpy_type</span><span class="p">)</span>
+            <span class="c1"># At ±2**53, an adjacent integer may already have rounded to the same float64.</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">present</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="o">**</span><span class="mi">53</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+                <span class="ow">and</span> <span class="p">(</span><span class="n">present</span> <span class="o">&gt;=</span> <span class="n">bounds</span><span class="o">.</span><span class="n">min</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+                <span class="ow">and</span> <span class="p">(</span><span class="n">present</span> <span class="o">&lt;=</span> <span class="n">bounds</span><span class="o">.</span><span class="n">max</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+                <span class="ow">and</span> <span class="p">(</span><span class="n">present</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">trunc</span><span class="p">(</span><span class="n">present</span><span class="p">))</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+            <span class="p">)</span>
 
         <span class="n">hint</span> <span class="o">=</span> <span class="s2">""</span>
         <span class="k">if</span> <span class="p">(</span>
             <span class="n">values</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span>
             <span class="ow">and</span> <span class="n">numpy_type</span><span class="o">.</span><span class="n">kind</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"i"</span><span class="p">,</span> <span class="s2">"u"</span><span class="p">)</span>
             <span class="ow">and</span> <span class="n">values</span><span class="o">.</span><span class="n">hasnans</span>
-            <span class="ow">and</span> <span class="n">all_ints</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">all_safe_integers</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
         <span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">required</span><span class="p">:</span>
+                <span class="c1"># Casting to a NumPy integer dtype would lose the missing values.</span>
+                <span class="k">return</span> <span class="n">values</span>
             <span class="n">hint</span> <span class="o">=</span> <span class="p">(</span>
                 <span class="s2">" Hint: the type mismatch is likely caused by missing values. "</span>
                 <span class="s2">"Integer columns in python can not represent missing values and are therefore "</span>
@@ -1229,7 +1248,9 @@
             <span class="k">else</span><span class="p">:</span>
                 <span class="k">continue</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">input_type</span><span class="p">,</span> <span class="n">DataType</span><span class="p">):</span>
-            <span class="n">new_pf_input</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">_enforce_mlflow_datatype</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">pf_input</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">input_type</span><span class="p">)</span>
+            <span class="n">new_pf_input</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">_enforce_mlflow_datatype</span><span class="p">(</span>
+                <span class="n">name</span><span class="p">,</span> <span class="n">pf_input</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">input_type</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="n">required</span>
+            <span class="p">)</span>
         <span class="c1"># If the input_type is objects/arrays/maps, we assume pf_input must be a pandas DataFrame.</span>
         <span class="c1"># Otherwise, the schema is not valid.</span>
         <span class="k">else</span><span class="p">:</span>
@@ -1837,9 +1858,10 @@
 <span class="sd">            add_libraries_to_model(model_uri, registered_model_name="new-model")</span>
 <span class="sd">    """</span>
 
-    <span class="kn">import</span><span class="w"> </span><span class="nn">mlflow</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.models.wheeled_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">WheeledModel</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.models.wheeled_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">WheeledModel</span><span class="p">,</span> <span class="n">_check_adding_libraries_allowed</span>
 
+    <span class="c1"># Refuse before resuming the source run so the refusal does not mark that run as failed.</span>
+    <span class="n">_check_adding_libraries_allowed</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">mlflow</span><span class="o">.</span><span class="n">active_run</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">run_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">run_id</span> <span class="o">=</span> <span class="n">get_model_version_from_model_uri</span><span class="p">(</span><span class="n">model_uri</span><span class="p">)</span><span class="o">.</span><span class="n">run_id</span>
@@ -1854,7 +1876,6 @@
 <span class="sd">    Helper function to fetch a model version from a model uri of the form</span>
 <span class="sd">    models:/&lt;model_name&gt;/&lt;model_version/stage/latest&gt;.</span>
 <span class="sd">    """</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">mlflow</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">MlflowClient</span>
 
     <span class="n">databricks_profile_uri</span> <span class="o">=</span> <span class="p">(</span>
@@ -1916,7 +1937,7 @@
             <span class="k">except</span> <span class="n">MlflowException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
                 <span class="n">invalid_params</span><span class="o">.</span><span class="n">add</span><span class="p">((</span><span class="n">param_spec</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">message</span><span class="p">))</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">params</span><span class="p">[</span><span class="n">param_spec</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">param_spec</span><span class="o">.</span><span class="n">default</span>
+            <span class="n">params</span><span class="p">[</span><span class="n">param_spec</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">param_spec</span><span class="o">.</span><span class="n">default</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">invalid_params</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">MlflowException</span><span class="o">.</span><span class="n">invalid_parameter_value</span><span class="p">(</span>
@@ -2193,6 +2214,15 @@
             <span class="k">del</span> <span class="n">globals_dict</span><span class="p">[</span><span class="n">module_name</span><span class="p">]</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_saved_file_basename</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the file name of a path recorded in an MLmodel file. The path may have been recorded</span>
+<span class="sd">    on a different OS (e.g., a Windows path loaded on Linux), so both ``/`` and ``\\`` are treated</span>
+<span class="sd">    as separators regardless of the current OS.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">ntpath</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+
+
 <span class="c1"># Python's module caching mechanism prevents the re-importation of previously loaded modules by</span>
 <span class="c1"># default. Once a module is imported, it's added to `sys.modules`, and subsequent import attempts</span>
 <span class="c1"># retrieve the cached module rather than re-importing it.</span>
@@ -2224,7 +2254,7 @@
     <span class="k">if</span> <span class="n">mlflow</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">__mlflow_model__</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">MlflowException</span><span class="p">(</span>
             <span class="s2">"If the model is logged as code, ensure the model is set using "</span>
-            <span class="s2">"mlflow.models.set_model() within the code file code file."</span>
+            <span class="sa">f</span><span class="s2">"mlflow.models.set_model() within the code file </span><span class="si">{</span><span class="n">code_path</span><span class="si">}</span><span class="s2">."</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">mlflow</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">__mlflow_model__</span>
 
@@ -2363,7 +2393,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

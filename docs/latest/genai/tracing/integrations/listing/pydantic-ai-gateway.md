@@ -17,7 +17,7 @@ This guide covers tracing LLM calls through **Pydantic AI Gateway**. If you're b
 * Local (pip)
 * Local (docker)
 
-If you have a local Python environment >= 3.10, you can start the MLflow server locally using the `mlflow` CLI command.
+If you have a local Python environment >= 3.11, you can start the MLflow server locally using the `mlflow` CLI command.
 
 bash
 
@@ -150,13 +150,13 @@ response = client.messages.create(
 
     max_tokens=1000,
 
-    model="claude-sonnet-4-5",
+    model="claude-sonnet-5-5",
 
     messages=[{"role": "user", "content": "Hello world"}],
 
 )
 
-print(response.content[0].text)
+print(response.content[-1].text)
 ```
 
 You can also use the PydanticAI agent framework to interact with models through the gateway, with full tracing support.

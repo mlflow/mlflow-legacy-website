@@ -26,11 +26,11 @@ curl -fsSL https://github.com/block/goose/releases/download/stable/download_cli.
 brew install block/tap/goose
 ```
 
-For other installation methods, see the [Goose documentation](https://block.github.io/goose/docs/getting-started/installation).
+For other installation methods, see the [Goose documentation](https://goose-docs.ai/docs/getting-started/installation/).
 
-## Step 2: Start the MLflow Tracking Server[​](#step-2-start-the-mlflow-tracking-server "Direct link to Step 2: Start the MLflow Tracking Server")
+## Step 2: Start the MLflow server[​](#step-2-start-the-mlflow-server "Direct link to Step 2: Start the MLflow server")
 
-Start the MLflow Tracking Server with a SQL-based backend store:
+Start the MLflow server with a SQL-based backend store:
 
 bash
 

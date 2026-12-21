@@ -25,8 +25,8 @@ Each trace is pending, complete, or declined, shared across reviewers, so the fi
 ## Prerequisites[​](#prerequisites "Direct link to Prerequisites")
 
 * MLflow 3.14.0 or later.
-* An MLflow tracking server (or local tracking setup) with traces already logged to an experiment.
-* To assign reviews using a user name, run the tracking server with [authentication](/docs/latest/self-hosting/security/basic-http-auth.md) enabled. On a server without authentication, reviews are attributed to a single `default` user and reviewer assignment is hidden, so use a [custom queue](#create-a-custom-queue) instead.
+* An MLflow server (or local tracking setup) with traces already logged to an experiment.
+* To assign reviews using a user name, run the MLflow server with [authentication](/docs/latest/self-hosting/security/basic-http-auth.md) enabled. On a server without authentication, reviews are attributed to a single `default` user and reviewer assignment is hidden, so use a [custom queue](#create-a-custom-queue) instead.
 
 ## Assign traces to reviewers[​](#assign-traces-to-reviewers "Direct link to Assign traces to reviewers")
 

@@ -134,7 +134,7 @@ with mlflow.start_run(run_name="My Evaluation Run") as run:
 
 ## Can I evaluate a remotely hosted agent?[​](#can-i-evaluate-a-remotely-hosted-agent "Direct link to Can I evaluate a remotely hosted agent?")
 
-Yes. Use a traced HTTP `predict_fn` to call your endpoint and [distributed tracing](/docs/latest/genai/tracing/app-instrumentation/distributed-tracing.md) to connect the remote agent's spans to each evaluation task. The service must restore the incoming trace context before invoking the instrumented agent, and both processes must use the same tracking server and experiment. See the example in [Evaluating Agents](/docs/latest/genai/eval-monitor/running-evaluation/agents.md).
+Yes. Use a traced HTTP `predict_fn` to call your endpoint and [distributed tracing](/docs/latest/genai/tracing/app-instrumentation/distributed-tracing.md) to connect the remote agent's spans to each evaluation task. The service must restore the incoming trace context before invoking the instrumented agent, and both processes must use the same MLflow server and experiment. See the example in [Evaluating Agents](/docs/latest/genai/eval-monitor/running-evaluation/agents.md).
 
 Response-quality scorers can evaluate the returned answer without remote spans. Scorers that inspect tool calls need those spans in the evaluation trace. The client and service export spans independently, so an HTTP response does not guarantee that every span is available when scoring begins. If spans arrive after scoring, [evaluate the collected trace](/docs/latest/genai/eval-monitor/running-evaluation/traces.md) again after its remote spans have arrived.
 
@@ -293,6 +293,12 @@ print(result.metrics)
 
 correctness_score = result.metrics.get("correctness/mean")
 ```
+
+If a scorer fails, for example because the judge call timed out, MLflow also logs `<scorer>/error_count`: the number of rows where the scorer failed, or sessions for session-level scorers. It is not logged when the scorer never fails. The mean is computed over the scored rows only, so check for an error count before comparing means across runs.
+
+If `predict_fn` raises for a row (after any retries), MLflow keeps the row's trace and error but does not run the row's scorers, and logs `predict_error_count`: the number of rows where `predict_fn` raised. It is not logged when every prediction succeeds. A run with prediction errors does not pass `result.passed`.
+
+If a row's scores are computed but cannot be logged to its trace, for example because the trace could not be read back, MLflow logs `assessment_logging_error_count`: the number of such rows, or sessions for session-level scorers. It is not logged when every row's scores are logged. The run metrics still include those scores, but `result.passed` does not check them.
 
 To get metrics for an existing evaluation run, you can use [`mlflow.get_run()`](/docs/latest/api_reference/python_api/mlflow.html#mlflow.get_run) API:
 

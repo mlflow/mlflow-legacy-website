@@ -20,7 +20,7 @@ bash
 export OPENAI_API_KEY="your-api-key"
 ```
 
-Set tracking server and MLflow experiment:
+Set the MLflow server URI and experiment:
 
 python
 

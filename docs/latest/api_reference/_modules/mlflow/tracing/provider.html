@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -254,6 +254,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">contextvars</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">importlib.util</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
@@ -949,6 +950,25 @@
     <span class="k">return</span> <span class="kc">None</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_preload_httpx</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Import ``httpx`` on the thread that sets up tracing, before any span is exported.</span>
+
+<span class="sd">    Cost calculation imports ``litellm``, and with it ``httpx``, the first time a span is logged,</span>
+<span class="sd">    which usually happens on a trace logging thread. The OpenAI SDK reads ``sys.modules["httpx"]``</span>
+<span class="sd">    on every request without checking that the import has finished</span>
+<span class="sd">    (https://github.com/openai/openai-python/issues/4395), so a request made on another thread</span>
+<span class="sd">    during that import fails with ``AttributeError: partially initialized module 'httpx'``.</span>
+<span class="sd">    Nothing needs to be loaded when ``litellm`` is not installed, because MLflow never starts</span>
+<span class="sd">    that import.</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="s2">"litellm"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="s2">"httpx"</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="n">_logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Failed to preload httpx."</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_initialize_tracer_provider</span><span class="p">(</span><span class="n">disabled</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Instantiate a tracer provider and set it as the global tracer provider.</span>
@@ -961,6 +981,8 @@
     <span class="k">if</span> <span class="ow">not</span> <span class="n">processors</span><span class="p">:</span>
         <span class="n">provider</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">trace</span><span class="o">.</span><span class="n">NoOpTracerProvider</span><span class="p">())</span>
         <span class="k">return</span>
+
+    <span class="n">_preload_httpx</span><span class="p">()</span>
 
     <span class="c1"># Demote the "Failed to detach context" log raised by the OpenTelemetry logger to DEBUG</span>
     <span class="c1"># level so that it does not show up in the user's console. This warning may indicate</span>
@@ -1464,7 +1486,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

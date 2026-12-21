@@ -14,7 +14,7 @@ Add expected outputs and ground truth labels to traces to establish evaluation b
 
 #### Search and retrieve traces
 
-Find and collect traces from your MLflow tracking server using filters for time range, experiment, or trace status.
+Find and collect traces from your MLflow server using filters for time range, experiment, or trace status.
 
 #### Define scorers
 
@@ -36,7 +36,7 @@ bash
 pip install --upgrade 'mlflow>=3.3' openai
 ```
 
-MLflow stores evaluation results in a tracking server. Connect your local environment to the tracking server by one of the following methods.
+MLflow stores evaluation results in an MLflow server. Connect your local environment to the MLflow server by one of the following methods.
 
 * Local (uv)
 * Local (pip)
@@ -56,7 +56,7 @@ info
 
 See [Secure Installs](/docs/latest/self-hosting/security/secure-installs.md) to learn how to pin dependencies to known good versions using hash checking and upload-time filtering.
 
-**Python Environment**: Python 3.10+
+**Python Environment**: Python 3.11+
 
 Install the `mlflow` Python package via `pip` and start a MLflow server locally.
 

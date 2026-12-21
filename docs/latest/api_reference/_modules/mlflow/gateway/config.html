@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -532,9 +532,18 @@
     <span class="n">aws_bearer_token</span><span class="p">:</span> <span class="nb">str</span></div>
 
 
+<div class="viewcode-block" id="AmazonBedrockGuardrailConfig"><a class="viewcode-back" href="../../../python_api/mlflow.gateway.html#mlflow.gateway.config.AmazonBedrockGuardrailConfig">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">AmazonBedrockGuardrailConfig</span><span class="p">(</span><span class="n">pydantic</span><span class="o">.</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">guardrail_identifier</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">guardrail_version</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">trace</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"enabled"</span><span class="p">,</span> <span class="s2">"disabled"</span><span class="p">,</span> <span class="s2">"enabled_full"</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+
 <div class="viewcode-block" id="AmazonBedrockConfig"><a class="viewcode-back" href="../../../python_api/mlflow.gateway.html#mlflow.gateway.config.AmazonBedrockConfig">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">AmazonBedrockConfig</span><span class="p">(</span><span class="n">ConfigModel</span><span class="p">):</span>
     <span class="c1"># order here is important, at least for pydantic&lt;2</span>
-    <span class="n">aws_config</span><span class="p">:</span> <span class="n">AWSBearerToken</span> <span class="o">|</span> <span class="n">AWSRole</span> <span class="o">|</span> <span class="n">AWSIdAndKey</span> <span class="o">|</span> <span class="n">AWSBaseConfig</span></div>
+    <span class="n">aws_config</span><span class="p">:</span> <span class="n">AWSBearerToken</span> <span class="o">|</span> <span class="n">AWSRole</span> <span class="o">|</span> <span class="n">AWSIdAndKey</span> <span class="o">|</span> <span class="n">AWSBaseConfig</span>
+    <span class="c1"># Optional Amazon Bedrock guardrail applied to Converse (chat) requests. When set,</span>
+    <span class="c1"># it is forwarded as the Converse API's ``guardrailConfig``.</span>
+    <span class="n">guardrail_config</span><span class="p">:</span> <span class="n">AmazonBedrockGuardrailConfig</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span></div>
 
 
 <div class="viewcode-block" id="MistralConfig"><a class="viewcode-back" href="../../../python_api/mlflow.gateway.html#mlflow.gateway.config.MistralConfig">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">MistralConfig</span><span class="p">(</span><span class="n">ConfigModel</span><span class="p">):</span>
@@ -811,6 +820,19 @@
                 <span class="sa">f</span><span class="s2">"An Unsupported AI21Labs model has been specified: '</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">'. "</span>
                 <span class="sa">f</span><span class="s2">"Please see documentation for supported models."</span>
             <span class="p">)</span>
+        <span class="c1"># Guardrails are forwarded only on the Converse (chat) path, so accepting the config on</span>
+        <span class="c1"># a non-chat endpoint would leave it silently unguarded.</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">config</span><span class="p">,</span> <span class="n">AmazonBedrockConfig</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">guardrail_config</span>
+            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">endpoint_type</span> <span class="o">!=</span> <span class="n">EndpointType</span><span class="o">.</span><span class="n">LLM_V1_CHAT</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="n">MlflowException</span><span class="o">.</span><span class="n">invalid_parameter_value</span><span class="p">(</span>
+                <span class="s2">"'guardrail_config' is only supported for Amazon Bedrock endpoints with "</span>
+                <span class="sa">f</span><span class="s2">"endpoint_type '</span><span class="si">{</span><span class="n">EndpointType</span><span class="o">.</span><span class="n">LLM_V1_CHAT</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">', but endpoint "</span>
+                <span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">' has endpoint_type '</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">endpoint_type</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">'. Remove "</span>
+                <span class="s2">"'guardrail_config' or change the endpoint_type."</span>
+            <span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span></div>
 
 <div class="viewcode-block" id="EndpointConfig.validate_route_type"><a class="viewcode-back" href="../../../python_api/mlflow.gateway.html#mlflow.gateway.config.EndpointConfig.validate_route_type">[docs]</a>    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"endpoint_type"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span><span class="p">)</span>
@@ -990,7 +1012,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

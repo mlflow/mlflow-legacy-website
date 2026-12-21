@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../../../index.html"/>
         <link rel="up" title="Module code" href="../../../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -245,18 +245,22 @@
   <h1>Source code for mlflow.genai.evaluation.comparison.comparison</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Public API of the paired comparison of two GenAI evaluation runs."""</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">MlflowException</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.genai.evaluation.comparison.entities</span><span class="w"> </span><span class="kn">import</span> <span class="n">ComparisonResult</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.genai.evaluation.comparison.paired_comparison</span><span class="w"> </span><span class="kn">import</span> <span class="n">_compare_paired_values</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.genai.evaluation.comparison.utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">_attribute_scorer_failures</span><span class="p">,</span>
     <span class="n">_EvalRow</span><span class="p">,</span>
     <span class="n">_is_pass_fail</span><span class="p">,</span>
     <span class="n">_load_eval_rows</span><span class="p">,</span>
     <span class="n">_log_comparison</span><span class="p">,</span>
     <span class="n">_mean_feedback_value</span><span class="p">,</span>
     <span class="n">_pair_rows</span><span class="p">,</span>
+    <span class="n">_warn_scorer_errors</span><span class="p">,</span>
+    <span class="n">_warn_scorers_in_one_run</span><span class="p">,</span>
     <span class="n">_warn_unpaired_rows</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.telemetry.events</span><span class="w"> </span><span class="kn">import</span> <span class="n">CompareEvaluationsEvent</span>
@@ -284,8 +288,8 @@
 <span class="sd">    result and excluded from the statistics. Several feedbacks of one name on a trace (e.g.</span>
 <span class="sd">    from a scorer returning a list of feedbacks) are averaged per trace, as</span>
 <span class="sd">    :py:func:`mlflow.genai.evaluate` averages them into ``&lt;scorer&gt;/mean``. Each scorer that</span>
-<span class="sd">    produced feedback in both runs is then compared over the paired rows, with the test</span>
-<span class="sd">    chosen from the paired values rather than from the type the scorer returned:</span>
+<span class="sd">    produced feedback in both runs, valid or errored, is then compared over the paired rows,</span>
+<span class="sd">    with the test chosen from the paired values rather than from the type the scorer returned:</span>
 
 <span class="sd">    - **Every paired value is 0 or 1** (booleans, yes/no ratings, but also ``int(x &gt; 0.5)``</span>
 <span class="sd">      or ``1.0``/``0.0`` scorers): McNemar's test, exact when there are fewer than 25</span>
@@ -300,8 +304,15 @@
 <span class="sd">    differences. A scorer with</span>
 <span class="sd">    fewer than six paired values, the smallest sample at which a result can be significant at</span>
 <span class="sd">    0.05, is reported with status ``"insufficient_pairs"``, and a warning is logged for</span>
-<span class="sd">    scorers with fewer than ten. If no scorer produced valid feedback in both runs, a warning</span>
-<span class="sd">    is logged and the result has no scorers.</span>
+<span class="sd">    scorers with fewer than ten. Paired rows on which a scorer errored in either run are</span>
+<span class="sd">    excluded from that scorer's statistics and counted in ``n_baseline_errors`` and</span>
+<span class="sd">    ``n_candidate_errors``. A row on which a scorer raised counts as an error of each</span>
+<span class="sd">    feedback name that the scorer returns on other rows of either run, matched on the scorer</span>
+<span class="sd">    definition or, for a registered scorer, on its name across versions. Since errors are often</span>
+<span class="sd">    not random (e.g. judge timeouts on long inputs), such a scorer is reported with status</span>
+<span class="sd">    ``"scorer_errors"``, even when all of its feedback errored, and a warning is logged.</span>
+<span class="sd">    Scorers with feedback in only one run are not compared, and a warning lists them. If no</span>
+<span class="sd">    scorer produced feedback in both runs, a warning is logged and the result has no scorers.</span>
 
 <span class="sd">    No correction for multiple comparisons is applied across scorers.</span>
 
@@ -315,10 +326,11 @@
 <span class="sd">        confidence_level: Confidence level of the bootstrap confidence interval.</span>
 <span class="sd">        log_results: If True, log the comparison to the candidate run: metrics</span>
 <span class="sd">            ``compare/&lt;baseline_short_id&gt;/&lt;scorer&gt;/{diff,ci_low,ci_high,p_value,effect_size,</span>
-<span class="sd">            n_paired}`` and one ``compare/&lt;baseline_short_id&gt;.json`` artifact containing the</span>
-<span class="sd">            full baseline run ID. ``&lt;baseline_short_id&gt;`` is the first 8 characters of the</span>
-<span class="sd">            baseline run ID. Off by default, since every compared scorer adds six metrics to</span>
-<span class="sd">            the run.</span>
+<span class="sd">            n_paired}``, plus ``compare/&lt;baseline_short_id&gt;/&lt;scorer&gt;/{n_baseline_errors,</span>
+<span class="sd">            n_candidate_errors}`` for scorers with status ``"scorer_errors"``, and one</span>
+<span class="sd">            ``compare/&lt;baseline_short_id&gt;.json`` artifact containing the full baseline run ID.</span>
+<span class="sd">            ``&lt;baseline_short_id&gt;`` is the first 8 characters of the baseline run ID. Off by</span>
+<span class="sd">            default, since every compared scorer adds up to eight metrics to the run.</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        A :py:class:`ComparisonResult &lt;mlflow.genai.evaluation.comparison.ComparisonResult&gt;`.</span>
@@ -351,11 +363,14 @@
 
     <span class="n">greater_is_better</span> <span class="o">=</span> <span class="n">greater_is_better</span> <span class="ow">or</span> <span class="p">{}</span>
 
-    <span class="n">pairing</span> <span class="o">=</span> <span class="n">_pair_rows</span><span class="p">(</span><span class="n">_load_eval_rows</span><span class="p">(</span><span class="n">baseline_run_id</span><span class="p">),</span> <span class="n">_load_eval_rows</span><span class="p">(</span><span class="n">candidate_run_id</span><span class="p">))</span>
+    <span class="n">baseline_rows</span> <span class="o">=</span> <span class="n">_load_eval_rows</span><span class="p">(</span><span class="n">baseline_run_id</span><span class="p">)</span>
+    <span class="n">candidate_rows</span> <span class="o">=</span> <span class="n">_load_eval_rows</span><span class="p">(</span><span class="n">candidate_run_id</span><span class="p">)</span>
+    <span class="n">_attribute_scorer_failures</span><span class="p">([</span><span class="o">*</span><span class="n">baseline_rows</span><span class="p">,</span> <span class="o">*</span><span class="n">candidate_rows</span><span class="p">])</span>
+    <span class="n">pairing</span> <span class="o">=</span> <span class="n">_pair_rows</span><span class="p">(</span><span class="n">baseline_rows</span><span class="p">,</span> <span class="n">candidate_rows</span><span class="p">)</span>
     <span class="n">_warn_unpaired_rows</span><span class="p">(</span><span class="n">pairing</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">scorer_names</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">_EvalRow</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-        <span class="k">return</span> <span class="p">{</span><span class="n">name</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">feedbacks</span><span class="p">}</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">name</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="o">*</span><span class="n">row</span><span class="o">.</span><span class="n">feedbacks</span><span class="p">,</span> <span class="o">*</span><span class="n">row</span><span class="o">.</span><span class="n">errored_scorers</span><span class="p">)}</span>
 
     <span class="n">baseline_scorers</span> <span class="o">=</span> <span class="n">scorer_names</span><span class="p">([</span>
         <span class="o">*</span><span class="n">pairing</span><span class="o">.</span><span class="n">unpaired_baseline</span><span class="p">,</span>
@@ -369,10 +384,12 @@
     <span class="k">if</span> <span class="ow">not</span> <span class="n">common_scorers</span><span class="p">:</span>
         <span class="n">_logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
             <span class="s2">"No scorers were compared because the baseline and candidate runs have no scorer "</span>
-            <span class="s2">"with valid feedback in common. Scorers with valid feedback in the baseline run: "</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">baseline_scorers</span><span class="p">)</span><span class="si">}</span><span class="s2">. Scorers with valid feedback in the candidate run: "</span>
+            <span class="s2">"with feedback in common. Scorers with feedback in the baseline run: "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">baseline_scorers</span><span class="p">)</span><span class="si">}</span><span class="s2">. Scorers with feedback in the candidate run: "</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">candidate_scorers</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
         <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">_warn_scorers_in_one_run</span><span class="p">(</span><span class="n">baseline_scorers</span><span class="p">,</span> <span class="n">candidate_scorers</span><span class="p">)</span>
 
     <span class="n">paired_rows</span> <span class="o">=</span> <span class="p">[</span>
         <span class="p">{</span>
@@ -387,6 +404,8 @@
     <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">common_scorers</span><span class="p">:</span>
         <span class="n">baseline_values</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">candidate_values</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">n_baseline_errors</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">n_candidate_errors</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="n">pass_fail</span> <span class="o">=</span> <span class="kc">True</span>
         <span class="k">for</span> <span class="n">pair</span><span class="p">,</span> <span class="n">paired_row</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">pairing</span><span class="o">.</span><span class="n">pairs</span><span class="p">,</span> <span class="n">paired_rows</span><span class="p">):</span>
             <span class="n">baseline_feedbacks</span> <span class="o">=</span> <span class="n">pair</span><span class="o">.</span><span class="n">baseline</span><span class="o">.</span><span class="n">feedbacks</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">[])</span>
@@ -394,6 +413,12 @@
             <span class="n">baseline_value</span> <span class="o">=</span> <span class="n">_mean_feedback_value</span><span class="p">(</span><span class="n">baseline_feedbacks</span><span class="p">)</span>
             <span class="n">candidate_value</span> <span class="o">=</span> <span class="n">_mean_feedback_value</span><span class="p">(</span><span class="n">candidate_feedbacks</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">baseline_value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">candidate_value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="c1"># A row with errored feedback only counts as an error when no feedback of the</span>
+                <span class="c1"># scorer on the trace has a value.</span>
+                <span class="k">if</span> <span class="n">baseline_value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">pair</span><span class="o">.</span><span class="n">baseline</span><span class="o">.</span><span class="n">errored_scorers</span><span class="p">:</span>
+                    <span class="n">n_baseline_errors</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="k">if</span> <span class="n">candidate_value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">pair</span><span class="o">.</span><span class="n">candidate</span><span class="o">.</span><span class="n">errored_scorers</span><span class="p">:</span>
+                    <span class="n">n_candidate_errors</span> <span class="o">+=</span> <span class="mi">1</span>
                 <span class="k">continue</span>
             <span class="n">pass_fail</span> <span class="o">=</span> <span class="n">pass_fail</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span>
                 <span class="n">_is_pass_fail</span><span class="p">(</span><span class="n">feedback</span><span class="p">)</span> <span class="k">for</span> <span class="n">feedback</span> <span class="ow">in</span> <span class="p">(</span><span class="o">*</span><span class="n">baseline_feedbacks</span><span class="p">,</span> <span class="o">*</span><span class="n">candidate_feedbacks</span><span class="p">)</span>
@@ -406,7 +431,7 @@
                 <span class="s2">"delta"</span><span class="p">:</span> <span class="n">candidate_value</span> <span class="o">-</span> <span class="n">baseline_value</span><span class="p">,</span>
             <span class="p">}</span>
 
-        <span class="n">comparisons</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">_compare_paired_values</span><span class="p">(</span>
+        <span class="n">comparison</span> <span class="o">=</span> <span class="n">_compare_paired_values</span><span class="p">(</span>
             <span class="n">name</span><span class="p">,</span>
             <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">baseline_values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
             <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">candidate_values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
@@ -414,6 +439,15 @@
             <span class="n">greater_is_better</span><span class="o">=</span><span class="n">greater_is_better</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
             <span class="n">confidence_level</span><span class="o">=</span><span class="n">confidence_level</span><span class="p">,</span>
         <span class="p">)</span>
+        <span class="k">if</span> <span class="n">n_baseline_errors</span> <span class="ow">or</span> <span class="n">n_candidate_errors</span><span class="p">:</span>
+            <span class="n">comparison</span> <span class="o">=</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span>
+                <span class="n">comparison</span><span class="p">,</span>
+                <span class="n">status</span><span class="o">=</span><span class="s2">"scorer_errors"</span><span class="p">,</span>
+                <span class="n">n_baseline_errors</span><span class="o">=</span><span class="n">n_baseline_errors</span><span class="p">,</span>
+                <span class="n">n_candidate_errors</span><span class="o">=</span><span class="n">n_candidate_errors</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="n">comparisons</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">comparison</span>
+    <span class="n">_warn_scorer_errors</span><span class="p">(</span><span class="n">comparisons</span><span class="p">)</span>
 
     <span class="n">result</span> <span class="o">=</span> <span class="n">ComparisonResult</span><span class="p">(</span>
         <span class="n">candidate_run_id</span><span class="o">=</span><span class="n">candidate_run_id</span><span class="p">,</span>
@@ -456,7 +490,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

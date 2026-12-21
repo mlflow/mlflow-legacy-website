@@ -16,7 +16,7 @@ Traces are created after each conversation turn — no need to wait for the sess
 
 ### Requirements[​](#requirements "Direct link to Requirements")
 
-* MLflow tracking server running
+* MLflow server running
 * [Codex CLI](https://github.com/openai/codex) installed
 * Node.js 18+
 * The `@mlflow/codex` npm package
@@ -72,7 +72,7 @@ Configure MLflow tracing for Codex CLI
 
 Next steps
 
-  1. Start the MLflow tracking server in a separate terminal:
+  1. Start the MLflow server in a separate terminal:
 
        mlflow server --port 5000
 
@@ -85,7 +85,7 @@ warning
 
 Setup refuses to overwrite a pre-existing `notify = ...` entry so your Codex config is never mangled — edit `config.toml` yourself if a different notifier is already registered.
 
-### Step 3: Start the MLflow Tracking Server[​](#step-3-start-the-mlflow-tracking-server "Direct link to Step 3: Start the MLflow Tracking Server")
+### Step 3: Start the MLflow server[​](#step-3-start-the-mlflow-server "Direct link to Step 3: Start the MLflow server")
 
 The MLflow server must be running to receive traces. Start it in a separate terminal:
 
@@ -203,12 +203,12 @@ Cost is computed based on API pricing. If you are using Codex with a subscriptio
 * Confirm `mlflow-codex` is on PATH: run `which mlflow-codex` (should resolve after `npm install -g @mlflow/codex`)
 * Confirm `~/.codex/mlflow-tracing.json` exists and contains a valid `trackingUri`. Re-run `mlflow-codex setup` if the file is missing or stale.
 * Check that Node.js 18+ is being used (required for `fetch` support)
-* Check the MLflow tracking server is accessible
+* Check the MLflow server is accessible
 
 **Missing traces:**
 
 * Traces are created per conversation turn, not per session
-* Verify the MLflow tracking server is accessible
+* Verify the MLflow server is accessible
 
 ### Disable Tracing[​](#disable-tracing "Direct link to Disable Tracing")
 

@@ -24,9 +24,9 @@ The code examples in this guide use the OpenAI SDK; however, MLflow's evaluation
 
 ## Step 1: Set up your environment[​](#step-1-set-up-your-environment "Direct link to Step 1: Set up your environment")
 
-MLflow stores evaluation results in a [MLflow Tracking Server](/docs/latest/self-hosting/architecture/tracking-server.md).
+MLflow stores evaluation results in an [MLflow Tracking Server](/docs/latest/self-hosting/architecture/tracking-server.md).
 
-Start a local MLflow Tracking Server by executing one of the following methods.
+Start a local MLflow server by executing one of the following methods.
 
 * Local (uv)
 * Local (pip)
@@ -46,7 +46,7 @@ info
 
 See [Secure Installs](/docs/latest/self-hosting/security/secure-installs.md) to learn how to pin dependencies to known good versions using hash checking and upload-time filtering.
 
-**Python Environment**: Python 3.10+
+**Python Environment**: Python 3.11+
 
 Install the `mlflow` Python package via `pip` and start a MLflow server locally.
 

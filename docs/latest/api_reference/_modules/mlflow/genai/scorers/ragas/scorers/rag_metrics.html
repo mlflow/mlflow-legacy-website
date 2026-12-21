@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../../../../index.html"/>
         <link rel="up" title="mlflow.genai.scorers.ragas.scorers" href="../scorers.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -312,6 +312,9 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Deterministic metric that evaluates context precision using non-LLM methods using expectations.</span>
 
+<span class="sd">    The retrieved contexts are taken from the retriever spans of the trace and compared against</span>
+<span class="sd">    the documents given in ``expectations["expected_retrieved_context"]``.</span>
+
 <span class="sd">    Args:</span>
 <span class="sd">        **metric_kwargs: Additional metric-specific parameters</span>
 
@@ -321,7 +324,12 @@
 <span class="sd">            from mlflow.genai.scorers.ragas import NonLLMContextPrecisionWithReference</span>
 
 <span class="sd">            scorer = NonLLMContextPrecisionWithReference()</span>
-<span class="sd">            feedback = scorer(trace=trace)</span>
+<span class="sd">            feedback = scorer(</span>
+<span class="sd">                trace=trace,</span>
+<span class="sd">                expectations={</span>
+<span class="sd">                    "expected_retrieved_context": [{"content": "Expected document text"}]</span>
+<span class="sd">                },</span>
+<span class="sd">            )</span>
 <span class="sd">    """</span>
 
     <span class="n">metric_name</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"NonLLMContextPrecisionWithReference"</span></div>
@@ -352,6 +360,9 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Deterministic metric that evaluates context recall without using an LLM.</span>
 
+<span class="sd">    The retrieved contexts are taken from the retriever spans of the trace and compared against</span>
+<span class="sd">    the documents given in ``expectations["expected_retrieved_context"]``.</span>
+
 <span class="sd">    Args:</span>
 <span class="sd">        **metric_kwargs: Additional metric-specific parameters</span>
 
@@ -361,7 +372,12 @@
 <span class="sd">            from mlflow.genai.scorers.ragas import NonLLMContextRecall</span>
 
 <span class="sd">            scorer = NonLLMContextRecall()</span>
-<span class="sd">            feedback = scorer(trace=trace)</span>
+<span class="sd">            feedback = scorer(</span>
+<span class="sd">                trace=trace,</span>
+<span class="sd">                expectations={</span>
+<span class="sd">                    "expected_retrieved_context": [{"content": "Expected document text"}]</span>
+<span class="sd">                },</span>
+<span class="sd">            )</span>
 <span class="sd">    """</span>
 
     <span class="n">metric_name</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"NonLLMContextRecall"</span></div>
@@ -526,7 +542,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

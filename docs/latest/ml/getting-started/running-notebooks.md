@@ -11,7 +11,7 @@ This guide shows you how to connect your development environment to an MLflow Ex
 * OSS MLflow
 * Databricks
 
-- **Python Environment**: Python 3.9+ with pip installed
+- **Python Environment**: Python 3.11+ with pip installed
 
 * **Databricks Workspace**: Access to a Databricks workspace
 
