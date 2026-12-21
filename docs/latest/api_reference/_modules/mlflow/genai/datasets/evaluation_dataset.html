@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../../index.html"/>
         <link rel="up" title="mlflow.genai.datasets" href="../datasets.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -505,7 +505,15 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">records</span><span class="p">:</span> <span class="s2">"list[dict[str, Any]] | pd.DataFrame | pyspark.sql.DataFrame"</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"EvaluationDataset"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Merge records into the dataset."""</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Merge records into the dataset.</span>
+
+<span class="sd">        .. note::</span>
+<span class="sd">            When the tracking backend is a remote server, large merges are sent in batches of</span>
+<span class="sd">            up to 1,000 records, and each batch is committed independently. If a batch fails,</span>
+<span class="sd">            records from earlier batches remain in the dataset. Retrying the merge is safe</span>
+<span class="sd">            because records are deduplicated by their inputs.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mlflow_dataset</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_mlflow_dataset</span><span class="o">.</span><span class="n">merge_records</span><span class="p">(</span><span class="n">records</span><span class="p">)</span>
             <span class="k">return</span> <span class="bp">self</span>
@@ -687,7 +695,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

@@ -9,7 +9,7 @@ Welcome to this interactive tutorial designed to introduce you to [LlamaIndex](h
 By the end of this tutorial you will have:
 
 * Created an MVP VectorStoreIndex in LlamaIndex.
-* Logged that index to the MLflow tracking server.
+* Logged that index to the MLflow server.
 * Registered that index to the MLflow model registry.
 * Loaded the model and performed inference.
 * Explored the MLflow UI to learn about logged artifacts.

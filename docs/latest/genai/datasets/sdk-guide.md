@@ -6,7 +6,7 @@ For general information and examples of how to use evaluation datasets, see the 
 
 SQL Backend Required
 
-Evaluation Datasets require an MLflow Tracking Server with a **[SQL backend](/docs/latest/self-hosting/architecture/backend-store.md#types-of-backend-stores)** (PostgreSQL, MySQL, SQLite, or MSSQL). This feature is **not available** with FileStore (local file system-based tracking).
+Evaluation Datasets require an MLflow server with a **[SQL backend](/docs/latest/self-hosting/architecture/backend-store.md#types-of-backend-stores)** (PostgreSQL, MySQL, SQLite, or MSSQL). This feature is **not available** with FileStore (local file system-based tracking).
 
 ## Creating a Dataset[​](#creating-a-dataset "Direct link to Creating a Dataset")
 
@@ -225,12 +225,12 @@ The following fields are used in both the evaluation dataset abstraction or if y
 
 `expectations` has several reserved keys that are used by built-in LLM judges: `guidelines`, `expected_facts`, and `expected_response`.
 
-| Field                        | Used by                  | Description                        |
-| ---------------------------- | ------------------------ | ---------------------------------- |
-| `expected_facts`             | `Correctness` judge      | List of facts that should appear   |
-| `expected_response`          | `Correctness` judge      | Exact or similar expected output   |
-| `guidelines`                 | `Guidelines` judge       | Natural language rules to follow   |
-| `expected_retrieved_context` | `document_recall` scorer | Documents that should be retrieved |
+| Field                        | Used by                                                                                                                                                                       | Description                        |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `expected_facts`             | `Correctness` judge                                                                                                                                                           | List of facts that should appear   |
+| `expected_response`          | `Correctness` judge                                                                                                                                                           | Exact or similar expected output   |
+| `guidelines`                 | `Guidelines` judge                                                                                                                                                            | Natural language rules to follow   |
+| `expected_retrieved_context` | RAGAS `NonLLMContextRecall` and `NonLLMContextPrecisionWithReference` scorers, [custom scorers](/docs/latest/genai/eval-monitor/scorers/custom.md#parsing-traces-for-scoring) | Documents that should be retrieved |
 
 ### Additional fields[​](#additional-fields "Direct link to Additional fields")
 

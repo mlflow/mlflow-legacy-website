@@ -16,9 +16,9 @@ npm install @mastra/otel-exporter
 
 This will create a new TypeScript project with a simple tool calling agent implementation.
 
-## Step 2: Start the MLflow Tracking Server[​](#step-2-start-the-mlflow-tracking-server "Direct link to Step 2: Start the MLflow Tracking Server")
+## Step 2: Start the MLflow server[​](#step-2-start-the-mlflow-server "Direct link to Step 2: Start the MLflow server")
 
-Start the MLflow Tracking Server with a SQL-based backend store:
+Start the MLflow server with a SQL-based backend store:
 
 bash
 
@@ -30,7 +30,7 @@ This example uses SQLite as the backend store. To use other types of SQL databas
 
 ## Step 3: Configure OpenTelemetry[​](#step-3-configure-opentelemetry "Direct link to Step 3: Configure OpenTelemetry")
 
-Configure the OpenTelemetry tracer in your Mastra agent to export traces to the MLflow Tracking Server endpoint.
+Configure the OpenTelemetry tracer in your Mastra agent to export traces to the MLflow server endpoint.
 
 Open the `src/mastra/index.ts` file and add the `observability` configuration to the `Mastra` agent instantiation.
 
@@ -65,7 +65,7 @@ export const mastra = new Mastra({
 
             custom: {
 
-              // Specify tracking server URI with the `/v1/traces` path.
+              // Specify MLflow server URI with the `/v1/traces` path.
 
               endpoint: "http://localhost:5000/v1/traces",
 

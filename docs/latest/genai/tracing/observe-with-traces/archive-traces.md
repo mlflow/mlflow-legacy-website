@@ -46,7 +46,7 @@ When the effective retention is known, MLflow surfaces it in trace-focused exper
 
 ### Before You Configure Retention[​](#before-you-configure-retention "Direct link to Before You Configure Retention")
 
-Trace archival is a server-owned feature. Workspace-level and experiment-level settings take effect only after an administrator enables archival on the tracking server.
+Trace archival is a server-owned feature. Workspace-level and experiment-level settings take effect only after an administrator enables archival on the MLflow server.
 
 For workspace-specific setup, see [Getting Started with Workspaces](/docs/latest/self-hosting/workspaces/getting-started.md).
 
@@ -213,9 +213,8 @@ These commands configure archival policy; they do not archive traces immediately
 Update an experiment retention setting:
 
 1. Navigate to a specific experiment, for example `/experiments/2/overview/usage?workspace=team-a`.
-2. Click the three-dot menu in the top-right corner and select **Edit Experiment**.
-3. Enter **Trace archival retention** in the edit dialog.
-4. Click **Save**.
+2. Click the three-dot menu in the top-right corner and select **Experiment settings**.
+3. Enter **Trace archival retention**. It saves automatically.
 
 Leave the retention field blank to inherit the workspace or server default.
 

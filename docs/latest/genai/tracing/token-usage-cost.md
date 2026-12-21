@@ -20,7 +20,7 @@ This information is available at both the span level (individual LLM calls) and 
 | Token Usage Tracking | >= 3.2.0       |
 | Cost Tracking        | >= 3.10.0      |
 
-To enable cost tracking, you need to start **MLflow Tracking Server** with the `[genai]` extra installed.
+To enable cost tracking, install MLflow and start the **MLflow server**:
 
 * pip
 * uv
@@ -28,7 +28,7 @@ To enable cost tracking, you need to start **MLflow Tracking Server** with the `
 bash
 
 ```
-pip install 'mlflow[genai]>=3.10.0'
+pip install 'mlflow>=3.10.0'
 
 mlflow server
 ```
@@ -36,14 +36,10 @@ mlflow server
 bash
 
 ```
-uv add 'mlflow[genai]>=3.10.0'
+uv add 'mlflow>=3.10.0'
 
 uv run mlflow server
 ```
-
-What is the GenAI extra?
-
-The `[genai]` extra enables other powerful features such as [AI Gateway](/docs/latest/genai/governance/ai-gateway.md), [Automatic Evaluation](/docs/latest/genai/eval-monitor/automatic-evaluations.md), and [Prompt Optimization](/docs/latest/genai/prompt-registry/optimize-prompts.md). It is recommended to start your MLflow server with the extra installed, even if you don't need cost tracking.
 
 info
 
@@ -57,9 +53,9 @@ Token usage and cost information is displayed in the MLflow Trace UI.
 
 <br />
 
-The aggregated cost and trend charts are available in the **Overview** tab of the experiment page.
+The aggregated cost and trend charts are available on the **Usage** tab of the experiment's **Dashboard** page.
 
-![Token Usage and Cost charts in Overview tab](/docs/latest/images/llms/tracing/overview-token-cost-charts.png)
+![Token Usage and Cost charts on the Usage tab](/docs/latest/images/llms/tracing/overview-token-cost-charts.png)
 
 ## Accessing Programmatically[​](#accessing-programmatically "Direct link to Accessing Programmatically")
 
@@ -79,7 +75,7 @@ import mlflow
 
 last_trace_id = mlflow.get_last_active_trace_id()
 
-trace = mlflow.get_trace(trace_id=last_trace_id)
+trace = mlflow.get_trace(trace_id=last_trace_id, flush=True)
 
 
 
@@ -99,7 +95,7 @@ if total_usage:
 
 
 
-# Access cost (requires MLflow >= 3.10.0 and LiteLLM)
+# Access cost (requires MLflow >= 3.10.0)
 
 total_cost = trace.info.cost
 
@@ -125,7 +121,7 @@ import mlflow
 
 last_trace_id = mlflow.get_last_active_trace_id()
 
-trace = mlflow.get_trace(trace_id=last_trace_id)
+trace = mlflow.get_trace(trace_id=last_trace_id, flush=True)
 
 
 

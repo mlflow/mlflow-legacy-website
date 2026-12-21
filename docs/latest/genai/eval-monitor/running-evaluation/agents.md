@@ -48,7 +48,7 @@ def predict_fn(question: str) -> str:
     return response.json()["answer"]
 ```
 
-Set `AGENT_URL` to your endpoint's full URL. The service must restore the incoming context **before** invoking the instrumented agent, and both processes must log to the same tracking server and experiment. It must also accept requests without trace headers: evaluation makes a preliminary prediction call with client tracing disabled. Pass this `predict_fn` to `mlflow.genai.evaluate()` with your dataset and scorers. See [Distributed Tracing](/docs/latest/genai/tracing/app-instrumentation/distributed-tracing.md) for the service code.
+Set `AGENT_URL` to your endpoint's full URL. The service must restore the incoming context **before** invoking the instrumented agent, and both processes must log to the same MLflow server and experiment. It must also accept requests without trace headers: evaluation makes a preliminary prediction call with client tracing disabled. Pass this `predict_fn` to `mlflow.genai.evaluate()` with your dataset and scorers. See [Distributed Tracing](/docs/latest/genai/tracing/app-instrumentation/distributed-tracing.md) for the service code.
 
 ![Agent Evaluation](/docs/latest/images/mlflow-3/eval-monitor/agent-evaluation-hero.png)
 
@@ -82,7 +82,7 @@ bash
 pip install --upgrade 'mlflow>=3.3' openai
 ```
 
-MLflow stores evaluation results in a tracking server. Connect your local environment to the tracking server by one of the following methods.
+MLflow stores evaluation results in an MLflow server. Connect your local environment to the MLflow server by one of the following methods.
 
 * Local (uv)
 * Local (pip)
@@ -102,7 +102,7 @@ info
 
 See [Secure Installs](/docs/latest/self-hosting/security/secure-installs.md) to learn how to pin dependencies to known good versions using hash checking and upload-time filtering.
 
-**Python Environment**: Python 3.10+
+**Python Environment**: Python 3.11+
 
 Install the `mlflow` Python package via `pip` and start a MLflow server locally.
 

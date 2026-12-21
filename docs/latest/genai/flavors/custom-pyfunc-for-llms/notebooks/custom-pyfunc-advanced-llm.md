@@ -434,7 +434,7 @@ python
 ```
 # If you are running this tutorial in local mode, leave the next line commented out.
 
-# Otherwise, uncomment the following line and set your tracking uri to your local or remote tracking server.
+# Otherwise, uncomment the following line and set your tracking uri to your local or remote MLflow server.
 
 
 

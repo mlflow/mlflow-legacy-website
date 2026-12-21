@@ -12,7 +12,7 @@ Cloudflare Agents<!-- --> can be integrated with MLflow via OpenTelemetry. Confi
 
 The trace above shows a real agent calling the local `llama3.2:1b` model, executing `multiply(17, 23)`, and responding with `391`. The deployment example below uses OpenAI [GPT-6.1 Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol) through the Responses API; see [Local Development](#local-development) for how the screenshot's traces reached MLflow. MLflow recognizes the agent, model, and tool spans from their OpenTelemetry GenAI attributes.
 
-## Step 1: Start the MLflow Tracking Server[​](#step-1-start-the-mlflow-tracking-server "Direct link to Step 1: Start the MLflow Tracking Server")
+## Step 1: Start the MLflow server[​](#step-1-start-the-mlflow-server "Direct link to Step 1: Start the MLflow server")
 
 Start the MLflow server with [uv](https://docs.astral.sh/uv/). MLflow uses SQLite by default:
 

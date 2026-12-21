@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="genindex.html"/>
         <link rel="search" title="Search" href="search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="index.html"/>
         <link rel="next" title="MLflow Authentication Python API" href="/auth/python-api.html"/>
         <link rel="prev" title="TypeScript API" href="/typescript_api/index.html"/> 
 
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -262,7 +262,9 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#mlflow-gc">gc</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#mlflow-mcp">mcp</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mlflow-mcp-list-tools">list-tools</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#mlflow-mcp-run">run</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mlflow-mcp-status">status</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#mlflow-migrate-filestore">migrate-filestore</a></li>
@@ -712,7 +714,7 @@ mlflow autolog claude -u <a class="reference external" href="file://./custom-mlr
 mlflow autolog claude –disable</p>
 </div></blockquote>
 <p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>mlflow<span class="w"> </span>autolog<span class="w"> </span>claude<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span><span class="o">[</span>COMMAND<span class="o">]</span><span class="w"> </span><span class="o">[</span>ARGS<span class="o">]</span>...
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>mlflow<span class="w"> </span>autolog<span class="w"> </span>claude<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>COMMAND<span class="w"> </span><span class="o">[</span>ARGS<span class="o">]</span>...
 </pre></div>
 </div>
 <p class="rubric">Options</p>
@@ -1247,7 +1249,7 @@ mlflow demo –tracking-uri <a class="reference external" href="http://localhost
 <p>Deploy MLflow models to custom targets.
 Run <cite>mlflow deployments help –target-name &lt;target-name&gt;</cite> for
 more details on the supported URI format and config options for a given target.
-Support is currently installed for deployment to: databricks, http, https, openai, faketarget, sagemaker</p>
+Support is currently installed for deployment to: faketarget, databricks, http, https, openai, sagemaker</p>
 <p>See all supported deployment targets and installation instructions in
 <a class="reference external" href="https://mlflow.org/docs/latest/plugins.html#community-plugins">https://mlflow.org/docs/latest/plugins.html#community-plugins</a></p>
 <p>You can also write your own plugin for deployment to a custom target. For instructions on
@@ -1291,7 +1293,7 @@ writing and distributing a plugin, see
 <cite>mlflow deployments help –target-name &lt;target-name&gt;</cite> for
 more details on the supported URI format and config options
 for a given target.
-Support is currently installed for deployment to: databricks, http, https, openai, faketarget, sagemaker</p>
+Support is currently installed for deployment to: faketarget, databricks, http, https, openai, sagemaker</p>
 <p>See all supported deployment targets and installation
 instructions at
 <a class="reference external" href="https://mlflow.org/docs/latest/plugins.html#community-plugins">https://mlflow.org/docs/latest/plugins.html#community-plugins</a></p>
@@ -1338,7 +1340,7 @@ instructions at
 <cite>mlflow deployments help –target-name &lt;target-name&gt;</cite> for
 more details on the supported URI format and config options
 for a given target.
-Support is currently installed for deployment to: databricks, http, https, openai, faketarget, sagemaker</p>
+Support is currently installed for deployment to: faketarget, databricks, http, https, openai, sagemaker</p>
 <p>See all supported deployment targets and installation
 instructions at
 <a class="reference external" href="https://mlflow.org/docs/latest/plugins.html#community-plugins">https://mlflow.org/docs/latest/plugins.html#community-plugins</a></p>
@@ -1378,7 +1380,7 @@ instructions at
 <cite>mlflow deployments help –target-name &lt;target-name&gt;</cite> for
 more details on the supported URI format and config options
 for a given target.
-Support is currently installed for deployment to: databricks, http, https, openai, faketarget, sagemaker</p>
+Support is currently installed for deployment to: faketarget, databricks, http, https, openai, sagemaker</p>
 <p>See all supported deployment targets and installation
 instructions at
 <a class="reference external" href="https://mlflow.org/docs/latest/plugins.html#community-plugins">https://mlflow.org/docs/latest/plugins.html#community-plugins</a></p>
@@ -1406,7 +1408,7 @@ instructions at
 <cite>mlflow deployments help –target-name &lt;target-name&gt;</cite> for
 more details on the supported URI format and config options
 for a given target.
-Support is currently installed for deployment to: databricks, http, https, openai, faketarget, sagemaker</p>
+Support is currently installed for deployment to: faketarget, databricks, http, https, openai, sagemaker</p>
 <p>See all supported deployment targets and installation
 instructions at
 <a class="reference external" href="https://mlflow.org/docs/latest/plugins.html#community-plugins">https://mlflow.org/docs/latest/plugins.html#community-plugins</a></p>
@@ -1447,7 +1449,7 @@ see the following documentation:
 <cite>mlflow deployments help –target-name &lt;target-name&gt;</cite> for
 more details on the supported URI format and config options
 for a given target.
-Support is currently installed for deployment to: databricks, http, https, openai, faketarget, sagemaker</p>
+Support is currently installed for deployment to: faketarget, databricks, http, https, openai, sagemaker</p>
 <p>See all supported deployment targets and installation
 instructions at
 <a class="reference external" href="https://mlflow.org/docs/latest/plugins.html#community-plugins">https://mlflow.org/docs/latest/plugins.html#community-plugins</a></p>
@@ -1494,7 +1496,7 @@ target.</p>
 <cite>mlflow deployments help –target-name &lt;target-name&gt;</cite> for
 more details on the supported URI format and config options
 for a given target.
-Support is currently installed for deployment to: databricks, http, https, openai, faketarget, sagemaker</p>
+Support is currently installed for deployment to: faketarget, databricks, http, https, openai, sagemaker</p>
 <p>See all supported deployment targets and installation
 instructions at
 <a class="reference external" href="https://mlflow.org/docs/latest/plugins.html#community-plugins">https://mlflow.org/docs/latest/plugins.html#community-plugins</a></p>
@@ -1522,7 +1524,7 @@ instructions at
 <cite>mlflow deployments help –target-name &lt;target-name&gt;</cite> for
 more details on the supported URI format and config options
 for a given target.
-Support is currently installed for deployment to: databricks, http, https, openai, faketarget, sagemaker</p>
+Support is currently installed for deployment to: faketarget, databricks, http, https, openai, sagemaker</p>
 <p>See all supported deployment targets and installation
 instructions at
 <a class="reference external" href="https://mlflow.org/docs/latest/plugins.html#community-plugins">https://mlflow.org/docs/latest/plugins.html#community-plugins</a></p>
@@ -1545,7 +1547,7 @@ options and the target’s URI format.</p>
 <cite>mlflow deployments help –target-name &lt;target-name&gt;</cite> for
 more details on the supported URI format and config options
 for a given target.
-Support is currently installed for deployment to: databricks, http, https, openai, faketarget, sagemaker</p>
+Support is currently installed for deployment to: faketarget, databricks, http, https, openai, sagemaker</p>
 <p>See all supported deployment targets and installation
 instructions at
 <a class="reference external" href="https://mlflow.org/docs/latest/plugins.html#community-plugins">https://mlflow.org/docs/latest/plugins.html#community-plugins</a></p>
@@ -1574,7 +1576,7 @@ the <cite>delete</cite>, <cite>update</cite>, and <cite>get</cite> commands.</p>
 <cite>mlflow deployments help –target-name &lt;target-name&gt;</cite> for
 more details on the supported URI format and config options
 for a given target.
-Support is currently installed for deployment to: databricks, http, https, openai, faketarget, sagemaker</p>
+Support is currently installed for deployment to: faketarget, databricks, http, https, openai, sagemaker</p>
 <p>See all supported deployment targets and installation
 instructions at
 <a class="reference external" href="https://mlflow.org/docs/latest/plugins.html#community-plugins">https://mlflow.org/docs/latest/plugins.html#community-plugins</a></p>
@@ -1596,7 +1598,7 @@ instructions at
 <cite>mlflow deployments help –target-name &lt;target-name&gt;</cite> for
 more details on the supported URI format and config options
 for a given target.
-Support is currently installed for deployment to: databricks, http, https, openai, faketarget, sagemaker</p>
+Support is currently installed for deployment to: faketarget, databricks, http, https, openai, sagemaker</p>
 <p>See all supported deployment targets and installation
 instructions at
 <a class="reference external" href="https://mlflow.org/docs/latest/plugins.html#community-plugins">https://mlflow.org/docs/latest/plugins.html#community-plugins</a></p>
@@ -1630,7 +1632,7 @@ instructions at
 <cite>mlflow deployments help –target-name &lt;target-name&gt;</cite> for
 more details on the supported URI format and config options
 for a given target.
-Support is currently installed for deployment to: databricks, http, https, openai, faketarget, sagemaker</p>
+Support is currently installed for deployment to: faketarget, databricks, http, https, openai, sagemaker</p>
 <p>See all supported deployment targets and installation
 instructions at
 <a class="reference external" href="https://mlflow.org/docs/latest/plugins.html#community-plugins">https://mlflow.org/docs/latest/plugins.html#community-plugins</a></p>
@@ -1676,7 +1678,7 @@ instructions at
 <cite>mlflow deployments help –target-name &lt;target-name&gt;</cite> for
 more details on the supported URI format and config options
 for a given target.
-Support is currently installed for deployment to: databricks, http, https, openai, faketarget, sagemaker</p>
+Support is currently installed for deployment to: faketarget, databricks, http, https, openai, sagemaker</p>
 <p>See all supported deployment targets and installation
 instructions at
 <a class="reference external" href="https://mlflow.org/docs/latest/plugins.html#community-plugins">https://mlflow.org/docs/latest/plugins.html#community-plugins</a></p>
@@ -1731,7 +1733,7 @@ model URI must also be specified).</p>
 <cite>mlflow deployments help –target-name &lt;target-name&gt;</cite> for
 more details on the supported URI format and config options
 for a given target.
-Support is currently installed for deployment to: databricks, http, https, openai, faketarget, sagemaker</p>
+Support is currently installed for deployment to: faketarget, databricks, http, https, openai, sagemaker</p>
 <p>See all supported deployment targets and installation
 instructions at
 <a class="reference external" href="https://mlflow.org/docs/latest/plugins.html#community-plugins">https://mlflow.org/docs/latest/plugins.html#community-plugins</a></p>
@@ -1778,7 +1780,7 @@ instructions at
 <cite>mlflow deployments help –target-name &lt;target-name&gt;</cite> for
 more details on the supported URI format and config options
 for a given target.
-Support is currently installed for deployment to: databricks, http, https, openai, faketarget, sagemaker</p>
+Support is currently installed for deployment to: faketarget, databricks, http, https, openai, sagemaker</p>
 <p>See all supported deployment targets and installation
 instructions at
 <a class="reference external" href="https://mlflow.org/docs/latest/plugins.html#community-plugins">https://mlflow.org/docs/latest/plugins.html#community-plugins</a></p>
@@ -2116,14 +2118,17 @@ backend store</p></li>
 <li><p><strong>Artifacts</strong>: All files stored in the run’s artifact location (models, plots, data
 files, etc.)</p></li>
 <li><p><strong>Experiment metadata</strong>: When deleting experiments, removes the experiment record and
-all associated data</p></li>
+all associated data, including its runs and logged models</p></li>
+<li><p><strong>Logged models</strong>: Logged models in the <cite>deleted</cite> lifecycle stage or in a deleted
+experiment, with their artifacts. Logged models whose artifacts are still used by a
+registered model version are kept and reported.</p></li>
 <li><p><strong>Job records</strong>: When using the –jobs flag, removes historical job records from the
 jobs table</p></li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>This command only considers lifecycle stage and the specified deletion criteria.
-It does <strong>not</strong> check for pinned runs, registered models, or tags. Pinning is a
+It does <strong>not</strong> check for pinned runs or tags. Pinning is a
 UI-only feature that has no effect on garbage collection. Runs must be in the
 <cite>deleted</cite> lifecycle stage before they can be permanently deleted.</p>
 </div>
@@ -2174,6 +2179,12 @@ mlflow<span class="w"> </span>gc<span class="w"> </span>--job-ids<span class="w"
 </dd></dl>
 
 <dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-mlflow-gc-registry-store-uri">
+<span class="sig-name descname"><span class="pre">--registry-store-uri</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;URI&gt;</span></span><a class="headerlink" href="#cmdoption-mlflow-gc-registry-store-uri" title="Permalink to this definition"> </a></dt>
+<dd><p>URI of the model registry store that is checked for registered model versions that still use the artifacts of logged models to be deleted. Such logged models are kept and reported. Defaults to the value of MLFLOW_REGISTRY_STORE_URI, then MLFLOW_REGISTRY_URI, then –backend-store-uri.</p>
+</dd></dl>
+
+<dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-mlflow-gc-run-ids">
 <span class="sig-name descname"><span class="pre">--run-ids</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;run_ids&gt;</span></span><a class="headerlink" href="#cmdoption-mlflow-gc-run-ids" title="Permalink to this definition"> </a></dt>
 <dd><p>Optional comma separated list of runs to be permanently deleted. If run ids are not specified, data is removed for all runs in the <cite>deleted</cite> lifecycle stage.</p>
@@ -2210,6 +2221,12 @@ mlflow<span class="w"> </span>gc<span class="w"> </span>--job-ids<span class="w"
 </dd></dl>
 
 <dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-mlflow-gc-trace-store-uri">
+<span class="sig-name descname"><span class="pre">--trace-store-uri</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;URI&gt;</span></span><a class="headerlink" href="#cmdoption-mlflow-gc-trace-store-uri" title="Permalink to this definition"> </a></dt>
+<dd><p>Trace store URI. Defaults to the backend store URI.</p>
+</dd></dl>
+
+<dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-mlflow-gc-workspace">
 <span class="sig-name descname"><span class="pre">--workspace</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;workspace&gt;</span></span><a class="headerlink" href="#cmdoption-mlflow-gc-workspace" title="Permalink to this definition"> </a></dt>
 <dd><p>Target workspace for deletions when workspaces are enabled. Defaults to the active workspace (MLFLOW_WORKSPACE).</p>
@@ -2230,6 +2247,22 @@ mlflow<span class="w"> </span>gc<span class="w"> </span>--job-ids<span class="w"
 </div></blockquote>
 </dd></dl>
 
+<span class="target" id="mlflow-gc-registry-store-uri-mlflow-registry-store-uri"></span><dl class="std envvar">
+<dt class="sig sig-object std">
+<span class="sig-name descname"><span class="pre">MLFLOW_REGISTRY_STORE_URI</span></span></dt>
+<dd><blockquote>
+<div><p>Provide a default for <a class="reference internal" href="#cmdoption-mlflow-gc-registry-store-uri"><code class="xref std std-option docutils literal notranslate"><span class="pre">--registry-store-uri</span></code></a></p>
+</div></blockquote>
+</dd></dl>
+
+<span class="target" id="mlflow-gc-trace-store-uri-mlflow-trace-store-uri"></span><dl class="std envvar">
+<dt class="sig sig-object std">
+<span class="sig-name descname"><span class="pre">MLFLOW_TRACE_STORE_URI</span></span></dt>
+<dd><blockquote>
+<div><p>Provide a default for <a class="reference internal" href="#cmdoption-mlflow-gc-trace-store-uri"><code class="xref std std-option docutils literal notranslate"><span class="pre">--trace-store-uri</span></code></a></p>
+</div></blockquote>
+</dd></dl>
+
 <span class="target" id="mlflow-gc-workspace-mlflow-workspace"></span><dl class="std envvar">
 <dt class="sig sig-object std">
 <span class="sig-name descname"><span class="pre">MLFLOW_WORKSPACE</span></span></dt>
@@ -2246,6 +2279,21 @@ mlflow<span class="w"> </span>gc<span class="w"> </span>--job-ids<span class="w"
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>mlflow<span class="w"> </span>mcp<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>COMMAND<span class="w"> </span><span class="o">[</span>ARGS<span class="o">]</span>...
 </pre></div>
 </div>
+<div class="section" id="mlflow-mcp-list-tools">
+<h4>list-tools<a class="headerlink" href="#mlflow-mcp-list-tools" title="Permalink to this headline"> </a></h4>
+<p>List the tools advertised by the live HTTP MCP endpoint. Requires mlflow[mcp].</p>
+<p class="rubric">Usage</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>mlflow<span class="w"> </span>mcp<span class="w"> </span>list-tools<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-mlflow-mcp-list-tools-tracking-uri">
+<span class="sig-name descname"><span class="pre">--tracking-uri</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;tracking_uri&gt;</span></span><a class="headerlink" href="#cmdoption-mlflow-mcp-list-tools-tracking-uri" title="Permalink to this definition"> </a></dt>
+<dd><p>Tracking server base URL. Defaults to the configured tracking URI.</p>
+</dd></dl>
+
+</div>
 <div class="section" id="mlflow-mcp-run">
 <h4>run<a class="headerlink" href="#mlflow-mcp-run" title="Permalink to this headline"> </a></h4>
 <p>Run the MLflow MCP server. This starts a server that exposes MLflow trace operations to MCP-compatible clients like Claude Desktop or other AI assistants.</p>
@@ -2253,6 +2301,21 @@ mlflow<span class="w"> </span>gc<span class="w"> </span>--job-ids<span class="w"
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>mlflow<span class="w"> </span>mcp<span class="w"> </span>run<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
 </pre></div>
 </div>
+</div>
+<div class="section" id="mlflow-mcp-status">
+<h4>status<a class="headerlink" href="#mlflow-mcp-status" title="Permalink to this headline"> </a></h4>
+<p>Report whether the tracking server advertises its HTTP MCP endpoint.</p>
+<p class="rubric">Usage</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>mlflow<span class="w"> </span>mcp<span class="w"> </span>status<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-mlflow-mcp-status-tracking-uri">
+<span class="sig-name descname"><span class="pre">--tracking-uri</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;tracking_uri&gt;</span></span><a class="headerlink" href="#cmdoption-mlflow-mcp-status-tracking-uri" title="Permalink to this definition"> </a></dt>
+<dd><p>Tracking server base URL. Defaults to the configured tracking URI.</p>
+</dd></dl>
+
 </div>
 </div>
 <div class="section" id="mlflow-migrate-filestore">
@@ -2358,7 +2421,6 @@ environment manager. The following values are supported:</p>
 <div class="line-block">
 <div class="line">- local: use the local environment</div>
 <div class="line">- virtualenv: use venv (and pyenv for Python version management)</div>
-<div class="line">- uv: use uv</div>
 <div class="line">- conda: use conda</div>
 </div>
 <p>If unspecified, default to virtualenv.</p>
@@ -2414,7 +2476,6 @@ environment manager. The following values are supported:</p>
 <div class="line-block">
 <div class="line">- local: use the local environment</div>
 <div class="line">- virtualenv: use venv (and pyenv for Python version management)</div>
-<div class="line">- uv: use uv</div>
 <div class="line">- conda: use conda</div>
 </div>
 <p>If unspecified, default to None, then MLflow will automatically pick the env manager
@@ -3557,6 +3618,12 @@ mlflow<span class="w"> </span>scorers<span class="w"> </span>register-llm-judge<
 <dd><p>JSON string of additional HTTP headers to include in requests to the LLM provider. Example: ‘{{“X-API-Key”: “secret”}}’. Note: This value is not persisted when the judge is registered.</p>
 </dd></dl>
 
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-mlflow-scorers-register-llm-judge-inference-params">
+<span class="sig-name descname"><span class="pre">--inference-params</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;inference_params&gt;</span></span><a class="headerlink" href="#cmdoption-mlflow-scorers-register-llm-judge-inference-params" title="Permalink to this definition"> </a></dt>
+<dd><p>JSON object of inference parameters for the judge model. Example: ‘{“temperature”: 0, “max_tokens”: 256}’.</p>
+</dd></dl>
+
 <p class="rubric">Environment variables</p>
 <span class="target" id="mlflow-scorers-register-llm-judge-experiment-id-mlflow-experiment-id"></span><dl class="std envvar">
 <dt class="sig sig-object std">
@@ -3748,7 +3815,7 @@ same. Pick your setup by how you’re deploying:</p>
 <dd><p>Application name to be used for the tracking server. If not specified, ‘mlflow.server:app’ will be used.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Options</dt>
-<dd class="field-odd"><p>basic-auth | custom_app</p>
+<dd class="field-odd"><p>custom_app | basic-auth</p>
 </dd>
 </dl>
 </dd></dl>
@@ -3757,6 +3824,12 @@ same. Pick your setup by how you’re deploying:</p>
 <dt class="sig sig-object std" id="cmdoption-mlflow-server-trace-archival-config">
 <span class="sig-name descname"><span class="pre">--trace-archival-config</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;PATH&gt;</span></span><a class="headerlink" href="#cmdoption-mlflow-server-trace-archival-config" title="Permalink to this definition"> </a></dt>
 <dd><p>Path to the YAML config file for server-owned trace archival.</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-mlflow-server-trace-store-uri">
+<span class="sig-name descname"><span class="pre">--trace-store-uri</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;URI&gt;</span></span><a class="headerlink" href="#cmdoption-mlflow-server-trace-store-uri" title="Permalink to this definition"> </a></dt>
+<dd><p>Trace store URI. Defaults to the backend store URI.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -3796,6 +3869,12 @@ same. Pick your setup by how you’re deploying:</p>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-mlflow-server-enable-mcp">
+<span class="sig-name descname"><span class="pre">--enable-mcp</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-mlflow-server-enable-mcp" title="Permalink to this definition"> </a></dt>
+<dd><p>Serve tracking tools at /mcp over Streamable HTTP. Requires uvicorn and mlflow[mcp].</p>
 </dd></dl>
 
 <p class="rubric">Environment variables</p>
@@ -3956,6 +4035,14 @@ same. Pick your setup by how you’re deploying:</p>
 <span class="sig-name descname"><span class="pre">MLFLOW_TRACE_ARCHIVAL_CONFIG</span></span></dt>
 <dd><blockquote>
 <div><p>Provide a default for <a class="reference internal" href="#cmdoption-mlflow-server-trace-archival-config"><code class="xref std std-option docutils literal notranslate"><span class="pre">--trace-archival-config</span></code></a></p>
+</div></blockquote>
+</dd></dl>
+
+<span class="target" id="mlflow-server-trace-store-uri-mlflow-trace-store-uri"></span><dl class="std envvar">
+<dt class="sig sig-object std">
+<span class="sig-name descname"><span class="pre">MLFLOW_TRACE_STORE_URI</span></span></dt>
+<dd><blockquote>
+<div><p>Provide a default for <a class="reference internal" href="#cmdoption-mlflow-server-trace-store-uri"><code class="xref std std-option docutils literal notranslate"><span class="pre">--trace-store-uri</span></code></a></p>
 </div></blockquote>
 </dd></dl>
 
@@ -4308,7 +4395,7 @@ digest before anything is written to the destination.</p>
 <h4>register<a class="headerlink" href="#mlflow-skills-register" title="Permalink to this headline"> </a></h4>
 <p>Register a Skill from a local directory or a typed remote source.</p>
 <p class="rubric">Usage</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>mlflow<span class="w"> </span>skills<span class="w"> </span>register<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span><span class="o">[</span>COMMAND<span class="o">]</span><span class="w"> </span><span class="o">[</span>ARGS<span class="o">]</span>...
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>mlflow<span class="w"> </span>skills<span class="w"> </span>register<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>COMMAND<span class="w"> </span><span class="o">[</span>ARGS<span class="o">]</span>...
 </pre></div>
 </div>
 <p class="rubric">Options</p>
@@ -4906,7 +4993,7 @@ MLFLOW_TRACKING_URI environment variable to the URL of the desired server.</p>
 info.trace_id                           # Unique trace identifier
 info.experiment_id                      # MLflow experiment ID
 info.request_time                       # Request timestamp (milliseconds)
-info.execution_duration                 # Total execution time (milliseconds)
+info.execution_duration_ms              # Total execution time (milliseconds)
 info.state                              # Trace status: OK, ERROR, etc.
 info.client_request_id                  # Optional client-provided request ID
 info.request_preview                    # Truncated request preview
@@ -4955,7 +5042,7 @@ data.spans.*.events.*.attributes.&lt;key&gt;  # Event attributes</p>
 <div class="line">data.spans.*.name                       # Span operation names</div>
 <div class="line">data.spans.*.attributes.mlflow.spanType # Span types</div>
 <div class="line">data.spans.*.events.*.name              # Event names</div>
-<div class="line">info.trace_id,info.state,info.execution_duration  # Multiple fields</div>
+<div class="line">info.trace_id,info.state,info.execution_duration_ms  # Multiple fields</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -5436,6 +5523,14 @@ specified scorers and displaying the evaluation results in table or JSON format.
 </div>
 </div>
 <div class="line-block">
+<div class="line"># Export all matching traces as JSON Lines, fetching 100 traces per page</div>
+<div class="line">mlflow traces search –experiment-id 1 –output jsonl –all-pages &gt; traces.jsonl</div>
+</div>
+<div class="line-block">
+<div class="line">JSON Lines field paths are validated across exported traces. Invalid paths may be</div>
+<div class="line">reported after partial output has been written.</div>
+</div>
+<div class="line-block">
 <div class="line"># Search without span data (faster for metadata-only queries)</div>
 <div class="line">mlflow traces search –experiment-id 1 –no-include-spans</div>
 </div>
@@ -5474,7 +5569,7 @@ specified scorers and displaying the evaluation results in table or JSON format.
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-mlflow-traces-search-max-results">
 <span class="sig-name descname"><span class="pre">--max-results</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_results&gt;</span></span><a class="headerlink" href="#cmdoption-mlflow-traces-search-max-results" title="Permalink to this definition"> </a></dt>
-<dd><p>Maximum number of traces to return (default: 100)</p>
+<dd><p>Maximum number of traces to return, or page size with –all-pages (default: 100)</p>
 </dd></dl>
 
 <dl class="std option">
@@ -5516,18 +5611,24 @@ specified scorers and displaying the evaluation results in table or JSON format.
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-mlflow-traces-search-output">
 <span class="sig-name descname"><span class="pre">--output</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;output&gt;</span></span><a class="headerlink" href="#cmdoption-mlflow-traces-search-output" title="Permalink to this definition"> </a></dt>
-<dd><p>Output format: ‘table’ for formatted table (default) or ‘json’ for JSON format</p>
+<dd><p>Output format: ‘table’ (default), ‘json’, or ‘jsonl’ (one trace per line)</p>
 <dl class="field-list simple">
 <dt class="field-odd">Options</dt>
-<dd class="field-odd"><p>table | json</p>
+<dd class="field-odd"><p>table | json | jsonl</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-mlflow-traces-search-all-pages">
+<span class="sig-name descname"><span class="pre">--all-pages</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-mlflow-traces-search-all-pages" title="Permalink to this definition"> </a></dt>
+<dd><p>Follow all continuation tokens. Requires –output jsonl; –max-results is the page size.</p>
+</dd></dl>
+
+<dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-mlflow-traces-search-extract-fields">
 <span class="sig-name descname"><span class="pre">--extract-fields</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;extract_fields&gt;</span></span><a class="headerlink" href="#cmdoption-mlflow-traces-search-extract-fields" title="Permalink to this definition"> </a></dt>
-<dd><p>Filter and select specific fields using dot notation. Examples: “info.trace_id”, “info.assessments.*”, “data.spans.*.name”. For field names with dots, use backticks: “info.tags.`mlflow.traceName`”. Comma-separated for multiple fields. Defaults to standard columns for table mode, all fields for JSON mode.</p>
+<dd><p>Filter and select specific fields using dot notation. Examples: “info.trace_id”, “info.assessments.*”, “data.spans.*.name”. For field names with dots, use backticks: “info.tags.`mlflow.traceName`”. Comma-separated for multiple fields. Defaults to standard columns for table mode, all fields for JSON and JSON Lines modes.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -5675,7 +5776,7 @@ and metadata can be updated.</p>
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'./',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

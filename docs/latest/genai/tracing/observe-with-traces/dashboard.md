@@ -21,9 +21,9 @@ The Usage tab displays key metrics about your trace requests over time:
 
 The Quality tab provides insights into the quality of your LLM and AI agent outputs:
 
-* **Quality Summary**: Provides an overview of scorer results
-* **Quality Insights**: Displays metrics computed by [scorers](/docs/latest/genai/eval-monitor/scorers.md), with a dedicated chart for each assessment type
-* Charts are dynamically generated based on the assessments available in your traces
+* **Quality Summary**: Lists each feedback name with its total count and average value
+* **Quality Insights**: Displays a dedicated chart for each feedback name. This covers feedback computed by [scorers](/docs/latest/genai/eval-monitor/scorers.md) as well as [feedback](/docs/latest/genai/assessments/feedback.md) logged by human reviewers or your own code
+* Charts are dynamically generated based on the feedback available in your traces
 
 ![Experiment Overview Quality Tab](/docs/latest/assets/images/overview_quality_tab-2b09e28d9fb24da7c01b85ac8fc912ca.png)
 

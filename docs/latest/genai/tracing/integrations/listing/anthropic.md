@@ -43,7 +43,7 @@ npm install @mlflow/anthropic @anthropic-ai/sdk
 * Local (pip)
 * Local (docker)
 
-If you have a local Python environment >= 3.10, you can start the MLflow server locally using the `mlflow` CLI command.
+If you have a local Python environment >= 3.11, you can start the MLflow server locally using the `mlflow` CLI command.
 
 bash
 
@@ -113,7 +113,7 @@ client = anthropic.Anthropic()
 
 message = client.messages.create(
 
-    model="claude-sonnet-4-5-2025092",
+    model="claude-sonnet-5-5",
 
     max_tokens=512,
 
@@ -147,7 +147,7 @@ const client = tracedAnthropic(new Anthropic());
 
 const message = await client.messages.create({
 
-  model: "claude-3-7-sonnet-20250219",
+  model: "claude-sonnet-5-5",
 
   max_tokens: 512,
 
@@ -210,7 +210,7 @@ client = anthropic.AsyncAnthropic()
 
 response = await client.messages.create(
 
-    model="claude-3-5-sonnet-20241022",
+    model="claude-sonnet-5-5",
 
     max_tokens=1024,
 
@@ -248,7 +248,7 @@ from mlflow.entities import SpanType
 
 client = anthropic.AsyncAnthropic()
 
-model_name = "claude-sonnet-4-5-20250929"
+model_name = "claude-sonnet-5-5"
 
 
 

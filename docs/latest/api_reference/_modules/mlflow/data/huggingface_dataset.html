@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="mlflow.data" href="../data.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -267,6 +267,7 @@
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">datasets</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 
 <div class="viewcode-block" id="HuggingFaceDataset"><a class="viewcode-back" href="../../../python_api/mlflow.data.html#mlflow.data.huggingface_dataset.HuggingFaceDataset">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">HuggingFaceDataset</span><span class="p">(</span><span class="n">Dataset</span><span class="p">,</span> <span class="n">PyFuncConvertibleDatasetMixin</span><span class="p">):</span>
@@ -310,12 +311,17 @@
 <span class="sd">        Computes a digest for the dataset. Called if the user doesn't supply</span>
 <span class="sd">        a digest when constructing the dataset.</span>
 <span class="sd">        """</span>
-        <span class="n">df</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
+        <span class="k">return</span> <span class="n">compute_pandas_digest</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_first_rows_as_pandas</span><span class="p">())</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_first_rows_as_pandas</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"pd.DataFrame"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ds</span><span class="o">.</span><span class="n">num_rows</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="c1"># The batched conversion yields nothing for an empty dataset.</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ds</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">()</span>
+        <span class="k">return</span> <span class="nb">next</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_ds</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">(</span>
                 <span class="n">batch_size</span><span class="o">=</span><span class="n">_MAX_ROWS_FOR_DIGEST_COMPUTATION_AND_SCHEMA_INFERENCE</span><span class="p">,</span> <span class="n">batched</span><span class="o">=</span><span class="kc">True</span>
             <span class="p">)</span>
         <span class="p">)</span>
-        <span class="k">return</span> <span class="n">compute_pandas_digest</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
 
 <div class="viewcode-block" id="HuggingFaceDataset.to_dict"><a class="viewcode-back" href="../../../python_api/mlflow.data.html#mlflow.data.huggingface_dataset.HuggingFaceDataset.to_dict">[docs]</a>    <span class="k">def</span><span class="w"> </span><span class="nf">to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Create config dictionary for the dataset.</span>
@@ -379,12 +385,7 @@
 <span class="sd">        The MLflow ColSpec schema of the Hugging Face dataset.</span>
 <span class="sd">        """</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">df</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_ds</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">(</span>
-                    <span class="n">batch_size</span><span class="o">=</span><span class="n">_MAX_ROWS_FOR_DIGEST_COMPUTATION_AND_SCHEMA_INFERENCE</span><span class="p">,</span> <span class="n">batched</span><span class="o">=</span><span class="kc">True</span>
-                <span class="p">)</span>
-            <span class="p">)</span>
-            <span class="k">return</span> <span class="n">_infer_schema</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">_infer_schema</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_first_rows_as_pandas</span><span class="p">())</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
             <span class="n">_logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Failed to infer schema for Hugging Face dataset. Exception: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
             <span class="k">return</span> <span class="kc">None</span>
@@ -533,7 +534,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

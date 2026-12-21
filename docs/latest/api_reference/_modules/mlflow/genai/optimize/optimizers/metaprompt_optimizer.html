@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../../../index.html"/>
         <link rel="up" title="mlflow.genai.optimize" href="../../optimize.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -254,6 +254,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">mlflow</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.entities.span</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpanType</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">MlflowException</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.gateway.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">GatewayCaller</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.genai.optimize.optimizers.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">BasePromptOptimizer</span><span class="p">,</span> <span class="n">_EvalFunc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.genai.optimize.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">EvaluationResultRecord</span><span class="p">,</span> <span class="n">PromptOptimizerOutput</span>
 
@@ -854,6 +855,7 @@
                     <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">meta_prompt</span><span class="p">}],</span>
                     <span class="n">json_mode</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
                     <span class="n">inference_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">lm_kwargs</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
+                    <span class="n">gateway_caller</span><span class="o">=</span><span class="n">GatewayCaller</span><span class="o">.</span><span class="n">PROMPT_OPTIMIZATION</span><span class="p">,</span>
                 <span class="p">)</span>
 
                 <span class="c1"># Extract and parse response</span>
@@ -972,7 +974,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

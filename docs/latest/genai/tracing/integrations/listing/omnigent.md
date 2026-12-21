@@ -29,7 +29,7 @@ uv pip install omnigent mlflow
 
 2
 
-### Start the MLflow Tracking Server
+### Start the MLflow server
 
 Start an MLflow server to receive and display traces:
 
@@ -129,7 +129,7 @@ See [Token Usage and Cost Tracking](/docs/latest/genai/tracing/token-usage-cost.
 
 * Verify `OMNIGENT_TELEMETRY_ENABLED=true` is set — tracing is off by default
 * Check that `OTEL_EXPORTER_OTLP_ENDPOINT` is set on the **host machine** (not the server)
-* Confirm the MLflow tracking server is reachable from the host machine
+* Confirm the MLflow server is reachable from the host machine
 * Check host logs (`~/.omnigent/logs/host-runner/`) for `omnigent telemetry initialized` to confirm the OTel provider started
 
 **Missing traces:**

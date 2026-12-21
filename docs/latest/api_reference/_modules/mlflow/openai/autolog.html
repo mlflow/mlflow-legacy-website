@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -253,7 +253,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.entities.span</span><span class="w"> </span><span class="kn">import</span> <span class="n">LiveSpan</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.entities.span_event</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpanEvent</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.entities.span_status</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpanStatusCode</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">MlflowException</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.openai.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">FLAVOR_NAME</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.openai.utils.chat_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">_parse_chat_completion_usage</span><span class="p">,</span> <span class="n">set_span_chat_attributes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.telemetry.events</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutologgingEvent</span>
@@ -268,7 +267,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tracing.fluent</span><span class="w"> </span><span class="kn">import</span> <span class="n">start_span_no_context</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tracing.trace_manager</span><span class="w"> </span><span class="kn">import</span> <span class="n">InMemoryTraceManager</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tracing.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">TraceJSONEncoder</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_installed_version</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.autologging_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">autologging_integration</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.autologging_utils.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoLoggingConfig</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.autologging_utils.safety</span><span class="w"> </span><span class="kn">import</span> <span class="n">safe_patch</span>
@@ -286,8 +284,6 @@
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Enables (or disables) and configures autologging from OpenAI to MLflow.</span>
-<span class="sd">    Raises :py:class:`MlflowException &lt;mlflow.exceptions.MlflowException&gt;`</span>
-<span class="sd">    if the OpenAI version &lt; 1.0.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        disable: If ``True``, disables the OpenAI autologging integration. If ``False``,</span>
@@ -306,9 +302,6 @@
 <span class="sd">        disable_openai_agent_tracer: If ``True``, disable the OpenAI Agent SDK tracer. If ``False``,</span>
 <span class="sd">            enable the OpenAI Agent SDK tracer. Default to ``True``.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="p">(</span><span class="n">version</span> <span class="o">:=</span> <span class="n">get_installed_version</span><span class="p">(</span><span class="s2">"openai"</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">version</span><span class="o">.</span><span class="n">major</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="n">MlflowException</span><span class="p">(</span><span class="s2">"OpenAI autologging is only supported for openai &gt;= 1.0.0"</span><span class="p">)</span>
-
     <span class="c1"># This needs to be called before doing any safe-patching (otherwise safe-patch will be no-op).</span>
     <span class="c1"># TODO: since this implementation is inconsistent, explore a universal way to solve the issue.</span>
     <span class="n">_autolog</span><span class="p">(</span>
@@ -602,9 +595,13 @@
     <span class="n">raw_result</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="n">is_responses_api</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
 <span class="p">):</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncStream</span><span class="p">,</span> <span class="n">Stream</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">APIResponse</span><span class="p">,</span> <span class="n">AsyncAPIResponse</span><span class="p">,</span> <span class="n">AsyncStream</span><span class="p">,</span> <span class="n">Stream</span>
 
     <span class="n">result</span> <span class="o">=</span> <span class="n">_try_parse_raw_response</span><span class="p">(</span><span class="n">raw_result</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="p">(</span><span class="n">APIResponse</span><span class="p">,</span> <span class="n">AsyncAPIResponse</span><span class="p">)):</span>
+        <span class="n">_end_span_on_api_response_parse</span><span class="p">(</span><span class="n">span</span><span class="p">,</span> <span class="n">inputs</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">is_responses_api</span><span class="p">)</span>
+        <span class="k">return</span>
 
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="p">(</span><span class="n">Stream</span><span class="p">,</span> <span class="n">AsyncStream</span><span class="p">)):</span>
         <span class="n">output</span> <span class="o">=</span> <span class="p">[]</span>
@@ -650,8 +647,28 @@
             <span class="n">_finish_stream</span><span class="p">()</span>
             <span class="k">return</span> <span class="n">close_result</span>
 
-        <span class="n">result</span><span class="o">.</span><span class="n">_iterator</span> <span class="o">=</span> <span class="n">_stream_output_logging_hook</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">_iterator</span><span class="p">)</span>
+        <span class="c1"># `ChatCompletionStream.close()` (the `chat.completions.stream()` helper) closes the</span>
+        <span class="c1"># underlying HTTP response directly instead of calling `Stream.close()`. The SDK also</span>
+        <span class="c1"># closes the response while iterating (e.g. before re-raising a mid-stream error), so</span>
+        <span class="c1"># only finish here when the close comes from outside the iteration.</span>
+        <span class="n">original_response_close</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">close</span>
+        <span class="n">logging_iterator</span> <span class="o">=</span> <span class="n">_stream_output_logging_hook</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">_iterator</span><span class="p">)</span>
+
+        <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">original_response_close</span><span class="p">)</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">_response_close</span><span class="p">():</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">close_result</span> <span class="o">=</span> <span class="n">original_response_close</span><span class="p">()</span>
+            <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">logging_iterator</span><span class="o">.</span><span class="n">gi_running</span><span class="p">:</span>
+                    <span class="n">_finish_stream</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+                <span class="k">raise</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">logging_iterator</span><span class="o">.</span><span class="n">gi_running</span><span class="p">:</span>
+                <span class="n">_finish_stream</span><span class="p">()</span>
+            <span class="k">return</span> <span class="n">close_result</span>
+
+        <span class="n">result</span><span class="o">.</span><span class="n">_iterator</span> <span class="o">=</span> <span class="n">logging_iterator</span>
         <span class="n">result</span><span class="o">.</span><span class="n">close</span> <span class="o">=</span> <span class="n">_close</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">close</span> <span class="o">=</span> <span class="n">_response_close</span>
     <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">AsyncStream</span><span class="p">):</span>
 
         <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_stream_output_logging_hook</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span> <span class="n">AsyncIterator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">:</span>
@@ -678,14 +695,110 @@
             <span class="n">_finish_stream</span><span class="p">()</span>
             <span class="k">return</span> <span class="n">close_result</span>
 
-        <span class="n">result</span><span class="o">.</span><span class="n">_iterator</span> <span class="o">=</span> <span class="n">_stream_output_logging_hook</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">_iterator</span><span class="p">)</span>
+        <span class="c1"># `AsyncChatCompletionStream.close()` (the `chat.completions.stream()` helper) closes</span>
+        <span class="c1"># the underlying HTTP response directly instead of calling `AsyncStream.close()`. See</span>
+        <span class="c1"># the sync branch above for why the close is ignored while iterating.</span>
+        <span class="n">original_response_aclose</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">aclose</span>
+        <span class="n">logging_iterator</span> <span class="o">=</span> <span class="n">_stream_output_logging_hook</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">_iterator</span><span class="p">)</span>
+
+        <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">original_response_aclose</span><span class="p">)</span>
+        <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_response_aclose</span><span class="p">():</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">close_result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">original_response_aclose</span><span class="p">()</span>
+            <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">logging_iterator</span><span class="o">.</span><span class="n">ag_running</span><span class="p">:</span>
+                    <span class="n">_finish_stream</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+                <span class="k">raise</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">logging_iterator</span><span class="o">.</span><span class="n">ag_running</span><span class="p">:</span>
+                <span class="n">_finish_stream</span><span class="p">()</span>
+            <span class="k">return</span> <span class="n">close_result</span>
+
+        <span class="n">result</span><span class="o">.</span><span class="n">_iterator</span> <span class="o">=</span> <span class="n">logging_iterator</span>
         <span class="n">result</span><span class="o">.</span><span class="n">close</span> <span class="o">=</span> <span class="n">_close</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">response</span><span class="o">.</span><span class="n">aclose</span> <span class="o">=</span> <span class="n">_response_aclose</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">set_span_chat_attributes</span><span class="p">(</span><span class="n">span</span><span class="p">,</span> <span class="n">inputs</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
             <span class="n">span</span><span class="o">.</span><span class="n">end</span><span class="p">(</span><span class="n">outputs</span><span class="o">=</span><span class="n">result</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
             <span class="n">_logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Encountered unexpected error when ending trace: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_end_span_on_api_response_parse</span><span class="p">(</span>
+    <span class="n">span</span><span class="p">:</span> <span class="n">LiveSpan</span><span class="p">,</span>
+    <span class="n">inputs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">response</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">is_responses_api</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    `with_streaming_response` (used by the OpenAI Agents SDK for streamed calls) returns an</span>
+<span class="sd">    `APIResponse` / `AsyncAPIResponse` whose body has not been read yet. Reading it here would</span>
+<span class="sd">    consume the stream, so defer ending the span until the caller parses the response, and fall</span>
+<span class="sd">    back to ending it without outputs if the caller closes the response without parsing it.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncAPIResponse</span>
+
+    <span class="n">finished</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_finish</span><span class="p">(</span><span class="n">outputs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="k">nonlocal</span> <span class="n">finished</span>
+        <span class="k">if</span> <span class="n">finished</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="n">finished</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="n">error</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">_end_span_on_exception</span><span class="p">(</span><span class="n">span</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">_end_span_on_success</span><span class="p">(</span><span class="n">span</span><span class="p">,</span> <span class="n">inputs</span><span class="p">,</span> <span class="n">outputs</span><span class="p">,</span> <span class="n">is_responses_api</span><span class="p">)</span>
+
+    <span class="n">original_parse</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">parse</span>
+    <span class="n">original_close</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">close</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">AsyncAPIResponse</span><span class="p">):</span>
+
+        <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">original_parse</span><span class="p">)</span>
+        <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_parse</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">parsed</span> <span class="o">=</span> <span class="k">await</span> <span class="n">original_parse</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="n">_finish</span><span class="p">(</span><span class="n">error</span><span class="o">=</span><span class="n">e</span><span class="p">)</span>
+                <span class="k">raise</span>
+            <span class="n">_finish</span><span class="p">(</span><span class="n">parsed</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">parsed</span>
+
+        <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">original_close</span><span class="p">)</span>
+        <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_close</span><span class="p">():</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">close_result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">original_close</span><span class="p">()</span>
+            <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="n">_finish</span><span class="p">(</span><span class="n">error</span><span class="o">=</span><span class="n">e</span><span class="p">)</span>
+                <span class="k">raise</span>
+            <span class="n">_finish</span><span class="p">()</span>
+            <span class="k">return</span> <span class="n">close_result</span>
+
+    <span class="k">else</span><span class="p">:</span>
+
+        <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">original_parse</span><span class="p">)</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">_parse</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">parsed</span> <span class="o">=</span> <span class="n">original_parse</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="n">_finish</span><span class="p">(</span><span class="n">error</span><span class="o">=</span><span class="n">e</span><span class="p">)</span>
+                <span class="k">raise</span>
+            <span class="n">_finish</span><span class="p">(</span><span class="n">parsed</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">parsed</span>
+
+        <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">original_close</span><span class="p">)</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">_close</span><span class="p">():</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">close_result</span> <span class="o">=</span> <span class="n">original_close</span><span class="p">()</span>
+            <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="n">_finish</span><span class="p">(</span><span class="n">error</span><span class="o">=</span><span class="n">e</span><span class="p">)</span>
+                <span class="k">raise</span>
+            <span class="n">_finish</span><span class="p">()</span>
+            <span class="k">return</span> <span class="n">close_result</span>
+
+    <span class="n">response</span><span class="o">.</span><span class="n">parse</span> <span class="o">=</span> <span class="n">_parse</span>
+    <span class="n">response</span><span class="o">.</span><span class="n">close</span> <span class="o">=</span> <span class="n">_close</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_process_last_chunk</span><span class="p">(</span>
@@ -910,7 +1023,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

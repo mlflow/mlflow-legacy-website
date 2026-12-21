@@ -1214,7 +1214,7 @@ bash
 ```
 export MLFLOW_LOGGING_LEVEL=DEBUG
 
-mlflow run . -v
+mlflow run .
 ```
 
 **Test Locally First:**

@@ -111,7 +111,7 @@ You can also view the trace UI directly within Jupyter notebooks, allowing you t
 
 ![Jupyter Trace UI](/docs/latest/assets/images/jupyter-trace-ui-a11c56c439864da666540e9d501329cb.png)
 
-This feature requires using an [MLflow Tracking Server](/docs/latest/self-hosting/architecture/tracking-server.md), as this is where the UI assets are fetched from. To get started, simply ensure that the MLflow Tracking URI is set to your tracking server (e.g. `mlflow.set_tracking_uri("http://localhost:5000")`).
+This feature requires using an [MLflow Tracking Server](/docs/latest/self-hosting/architecture/tracking-server.md), as this is where the UI assets are fetched from. To get started, simply ensure that the MLflow Tracking URI is set to your MLflow server (e.g. `mlflow.set_tracking_uri("http://localhost:5000")`).
 
 By default, the trace UI will automatically be displayed for the following events:
 

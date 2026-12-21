@@ -702,7 +702,7 @@ highest_accuracy_run = mlflow.search_runs(
 
     order_by=["metrics.accuracy DESC"],
 
-)[0]
+).iloc[0]
 ```
 
 #### 4 - Searching All Experiments[​](#4---searching-all-experiments "Direct link to 4 - Searching All Experiments")

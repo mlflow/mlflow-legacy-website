@@ -32,9 +32,9 @@ These features are not available when using `--gunicorn-opts` or `--waitress-opt
 
 Controls which Host headers the server accepts. This prevents DNS rebinding attacks by validating incoming requests:
 
-| CLI Option        | Environment Variable          | Default                |
-| ----------------- | ----------------------------- | ---------------------- |
-| `--allowed-hosts` | `MLFLOW_SERVER_ALLOWED_HOSTS` | localhost, private IPs |
+| CLI Option        | Environment Variable          | Default                                                                  |
+| ----------------- | ----------------------------- | ------------------------------------------------------------------------ |
+| `--allowed-hosts` | `MLFLOW_SERVER_ALLOWED_HOSTS` | localhost, private IPs, Kubernetes Service FQDNs (`*.svc.cluster.local`) |
 
 **Example**:
 
@@ -134,7 +134,7 @@ bash
 mlflow server
 ```
 
-This setup accepts connections from localhost and any private IPs.
+This setup accepts connections from localhost, private IPs, and Kubernetes Service FQDNs (`*.svc.cluster.local`).
 
 ### Remote Tracking Server[​](#remote-tracking-server "Direct link to Remote Tracking Server")
 

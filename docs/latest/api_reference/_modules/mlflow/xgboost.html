@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../index.html"/>
         <link rel="up" title="Module code" href="../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -273,7 +273,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">yaml</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">packaging.version</span><span class="w"> </span><span class="kn">import</span> <span class="n">Version</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">mlflow</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">pyfunc</span>
@@ -302,7 +301,6 @@
     <span class="n">batch_metrics_logger</span><span class="p">,</span>
     <span class="n">get_autologging_config</span><span class="p">,</span>
     <span class="n">get_mlflow_run_params_for_fn_args</span><span class="p">,</span>
-    <span class="n">picklable_exception_safe_function</span><span class="p">,</span>
     <span class="n">resolve_input_example_and_signature</span><span class="p">,</span>
     <span class="n">safe_patch</span><span class="p">,</span>
 <span class="p">)</span>
@@ -775,12 +773,14 @@
     <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">xgboost</span>
 
+    <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.xgboost._autolog</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutologCallback</span>
+
     <span class="k">if</span> <span class="n">importance_types</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">importance_types</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"weight"</span><span class="p">]</span>
 
     <span class="c1"># Patching this function so we can get a copy of the data given to DMatrix.__init__</span>
     <span class="c1">#   to use as an input example and for inferring the model signature.</span>
-    <span class="c1">#   (there is no way to get the data back from a DMatrix object)</span>
+    <span class="c1">#   DMatrix.get_data() returns a sparse matrix rather than the original input format.</span>
     <span class="c1"># We store it on the DMatrix object so the train function is able to read it.</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">args</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data"</span><span class="p">)</span>
@@ -803,30 +803,6 @@
         <span class="n">original</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">train_impl</span><span class="p">(</span><span class="n">_log_models</span><span class="p">,</span> <span class="n">_log_datasets</span><span class="p">,</span> <span class="n">original</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-        <span class="k">def</span><span class="w"> </span><span class="nf">record_eval_results</span><span class="p">(</span><span class="n">eval_results</span><span class="p">,</span> <span class="n">metrics_logger</span><span class="p">):</span>
-<span class="w">            </span><span class="sd">"""</span>
-<span class="sd">            Create a callback function that records evaluation results.</span>
-<span class="sd">            """</span>
-            <span class="c1"># TODO: Remove `replace("SNAPSHOT", "dev")` once the following issue is addressed:</span>
-            <span class="c1">#       https://github.com/dmlc/xgboost/issues/6984</span>
-            <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.xgboost._autolog</span><span class="w"> </span><span class="kn">import</span> <span class="n">IS_TRAINING_CALLBACK_SUPPORTED</span>
-
-            <span class="k">if</span> <span class="n">IS_TRAINING_CALLBACK_SUPPORTED</span><span class="p">:</span>
-                <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.xgboost._autolog</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutologCallback</span>
-
-                <span class="c1"># In xgboost &gt;= 1.3.0, user-defined callbacks should inherit</span>
-                <span class="c1"># `xgboost.callback.TrainingCallback`:</span>
-                <span class="c1"># https://xgboost.readthedocs.io/en/latest/python/callbacks.html#defining-your-own-callback</span>
-                <span class="k">return</span> <span class="n">AutologCallback</span><span class="p">(</span><span class="n">metrics_logger</span><span class="p">,</span> <span class="n">eval_results</span><span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.xgboost._autolog</span><span class="w"> </span><span class="kn">import</span> <span class="n">autolog_callback</span>
-
-                <span class="k">return</span> <span class="n">picklable_exception_safe_function</span><span class="p">(</span>
-                    <span class="n">functools</span><span class="o">.</span><span class="n">partial</span><span class="p">(</span>
-                        <span class="n">autolog_callback</span><span class="p">,</span> <span class="n">metrics_logger</span><span class="o">=</span><span class="n">metrics_logger</span><span class="p">,</span> <span class="n">eval_results</span><span class="o">=</span><span class="n">eval_results</span>
-                    <span class="p">)</span>
-                <span class="p">)</span>
-
         <span class="k">def</span><span class="w"> </span><span class="nf">log_feature_importance_plot</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="n">importance</span><span class="p">,</span> <span class="n">importance_type</span><span class="p">):</span>
 <span class="w">            </span><span class="sd">"""</span>
 <span class="sd">            Log feature importance plot.</span>
@@ -980,13 +956,13 @@
         <span class="k">if</span> <span class="n">_log_models</span><span class="p">:</span>
             <span class="n">model_id</span> <span class="o">=</span> <span class="n">_initialize_logged_model</span><span class="p">(</span><span class="s2">"model"</span><span class="p">,</span> <span class="n">flavor</span><span class="o">=</span><span class="n">FLAVOR_NAME</span><span class="p">)</span><span class="o">.</span><span class="n">model_id</span>
         <span class="k">with</span> <span class="n">batch_metrics_logger</span><span class="p">(</span><span class="n">run_id</span><span class="p">,</span> <span class="n">model_id</span><span class="o">=</span><span class="n">model_id</span><span class="p">)</span> <span class="k">as</span> <span class="n">metrics_logger</span><span class="p">:</span>
-            <span class="n">callback</span> <span class="o">=</span> <span class="n">record_eval_results</span><span class="p">(</span><span class="n">eval_results</span><span class="p">,</span> <span class="n">metrics_logger</span><span class="p">)</span>
+            <span class="n">callback</span> <span class="o">=</span> <span class="n">AutologCallback</span><span class="p">(</span><span class="n">metrics_logger</span><span class="p">,</span> <span class="n">eval_results</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">num_pos_args</span> <span class="o">&gt;=</span> <span class="n">callbacks_index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span>
                 <span class="n">tmp_list</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
-                <span class="n">tmp_list</span><span class="p">[</span><span class="n">callbacks_index</span><span class="p">]</span> <span class="o">+=</span> <span class="p">[</span><span class="n">callback</span><span class="p">]</span>
+                <span class="n">tmp_list</span><span class="p">[</span><span class="n">callbacks_index</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">tmp_list</span><span class="p">[</span><span class="n">callbacks_index</span><span class="p">],</span> <span class="n">callback</span><span class="p">]</span>
                 <span class="n">args</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">tmp_list</span><span class="p">)</span>
             <span class="k">elif</span> <span class="s2">"callbacks"</span> <span class="ow">in</span> <span class="n">kwargs</span> <span class="ow">and</span> <span class="n">kwargs</span><span class="p">[</span><span class="s2">"callbacks"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">kwargs</span><span class="p">[</span><span class="s2">"callbacks"</span><span class="p">]</span> <span class="o">+=</span> <span class="p">[</span><span class="n">callback</span><span class="p">]</span>
+                <span class="n">kwargs</span><span class="p">[</span><span class="s2">"callbacks"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">kwargs</span><span class="p">[</span><span class="s2">"callbacks"</span><span class="p">],</span> <span class="n">callback</span><span class="p">]</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">kwargs</span><span class="p">[</span><span class="s2">"callbacks"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">callback</span><span class="p">]</span>
 
@@ -1138,34 +1114,24 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_log_xgboost_dataset</span><span class="p">(</span><span class="n">xgb_dataset</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">context</span><span class="p">,</span> <span class="n">autologging_client</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">xgboost</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xgb</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse</span><span class="w"> </span><span class="kn">import</span> <span class="n">issparse</span>
 
-    <span class="c1"># dmatrix has a get_data method added in 1.7. skip for earlier versions.</span>
-    <span class="k">if</span> <span class="n">Version</span><span class="p">(</span><span class="n">xgb</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"1.7.0"</span><span class="p">):</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">xgb_dataset</span><span class="o">.</span><span class="n">get_data</span><span class="p">()</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">xgb_dataset</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
-            <span class="n">dataset</span> <span class="o">=</span> <span class="n">from_pandas</span><span class="p">(</span><span class="n">df</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="n">issparse</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
-            <span class="n">arr_data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">toarray</span><span class="p">()</span> <span class="k">if</span> <span class="n">issparse</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="k">else</span> <span class="n">data</span>
-            <span class="n">dataset</span> <span class="o">=</span> <span class="n">from_numpy</span><span class="p">(</span><span class="n">features</span><span class="o">=</span><span class="n">arr_data</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
-            <span class="n">dataset</span> <span class="o">=</span> <span class="n">from_numpy</span><span class="p">(</span><span class="n">features</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">_logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Unrecognized dataset type </span><span class="si">%s</span><span class="s2">. Dataset logging skipped."</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
-            <span class="k">return</span>
-
-        <span class="n">tags</span> <span class="o">=</span> <span class="p">[</span><span class="n">InputTag</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="n">MLFLOW_DATASET_CONTEXT</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">context</span><span class="p">)]</span>
-        <span class="n">dataset_input</span> <span class="o">=</span> <span class="n">DatasetInput</span><span class="p">(</span><span class="n">dataset</span><span class="o">=</span><span class="n">dataset</span><span class="o">.</span><span class="n">_to_mlflow_entity</span><span class="p">(),</span> <span class="n">tags</span><span class="o">=</span><span class="n">tags</span><span class="p">)</span>
-
-        <span class="n">autologging_client</span><span class="o">.</span><span class="n">log_inputs</span><span class="p">(</span>
-            <span class="n">run_id</span><span class="o">=</span><span class="n">mlflow</span><span class="o">.</span><span class="n">active_run</span><span class="p">()</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">run_id</span><span class="p">,</span> <span class="n">datasets</span><span class="o">=</span><span class="p">[</span><span class="n">dataset_input</span><span class="p">]</span>
-        <span class="p">)</span>
-        <span class="k">return</span> <span class="n">dataset</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">xgb_dataset</span><span class="o">.</span><span class="n">get_data</span><span class="p">()</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
+        <span class="n">dataset</span> <span class="o">=</span> <span class="n">from_pandas</span><span class="p">(</span><span class="n">df</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">issparse</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+        <span class="n">dataset</span> <span class="o">=</span> <span class="n">from_numpy</span><span class="p">(</span><span class="n">features</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">toarray</span><span class="p">(),</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+        <span class="n">dataset</span> <span class="o">=</span> <span class="n">from_numpy</span><span class="p">(</span><span class="n">features</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">_logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-            <span class="s2">"Unable to log dataset information to MLflow Tracking.XGBoost version must be &gt;= 1.7.0"</span>
-        <span class="p">)</span>
+        <span class="n">_logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Unrecognized dataset type </span><span class="si">%s</span><span class="s2">. Dataset logging skipped."</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+        <span class="k">return</span>
+
+    <span class="n">tags</span> <span class="o">=</span> <span class="p">[</span><span class="n">InputTag</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="n">MLFLOW_DATASET_CONTEXT</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">context</span><span class="p">)]</span>
+    <span class="n">dataset_input</span> <span class="o">=</span> <span class="n">DatasetInput</span><span class="p">(</span><span class="n">dataset</span><span class="o">=</span><span class="n">dataset</span><span class="o">.</span><span class="n">_to_mlflow_entity</span><span class="p">(),</span> <span class="n">tags</span><span class="o">=</span><span class="n">tags</span><span class="p">)</span>
+
+    <span class="n">autologging_client</span><span class="o">.</span><span class="n">log_inputs</span><span class="p">(</span><span class="n">run_id</span><span class="o">=</span><span class="n">mlflow</span><span class="o">.</span><span class="n">active_run</span><span class="p">()</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">run_id</span><span class="p">,</span> <span class="n">datasets</span><span class="o">=</span><span class="p">[</span><span class="n">dataset_input</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">dataset</span>
 </pre></div>
 
               </div>
@@ -1196,7 +1162,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

@@ -1,6 +1,6 @@
 # Budget Alerts & Limits
 
-Budget policies let you control AI Gateway spending by setting a threshold (USD) over a recurring time window (daily, weekly, or monthly). When the threshold is exceeded, the policy takes one of two actions:
+Budget policies let you control AI Gateway spending by setting a threshold (USD) over a recurring time window, such as every 15 minutes, every hour, or every month. When the threshold is exceeded, the policy takes one of two actions:
 
 * **Alert** — fires a webhook notification. Requests continue normally.
 * **Reject** — blocks subsequent requests with HTTP 429. The request that causes the spend to exceed the budget is allowed to complete; rejection applies to requests that arrive after the threshold has been exceeded.
@@ -15,7 +15,7 @@ Navigate to **AI Gateway > Budgets** in the MLflow UI to view and manage your bu
 
 ### Creating a Budget Policy[​](#creating-a-budget-policy "Direct link to Creating a Budget Policy")
 
-Click **Create budget policy** to open the creation dialog. Specify the budget amount (USD), reset period, and the action to take when the threshold is exceeded.
+Click **Create budget policy** to open the creation dialog. Specify the budget amount (USD), the reset period as a length from 1 to 1,000 and a unit (minutes, hours, days, weeks, or months), and the action to take when the threshold is exceeded.
 
 ![Create budget policy dialog](/docs/latest/images/budget-policies-create.png)
 
@@ -71,19 +71,29 @@ HTTP/1.1 429 Too Many Requests
 }
 ```
 
+If usage tracking is on for the endpoint, the gateway records each rejected request as an error trace. This trace has the same user and caller metadata as a request that the gateway accepts.
+
 ## Time Windows[​](#time-windows "Direct link to Time Windows")
 
-Budget windows are fixed intervals:
+Budget windows are fixed intervals defined by a length and a unit. All boundaries are in UTC:
 
-* **Daily** — resets every day at midnight UTC
-* **Weekly** — resets every 7 days on Sundays
-* **Monthly** — resets on the 1st of each month
+| Unit        | Window boundaries                                                                                                                                                                                                                                                         |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Minutes** | Every *N* minutes, counted from the Unix epoch. When *N* divides 60, windows line up with the hour (for example, 15 minutes resets at :00, :15, :30, and :45).                                                                                                            |
+| **Hours**   | Every *N* hours, counted from the Unix epoch. When *N* divides 24, windows line up with midnight (for example, 6 hours resets at 00:00, 06:00, 12:00, and 18:00).                                                                                                         |
+| **Days**    | Every *N* days at midnight, counted from the Unix epoch. A 1-day window resets every day at midnight.                                                                                                                                                                     |
+| **Weeks**   | Every *N* weeks on Sunday at midnight, counted from Sunday, December 28, 1969. A 1-week window resets every Sunday.                                                                                                                                                       |
+| **Months**  | Every *N* months on the 1st at midnight, counted from January 1, 1970. When *N* divides 12, windows reset in the same months each year (for example, 3 months resets on January 1, April 1, July 1, and October 1). Otherwise, the reset months change from year to year. |
 
 Accumulated spend resets to zero at the start of each new window.
 
+tip
+
+With the `local` budget tracker, each worker reconciles its spend with the other workers only when it [refreshes policies](#policy-refresh-interval). For windows shorter than the refresh interval, use the [`redis` strategy](#redis) so that the limit is enforced across all workers.
+
 ## Authorization[​](#authorization "Direct link to Authorization")
 
-When [authentication](/docs/latest/self-hosting/security/basic-http-auth.md) is enabled for the tracking server, only admin users can create, update, or delete budget policies.
+When [authentication](/docs/latest/self-hosting/security/basic-http-auth.md) is enabled for the MLflow server, only admin users can create, update, or delete budget policies.
 
 ## Budget Tracker Strategies[​](#budget-tracker-strategies "Direct link to Budget Tracker Strategies")
 

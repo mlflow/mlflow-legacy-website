@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -3980,15 +3980,15 @@
                     <span class="n">existing_predictions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_from_file</span><span class="p">(</span><span class="n">downloaded_artifact_path</span><span class="p">)</span>
                     <span class="k">if</span> <span class="n">extra_columns</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                         <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">extra_columns</span><span class="p">:</span>
-                            <span class="k">if</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">existing_predictions</span><span class="p">:</span>
-                                <span class="n">column_name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">column</span><span class="si">}</span><span class="s2">_"</span>
+                            <span class="n">column_name</span> <span class="o">=</span> <span class="n">column</span>
+                            <span class="k">if</span> <span class="n">column_name</span> <span class="ow">in</span> <span class="n">existing_predictions</span><span class="p">:</span>
+                                <span class="k">while</span> <span class="n">column_name</span> <span class="ow">in</span> <span class="n">existing_predictions</span><span class="p">:</span>
+                                    <span class="n">column_name</span> <span class="o">+=</span> <span class="s2">"_"</span>
                                 <span class="n">_logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
                                     <span class="sa">f</span><span class="s2">"Column name </span><span class="si">{</span><span class="n">column</span><span class="si">}</span><span class="s2"> already exists in the table. "</span>
-                                    <span class="s2">"Resolving the conflict, by appending an underscore "</span>
-                                    <span class="s2">"to the column name."</span>
+                                    <span class="sa">f</span><span class="s2">"Resolving the conflict by using </span><span class="si">{</span><span class="n">column_name</span><span class="si">!r}</span><span class="s2"> as "</span>
+                                    <span class="s2">"the column name."</span>
                                 <span class="p">)</span>
-                            <span class="k">else</span><span class="p">:</span>
-                                <span class="n">column_name</span> <span class="o">=</span> <span class="n">column</span>
                             <span class="n">existing_predictions</span><span class="p">[</span><span class="n">column_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">run</span><span class="p">[</span><span class="n">column</span><span class="p">]</span>
 
             <span class="k">else</span><span class="p">:</span>
@@ -4087,7 +4087,9 @@
 <span class="sd">                download the specified artifacts. This directory must already exist.</span>
 <span class="sd">                If unspecified, the artifacts will either be downloaded to a new</span>
 <span class="sd">                uniquely-named directory on the local filesystem or will be returned</span>
-<span class="sd">                directly in the case of the LocalArtifactRepository.</span>
+<span class="sd">                directly in the case of the LocalArtifactRepository. The artifact keeps its</span>
+<span class="sd">                path relative to the run's artifact root, so ``a/b.txt`` is downloaded to</span>
+<span class="sd">                ``&lt;dst_path&gt;/a/b.txt``.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            Local path of desired artifact.</span>
@@ -4442,7 +4444,7 @@
 <span class="sd">            description: This sentiment analysis model classifies the tone-happy, sad, angry.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_raise_if_prompt</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_get_registry_client</span><span class="p">()</span><span class="o">.</span><span class="n">rename_registered_model</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">new_name</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_registry_client</span><span class="p">()</span><span class="o">.</span><span class="n">rename_registered_model</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">new_name</span><span class="p">)</span></div>
 
 <div class="viewcode-block" id="MlflowClient.update_registered_model"><a class="viewcode-back" href="../../../python_api/mlflow.client.html#mlflow.client.MlflowClient.update_registered_model">[docs]</a>    <span class="k">def</span><span class="w"> </span><span class="nf">update_registered_model</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">deployment_job_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
@@ -7652,7 +7654,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

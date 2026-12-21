@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -257,7 +257,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">pyfunc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.entities.model_registry.prompt</span><span class="w"> </span><span class="kn">import</span> <span class="n">Prompt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.environment_variables</span><span class="w"> </span><span class="kn">import</span> <span class="n">MLFLOW_OPENAI_SECRET_SCOPE</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">MlflowException</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span><span class="p">,</span> <span class="n">ModelInputExample</span><span class="p">,</span> <span class="n">ModelSignature</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.models.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">MLMODEL_FILE_NAME</span><span class="p">,</span> <span class="n">_update_active_model_id_based_on_mlflow_model</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.models.signature</span><span class="w"> </span><span class="kn">import</span> <span class="n">_infer_signature_from_input_example</span>
@@ -357,14 +356,8 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_get_model_name</span><span class="p">(</span><span class="n">model</span><span class="p">):</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">openai</span>
-
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">model</span>
-
-    <span class="n">openai_version</span> <span class="o">=</span> <span class="n">get_installed_version</span><span class="p">(</span><span class="s2">"openai"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">openai_version</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">openai_version</span><span class="o">.</span><span class="n">major</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">openai</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">model</span><span class="o">.</span><span class="n">id</span>
 
     <span class="k">raise</span> <span class="n">mlflow</span><span class="o">.</span><span class="n">MlflowException</span><span class="p">(</span>
         <span class="sa">f</span><span class="s2">"Unsupported model type: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">error_code</span><span class="o">=</span><span class="n">INVALID_PARAMETER_VALUE</span>
@@ -554,10 +547,6 @@
 <span class="sd">            path="model",</span>
 <span class="sd">        )</span>
 <span class="sd">    """</span>
-    <span class="n">openai_version</span> <span class="o">=</span> <span class="n">get_installed_version</span><span class="p">(</span><span class="s2">"openai"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">openai_version</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">openai_version</span><span class="o">.</span><span class="n">major</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="n">MlflowException</span><span class="p">(</span><span class="s2">"Only openai&gt;=1.0 is supported."</span><span class="p">)</span>
-
     <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
     <span class="n">_validate_env_arguments</span><span class="p">(</span><span class="n">conda_env</span><span class="p">,</span> <span class="n">pip_requirements</span><span class="p">,</span> <span class="n">extra_pip_requirements</span><span class="p">)</span>
@@ -708,8 +697,7 @@
 <span class="sd">    Log an OpenAI model as an MLflow artifact for the current run.</span>
 
 <span class="sd">    Args:</span>
-<span class="sd">        model: The OpenAI model name or reference instance, e.g.,</span>
-<span class="sd">            ``openai.Model.retrieve("gpt-4o-mini")``.</span>
+<span class="sd">        model: The OpenAI model name, e.g., ``"gpt-4o-mini"``.</span>
 <span class="sd">        task: The task the model is performing, e.g., ``openai.chat.completions`` or</span>
 <span class="sd">            ``'chat.completions'``.</span>
 <span class="sd">        artifact_path: Deprecated. Use `name` instead.</span>
@@ -1143,7 +1131,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

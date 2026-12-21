@@ -32,7 +32,7 @@ pip install mlflow groq
 * Local (pip)
 * Local (docker)
 
-If you have a local Python environment >= 3.10, you can start the MLflow server locally using the `mlflow` CLI command.
+If you have a local Python environment >= 3.11, you can start the MLflow server locally using the `mlflow` CLI command.
 
 bash
 
@@ -130,11 +130,11 @@ Browse to the MLflow UI at <http://localhost:5000> (or your MLflow server URL) a
 
 ## Supported APIs[​](#supported-apis "Direct link to Supported APIs")
 
-Note that only synchronous calls are supported, and that asynchronous API and streaming methods are not traced.
+Synchronous and asynchronous calls are traced, including streaming calls (`stream=True`).
 
 | Normal | Streaming | Async |
 | ------ | --------- | ----- |
-| ✅     | -         | -     |
+| ✅     | ✅        | ✅    |
 
 ## Tracking Token Usage and Cost[​](#tracking-token-usage-and-cost "Direct link to Tracking Token Usage and Cost")
 

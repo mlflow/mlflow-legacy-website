@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../index.html"/>
         <link rel="up" title="Module code" href="../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -278,7 +278,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.models.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">MLMODEL_FILE_NAME</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.models.signature</span><span class="w"> </span><span class="kn">import</span> <span class="n">_infer_signature_from_input_example</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.models.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">_save_example</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tensorflow.callback</span><span class="w"> </span><span class="kn">import</span> <span class="n">MlflowCallback</span><span class="p">,</span> <span class="n">MlflowModelCheckpointCallback</span>  <span class="c1"># noqa: F401</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tensorflow.callback</span><span class="w"> </span><span class="kn">import</span> <span class="n">MlflowCallback</span><span class="p">,</span> <span class="n">MlflowModelCheckpointCallback</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tracking._model_registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_AWAIT_MAX_SLEEP_SECONDS</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tracking.artifact_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">_download_artifact_from_uri</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tracking.context</span><span class="w"> </span><span class="kn">import</span> <span class="n">registry</span> <span class="k">as</span> <span class="n">context_registry</span>
@@ -681,25 +681,14 @@
         <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">data_path</span><span class="p">,</span> <span class="n">_KERAS_MODULE_SPEC_PATH</span><span class="p">),</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
             <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">keras_module</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
 
-        <span class="c1"># Use the SavedModel format if `save_format` is unspecified</span>
+        <span class="c1"># Keep the legacy "tf" metadata value for the default .keras format.</span>
         <span class="n">save_format</span> <span class="o">=</span> <span class="n">keras_model_kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"save_format"</span><span class="p">,</span> <span class="s2">"tf"</span><span class="p">)</span>
 
         <span class="c1"># save keras save_format to path/data/save_format.txt</span>
         <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">data_path</span><span class="p">,</span> <span class="n">_KERAS_SAVE_FORMAT_PATH</span><span class="p">),</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
             <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">save_format</span><span class="p">)</span>
 
-        <span class="c1"># save keras model</span>
-        <span class="c1"># To maintain prior behavior, when the format is HDF5, we save</span>
-        <span class="c1"># with the h5 file extension. Otherwise, model_path is a directory</span>
-        <span class="c1"># where the saved_model.pb will be stored (for SavedModel format)</span>
-        <span class="c1"># For tensorflow 2.16.0 (including dev version),</span>
-        <span class="c1"># it only supports saving model in .h5 or .keras format</span>
-        <span class="k">if</span> <span class="n">save_format</span> <span class="o">==</span> <span class="s2">"h5"</span><span class="p">:</span>
-            <span class="n">file_extension</span> <span class="o">=</span> <span class="s2">".h5"</span>
-        <span class="k">elif</span> <span class="n">Version</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span><span class="o">.</span><span class="n">release</span> <span class="o">&gt;=</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">16</span><span class="p">):</span>
-            <span class="n">file_extension</span> <span class="o">=</span> <span class="s2">".keras"</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">file_extension</span> <span class="o">=</span> <span class="s2">""</span>
+        <span class="n">file_extension</span> <span class="o">=</span> <span class="s2">".h5"</span> <span class="k">if</span> <span class="n">save_format</span> <span class="o">==</span> <span class="s2">"h5"</span> <span class="k">else</span> <span class="s2">".keras"</span>
         <span class="n">model_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">model_subpath</span><span class="p">)</span> <span class="o">+</span> <span class="n">file_extension</span>
         <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"/dbfs/"</span><span class="p">):</span>
             <span class="c1"># The Databricks Filesystem uses a FUSE implementation that does not support</span>
@@ -853,33 +842,15 @@
     <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">model_path</span><span class="p">):</span>
         <span class="n">model_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="n">_MODEL_SAVE_PATH</span><span class="p">)</span>
 
-    <span class="c1"># If the save_format is HDF5, then we save with h5 file</span>
-    <span class="c1"># extension to align with prior behavior of mlflow logging</span>
     <span class="k">if</span> <span class="n">save_format</span> <span class="o">==</span> <span class="s2">"h5"</span><span class="p">:</span>
         <span class="n">model_path</span> <span class="o">+=</span> <span class="s2">".h5"</span>
-    <span class="c1"># Since TF 2.16.0, it only supports saving model in .h5 or .keras format.</span>
-    <span class="c1"># But for backwards compatibility, we still save model without suffix</span>
-    <span class="c1"># for older versions of TF.</span>
     <span class="k">elif</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">model_path</span> <span class="o">+</span> <span class="s2">".keras"</span><span class="p">):</span>
+        <span class="c1"># Older SavedModel artifacts use a directory without an extension.</span>
         <span class="n">model_path</span> <span class="o">+=</span> <span class="s2">".keras"</span>
 
     <span class="n">_check_keras_model_loading_allowed</span><span class="p">(</span><span class="n">keras_module</span><span class="p">,</span> <span class="n">model_path</span><span class="p">)</span>
 
-    <span class="kn">import</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
-
-    <span class="c1"># Using naive tuple-based comparison here rather than packaging.version.Version, because</span>
-    <span class="c1"># the latter consider dev version e.g. 2.16.0.dev2023010 as ahead of 2.16. While that is</span>
-    <span class="c1"># 'correct', we rather want to treat it is a part of 2.16 here.</span>
-    <span class="k">if</span> <span class="n">save_format</span> <span class="o">==</span> <span class="s2">"h5"</span> <span class="ow">and</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">Version</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span><span class="o">.</span><span class="n">release</span> <span class="o">&lt;</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">16</span><span class="p">):</span>
-        <span class="c1"># NOTE: TF 2.2.3 does not work with unicode paths in python2. Pass in h5py.File instead</span>
-        <span class="c1"># of string to avoid issues.</span>
-        <span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span>
-
-        <span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">model_path</span><span class="p">),</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">model_path</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">keras_models</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="n">custom_objects</span><span class="o">=</span><span class="n">custom_objects</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="c1"># NOTE: Older versions of Keras only handle filepath.</span>
-        <span class="k">return</span> <span class="n">keras_models</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="n">custom_objects</span><span class="o">=</span><span class="n">custom_objects</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">keras_models</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="n">custom_objects</span><span class="o">=</span><span class="n">custom_objects</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_get_flavor_conf</span><span class="p">(</span><span class="n">model_conf</span><span class="p">):</span>
@@ -1255,7 +1226,6 @@
 <span class="sd">    input list, and returns the new list and appropriate log directory.</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tensorflow.autologging</span><span class="w"> </span><span class="kn">import</span> <span class="n">_TensorBoard</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tensorflow.callback</span><span class="w"> </span><span class="kn">import</span> <span class="n">MlflowCallback</span><span class="p">,</span> <span class="n">MlflowModelCheckpointCallback</span>
 
     <span class="n">tb</span> <span class="o">=</span> <span class="n">_get_tensorboard_callback</span><span class="p">(</span><span class="n">callbacks</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">callback</span> <span class="ow">in</span> <span class="n">callbacks</span><span class="p">:</span>
@@ -1336,7 +1306,6 @@
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Enables autologging for ``tf.keras``.</span>
-<span class="sd">    Note that only ``tensorflow&gt;=2.3`` are supported.</span>
 <span class="sd">    As an example, try running the</span>
 <span class="sd">    `Keras/TensorFlow example &lt;https://github.com/mlflow/mlflow/blob/master/examples/keras/train.py&gt;`_.</span>
 
@@ -1433,13 +1402,6 @@
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
 
-    <span class="k">if</span> <span class="n">Version</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"2.3"</span><span class="p">):</span>
-        <span class="n">_logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-            <span class="s2">"Could not log to MLflow because your Tensorflow version is below 2.3, detected "</span>
-            <span class="sa">f</span><span class="s2">"version: </span><span class="si">{</span><span class="n">tf</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2">."</span>
-        <span class="p">)</span>
-        <span class="k">return</span>
-
     <span class="nd">@picklable_exception_safe_function</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_get_early_stop_callback</span><span class="p">(</span><span class="n">callbacks</span><span class="p">):</span>
         <span class="k">for</span> <span class="n">callback</span> <span class="ow">in</span> <span class="n">callbacks</span><span class="p">:</span>
@@ -1524,7 +1486,7 @@
                     <span class="s2">" only log input examples and model signatures for the following"</span>
                     <span class="s2">" input types: numpy.ndarray, dict[string -&gt; numpy.ndarray],"</span>
                     <span class="s2">" tensorflow.keras.utils.Sequence, and"</span>
-                    <span class="s2">" tensorflow.data.Dataset (TensorFlow &gt;= 2.1.0 required)"</span><span class="p">,</span>
+                    <span class="s2">" tensorflow.data.Dataset"</span><span class="p">,</span>
                     <span class="n">INVALID_PARAMETER_VALUE</span><span class="p">,</span>
                 <span class="p">)</span>
             <span class="k">return</span> <span class="n">keras_input_example_slice</span>
@@ -1827,7 +1789,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

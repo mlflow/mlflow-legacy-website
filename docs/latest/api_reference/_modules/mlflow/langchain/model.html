@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -260,13 +260,10 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Iterator</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">cloudpickle</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yaml</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">packaging.version</span><span class="w"> </span><span class="kn">import</span> <span class="n">Version</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">mlflow</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">pyfunc</span>
@@ -274,15 +271,12 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">MlflowException</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.langchain.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">FLAVOR_NAME</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.langchain.databricks_dependencies</span><span class="w"> </span><span class="kn">import</span> <span class="n">_detect_databricks_dependencies</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.langchain.runnables</span><span class="w"> </span><span class="kn">import</span> <span class="n">_load_runnables</span><span class="p">,</span> <span class="n">_save_runnables</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.langchain.runnables</span><span class="w"> </span><span class="kn">import</span> <span class="n">_load_runnables</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.langchain.utils.logging</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">_BASE_LOAD_KEY</span><span class="p">,</span>
     <span class="n">_MODEL_LOAD_KEY</span><span class="p">,</span>
     <span class="n">_RUNNABLE_LOAD_KEY</span><span class="p">,</span>
     <span class="n">_load_base_lcs</span><span class="p">,</span>
-    <span class="n">_save_base_lcs</span><span class="p">,</span>
-    <span class="n">_validate_and_prepare_lc_model_or_path</span><span class="p">,</span>
-    <span class="n">lc_runnables_types</span><span class="p">,</span>
     <span class="n">patch_langchain_type_to_cls_dict</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span><span class="p">,</span> <span class="n">ModelInputExample</span><span class="p">,</span> <span class="n">ModelSignature</span>
@@ -301,8 +295,10 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.models.signature</span><span class="w"> </span><span class="kn">import</span> <span class="n">_infer_signature_from_input_example</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.models.utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">_convert_llm_input_data</span><span class="p">,</span>
+    <span class="n">_get_saved_file_basename</span><span class="p">,</span>
     <span class="n">_load_model_code_path</span><span class="p">,</span>
     <span class="n">_save_example</span><span class="p">,</span>
+    <span class="n">_validate_and_get_model_code_path</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.pyfunc</span><span class="w"> </span><span class="kn">import</span> <span class="n">FLAVOR_NAME</span> <span class="k">as</span> <span class="n">PYFUNC_FLAVOR_NAME</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.pyfunc.context</span><span class="w"> </span><span class="kn">import</span> <span class="n">Context</span>
@@ -395,17 +391,8 @@
 <span class="sd">    Save a LangChain model to a path on the local file system.</span>
 
 <span class="sd">    Args:</span>
-<span class="sd">        lc_model: A LangChain model, which could be a</span>
-<span class="sd">            `Chain &lt;https://python.langchain.com/docs/modules/chains/&gt;`_,</span>
-<span class="sd">            `Agent &lt;https://python.langchain.com/docs/modules/agents/&gt;`_,</span>
-<span class="sd">            `retriever &lt;https://python.langchain.com/docs/modules/data_connection/retrievers/&gt;`_,</span>
-<span class="sd">            or `RunnableSequence &lt;https://python.langchain.com/docs/modules/chains/foundational/sequential_chains#using-lcel&gt;`_,</span>
-<span class="sd">            or a path containing the `LangChain model code &lt;https://github.com/mlflow/mlflow/blob/master/examples/langchain/chain_as_code_driver.py&gt;`</span>
-<span class="sd">            for the above types. When using model as path, make sure to set the model</span>
-<span class="sd">            by using :func:`mlflow.models.set_model()`.</span>
-
-<span class="sd">            .. Note:: Experimental: Using model as path may change or be removed in a future</span>
-<span class="sd">                        release without warning.</span>
+<span class="sd">        lc_model: Path to a Python file that defines a LangChain model and registers it</span>
+<span class="sd">            with :func:`mlflow.models.set_model`.</span>
 <span class="sd">        path: Local path where the serialized model (as YAML) is to be saved.</span>
 <span class="sd">        conda_env: {{ conda_env }}</span>
 <span class="sd">        code_paths: {{ code_paths }}</span>
@@ -436,57 +423,8 @@
 <span class="sd">        pip_requirements: {{ pip_requirements }}</span>
 <span class="sd">        extra_pip_requirements: {{ extra_pip_requirements }}</span>
 <span class="sd">        metadata: {{ metadata }}</span>
-<span class="sd">        loader_fn: A function that's required for models containing objects that aren't natively</span>
-<span class="sd">            serialized by LangChain.</span>
-<span class="sd">            This function takes a string `persist_dir` as an argument and returns the</span>
-<span class="sd">            specific object that the model needs. Depending on the model,</span>
-<span class="sd">            this could be a retriever, vectorstore, requests_wrapper, embeddings, or</span>
-<span class="sd">            database. For RetrievalQA Chain and retriever models, the object is a</span>
-<span class="sd">            (`retriever &lt;https://python.langchain.com/docs/modules/data_connection/retrievers/&gt;`_).</span>
-<span class="sd">            For APIChain models, it's a</span>
-<span class="sd">            (`requests_wrapper &lt;https://python.langchain.com/docs/modules/agents/tools/integrations/requests&gt;`_).</span>
-<span class="sd">            For HypotheticalDocumentEmbedder models, it's an</span>
-<span class="sd">            (`embeddings &lt;https://python.langchain.com/docs/modules/data_connection/text_embedding/&gt;`_).</span>
-<span class="sd">            For SQLDatabaseChain models, it's a</span>
-<span class="sd">            (`database &lt;https://python.langchain.com/docs/modules/agents/toolkits/sql_database&gt;`_).</span>
-<span class="sd">        persist_dir: The directory where the object is stored. The `loader_fn`</span>
-<span class="sd">            takes this string as the argument to load the object.</span>
-<span class="sd">            This is optional for models containing objects that aren't natively</span>
-<span class="sd">            serialized by LangChain. MLflow logs the content in this directory as</span>
-<span class="sd">            artifacts in the subdirectory named `persist_dir_data`.</span>
-
-<span class="sd">            Here is the code snippet for logging a RetrievalQA chain with `loader_fn`</span>
-<span class="sd">            and `persist_dir`:</span>
-
-<span class="sd">            .. Note:: In langchain_community &gt;= 0.0.27, loading pickled data requires providing the</span>
-<span class="sd">                ``allow_dangerous_deserialization`` argument.</span>
-
-<span class="sd">            .. code-block:: python</span>
-
-<span class="sd">                qa = RetrievalQA.from_llm(llm=OpenAI(), retriever=db.as_retriever())</span>
-
-
-<span class="sd">                def load_retriever(persist_directory):</span>
-<span class="sd">                    embeddings = OpenAIEmbeddings()</span>
-<span class="sd">                    vectorstore = FAISS.load_local(</span>
-<span class="sd">                        persist_directory,</span>
-<span class="sd">                        embeddings,</span>
-<span class="sd">                        # you may need to add the line below</span>
-<span class="sd">                        # for langchain_community &gt;= 0.0.27</span>
-<span class="sd">                        allow_dangerous_deserialization=True,</span>
-<span class="sd">                    )</span>
-<span class="sd">                    return vectorstore.as_retriever()</span>
-
-
-<span class="sd">                with mlflow.start_run() as run:</span>
-<span class="sd">                    logged_model = mlflow.langchain.log_model(</span>
-<span class="sd">                        qa,</span>
-<span class="sd">                        name="retrieval_qa",</span>
-<span class="sd">                        loader_fn=load_retriever,</span>
-<span class="sd">                        persist_dir=persist_dir,</span>
-<span class="sd">                    )</span>
-
-<span class="sd">            See a complete example in examples/langchain/retrieval_qa_chain.py.</span>
+<span class="sd">        loader_fn: Retained for backward compatibility. Unused for models from code.</span>
+<span class="sd">        persist_dir: Retained for backward compatibility. Unused for models from code.</span>
 <span class="sd">        model_config: The model configuration to apply to the model if saving model from code. This</span>
 <span class="sd">            configuration is available during model loading.</span>
 
@@ -498,12 +436,21 @@
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">langchain</span>
 
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">lc_model</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">MlflowException</span><span class="o">.</span><span class="n">invalid_parameter_value</span><span class="p">(</span>
+            <span class="s2">"LangChain v1 onward only supports models-from-code, i.e., the 'lc_model' "</span>
+            <span class="s2">"argument value must be a path containing the `LangChain` model code. "</span>
+            <span class="s2">"You can refer to documentation at "</span>
+            <span class="s2">"https://mlflow.org/docs/latest/ml/model/models-from-code/#examples-and-patterns "</span>
+            <span class="s2">"for example code."</span>
+        <span class="p">)</span>
+
     <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">temp_dir</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.langchain._compat</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_base_retriever</span>
 
         <span class="n">BaseRetriever</span> <span class="o">=</span> <span class="n">import_base_retriever</span><span class="p">()</span>
 
-        <span class="n">lc_model_or_path</span> <span class="o">=</span> <span class="n">_validate_and_prepare_lc_model_or_path</span><span class="p">(</span><span class="n">lc_model</span><span class="p">,</span> <span class="n">loader_fn</span><span class="p">,</span> <span class="n">temp_dir</span><span class="p">)</span>
+        <span class="n">model_code_path</span> <span class="o">=</span> <span class="n">_validate_and_get_model_code_path</span><span class="p">(</span><span class="n">lc_model</span><span class="p">,</span> <span class="n">temp_dir</span><span class="p">)</span>
 
         <span class="n">_validate_env_arguments</span><span class="p">(</span><span class="n">conda_env</span><span class="p">,</span> <span class="n">pip_requirements</span><span class="p">,</span> <span class="n">extra_pip_requirements</span><span class="p">)</span>
 
@@ -513,17 +460,8 @@
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model_config</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
             <span class="n">model_config</span> <span class="o">=</span> <span class="n">_validate_and_get_model_config_from_file</span><span class="p">(</span><span class="n">model_config</span><span class="p">)</span>
 
-        <span class="n">model_code_path</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">lc_model_or_path</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-            <span class="c1"># The LangChain model is defined as Python code located in the file at the path</span>
-            <span class="c1"># specified by `lc_model`. Verify that the path exists and, if so, copy it to the</span>
-            <span class="c1"># model directory along with any other specified code modules</span>
-            <span class="n">model_code_path</span> <span class="o">=</span> <span class="n">lc_model_or_path</span>
-
-            <span class="n">lc_model</span> <span class="o">=</span> <span class="n">_load_model_code_path</span><span class="p">(</span><span class="n">model_code_path</span><span class="p">,</span> <span class="n">model_config</span><span class="p">)</span>
-            <span class="n">_validate_and_copy_file_to_directory</span><span class="p">(</span><span class="n">model_code_path</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"code"</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">lc_model</span> <span class="o">=</span> <span class="n">lc_model_or_path</span>
+        <span class="n">lc_model</span> <span class="o">=</span> <span class="n">_load_model_code_path</span><span class="p">(</span><span class="n">model_code_path</span><span class="p">,</span> <span class="n">model_config</span><span class="p">)</span>
+        <span class="n">_validate_and_copy_file_to_directory</span><span class="p">(</span><span class="n">model_code_path</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"code"</span><span class="p">)</span>
 
     <span class="n">code_dir_subpath</span> <span class="o">=</span> <span class="n">_validate_and_copy_code_paths</span><span class="p">(</span><span class="n">code_paths</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
 
@@ -580,34 +518,6 @@
     <span class="k">if</span> <span class="n">streamable</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">streamable</span> <span class="o">=</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">lc_model</span><span class="p">,</span> <span class="s2">"stream"</span><span class="p">)</span>
 
-    <span class="n">model_data_kwargs</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="n">flavor_conf</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model_code_path</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">Version</span><span class="p">(</span><span class="n">langchain</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span><span class="o">.</span><span class="n">major</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="n">MlflowException</span><span class="o">.</span><span class="n">invalid_parameter_value</span><span class="p">(</span>
-                <span class="s2">"LangChain v1 onward only supports models-from-code, i.e., the 'lc_model' "</span>
-                <span class="s2">"argument value must be a path containing the `LangChain` model code. "</span>
-                <span class="s2">"You can refer to documentation at "</span>
-                <span class="s2">"https://mlflow.org/docs/latest/ml/model/models-from-code/#examples-and-patterns "</span>
-                <span class="s2">"for example code."</span>
-            <span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                <span class="s2">"Saving langchain model in the cloudpickle format requires exercising "</span>
-                <span class="s2">"caution because these formats rely on Python's object serialization mechanism, "</span>
-                <span class="s2">"which can execute arbitrary code during deserialization."</span>
-                <span class="s2">"The recommended alternative is to save it as 'models-from-code' artifacts."</span>
-                <span class="s2">"You can refer to documentation at "</span>
-                <span class="s2">"https://mlflow.org/docs/latest/ml/model/models-from-code/#examples-and-patterns "</span>
-                <span class="s2">"for example code."</span><span class="p">,</span>
-            <span class="p">)</span>
-
-        <span class="n">model_data_kwargs</span> <span class="o">=</span> <span class="n">_save_model</span><span class="p">(</span><span class="n">lc_model</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">loader_fn</span><span class="p">,</span> <span class="n">persist_dir</span><span class="p">)</span>
-        <span class="n">flavor_conf</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="n">_MODEL_TYPE_KEY</span><span class="p">:</span> <span class="n">lc_model</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
-            <span class="o">**</span><span class="n">model_data_kwargs</span><span class="p">,</span>
-        <span class="p">}</span>
-
     <span class="n">pyfunc</span><span class="o">.</span><span class="n">add_to_model</span><span class="p">(</span>
         <span class="n">mlflow_model</span><span class="p">,</span>
         <span class="n">loader_module</span><span class="o">=</span><span class="s2">"mlflow.langchain"</span><span class="p">,</span>
@@ -618,7 +528,6 @@
         <span class="n">streamable</span><span class="o">=</span><span class="n">streamable</span><span class="p">,</span>
         <span class="n">model_code_path</span><span class="o">=</span><span class="n">model_code_path</span><span class="p">,</span>
         <span class="n">model_config</span><span class="o">=</span><span class="n">model_config</span><span class="p">,</span>
-        <span class="o">**</span><span class="n">model_data_kwargs</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="n">needs_databricks_auth</span> <span class="o">=</span> <span class="kc">False</span>
@@ -644,7 +553,6 @@
         <span class="n">langchain_version</span><span class="o">=</span><span class="n">langchain</span><span class="o">.</span><span class="n">__version__</span><span class="p">,</span>
         <span class="n">code</span><span class="o">=</span><span class="n">code_dir_subpath</span><span class="p">,</span>
         <span class="n">streamable</span><span class="o">=</span><span class="n">streamable</span><span class="p">,</span>
-        <span class="o">**</span><span class="n">flavor_conf</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="n">size</span> <span class="o">:=</span> <span class="n">get_total_file_size</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
         <span class="n">mlflow_model</span><span class="o">.</span><span class="n">model_size_bytes</span> <span class="o">=</span> <span class="n">size</span>
@@ -714,16 +622,8 @@
 <span class="sd">    Log a LangChain model as an MLflow artifact for the current run.</span>
 
 <span class="sd">    Args:</span>
-<span class="sd">        lc_model: A LangChain model, which could be a</span>
-<span class="sd">            `Chain &lt;https://python.langchain.com/docs/modules/chains/&gt;`_,</span>
-<span class="sd">            `Agent &lt;https://python.langchain.com/docs/modules/agents/&gt;`_, or</span>
-<span class="sd">            `retriever &lt;https://python.langchain.com/docs/modules/data_connection/retrievers/&gt;`_</span>
-<span class="sd">            or a path containing the `LangChain model code &lt;https://github.com/mlflow/mlflow/blob/master/examples/langchain/chain_as_code_driver.py&gt;`</span>
-<span class="sd">            for the above types. When using model as path, make sure to set the model</span>
-<span class="sd">            by using :func:`mlflow.models.set_model()`.</span>
-
-<span class="sd">            .. Note:: Experimental: Using model as path may change or be removed in a future</span>
-<span class="sd">                                    release without warning.</span>
+<span class="sd">        lc_model: Path to a Python file that defines a LangChain model and registers it</span>
+<span class="sd">            with :func:`mlflow.models.set_model`.</span>
 <span class="sd">        artifact_path: Deprecated. Use `name` instead.</span>
 <span class="sd">        conda_env: {{ conda_env }}</span>
 <span class="sd">        code_paths: {{ code_paths }}</span>
@@ -762,57 +662,8 @@
 <span class="sd">        pip_requirements: {{ pip_requirements }}</span>
 <span class="sd">        extra_pip_requirements: {{ extra_pip_requirements }}</span>
 <span class="sd">        metadata: {{ metadata }}</span>
-<span class="sd">        loader_fn: A function that's required for models containing objects that aren't natively</span>
-<span class="sd">            serialized by LangChain.</span>
-<span class="sd">            This function takes a string `persist_dir` as an argument and returns the</span>
-<span class="sd">            specific object that the model needs. Depending on the model,</span>
-<span class="sd">            this could be a retriever, vectorstore, requests_wrapper, embeddings, or</span>
-<span class="sd">            database. For RetrievalQA Chain and retriever models, the object is a</span>
-<span class="sd">            (`retriever &lt;https://python.langchain.com/docs/modules/data_connection/retrievers/&gt;`_).</span>
-<span class="sd">            For APIChain models, it's a</span>
-<span class="sd">            (`requests_wrapper &lt;https://python.langchain.com/docs/modules/agents/tools/integrations/requests&gt;`_).</span>
-<span class="sd">            For HypotheticalDocumentEmbedder models, it's an</span>
-<span class="sd">            (`embeddings &lt;https://python.langchain.com/docs/modules/data_connection/text_embedding/&gt;`_).</span>
-<span class="sd">            For SQLDatabaseChain models, it's a</span>
-<span class="sd">            (`database &lt;https://python.langchain.com/docs/modules/agents/toolkits/sql_database&gt;`_).</span>
-<span class="sd">        persist_dir: The directory where the object is stored. The `loader_fn`</span>
-<span class="sd">            takes this string as the argument to load the object.</span>
-<span class="sd">            This is optional for models containing objects that aren't natively</span>
-<span class="sd">            serialized by LangChain. MLflow logs the content in this directory as</span>
-<span class="sd">            artifacts in the subdirectory named `persist_dir_data`.</span>
-
-<span class="sd">            Here is the code snippet for logging a RetrievalQA chain with `loader_fn`</span>
-<span class="sd">            and `persist_dir`:</span>
-
-<span class="sd">            .. Note:: In langchain_community &gt;= 0.0.27, loading pickled data requires providing the</span>
-<span class="sd">                ``allow_dangerous_deserialization`` argument.</span>
-
-<span class="sd">            .. code-block:: python</span>
-
-<span class="sd">                qa = RetrievalQA.from_llm(llm=OpenAI(), retriever=db.as_retriever())</span>
-
-
-<span class="sd">                def load_retriever(persist_directory):</span>
-<span class="sd">                    embeddings = OpenAIEmbeddings()</span>
-<span class="sd">                    vectorstore = FAISS.load_local(</span>
-<span class="sd">                        persist_directory,</span>
-<span class="sd">                        embeddings,</span>
-<span class="sd">                        # you may need to add the line below</span>
-<span class="sd">                        # for langchain_community &gt;= 0.0.27</span>
-<span class="sd">                        allow_dangerous_deserialization=True,</span>
-<span class="sd">                    )</span>
-<span class="sd">                    return vectorstore.as_retriever()</span>
-
-
-<span class="sd">                with mlflow.start_run() as run:</span>
-<span class="sd">                    logged_model = mlflow.langchain.log_model(</span>
-<span class="sd">                        qa,</span>
-<span class="sd">                        name="retrieval_qa",</span>
-<span class="sd">                        loader_fn=load_retriever,</span>
-<span class="sd">                        persist_dir=persist_dir,</span>
-<span class="sd">                    )</span>
-
-<span class="sd">            See a complete example in examples/langchain/retrieval_qa_chain.py.</span>
+<span class="sd">        loader_fn: Retained for backward compatibility. Unused for models from code.</span>
+<span class="sd">        persist_dir: Retained for backward compatibility. Unused for models from code.</span>
 <span class="sd">        run_id: run_id to associate with this model version. If specified, we resume the</span>
 <span class="sd">                run and log the model to that run. Otherwise, a new run is created.</span>
 <span class="sd">                Default to None.</span>
@@ -869,24 +720,6 @@
         <span class="n">step</span><span class="o">=</span><span class="n">step</span><span class="p">,</span>
         <span class="n">model_id</span><span class="o">=</span><span class="n">model_id</span><span class="p">,</span>
     <span class="p">)</span></div>
-
-
-<span class="c1"># patch_langchain_type_to_cls_dict here as we attempt to load model</span>
-<span class="c1"># if it's saved by `dict` method</span>
-<span class="nd">@patch_langchain_type_to_cls_dict</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">_save_model</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">loader_fn</span><span class="p">,</span> <span class="n">persist_dir</span><span class="p">):</span>
-    <span class="k">if</span> <span class="n">Version</span><span class="p">(</span><span class="n">cloudpickle</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"2.1.0"</span><span class="p">):</span>
-        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="s2">"If you are constructing a custom LangChain model, "</span>
-            <span class="s2">"please upgrade cloudpickle to version 2.1.0 or later "</span>
-            <span class="s2">"using `pip install cloudpickle&gt;=2.1.0` "</span>
-            <span class="s2">"to ensure the model can be loaded correctly."</span>
-        <span class="p">)</span>
-
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">lc_runnables_types</span><span class="p">()):</span>
-        <span class="k">return</span> <span class="n">_save_runnables</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">loader_fn</span><span class="o">=</span><span class="n">loader_fn</span><span class="p">,</span> <span class="n">persist_dir</span><span class="o">=</span><span class="n">persist_dir</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">_save_base_lcs</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">loader_fn</span><span class="p">,</span> <span class="n">persist_dir</span><span class="p">)</span>
 
 
 <span class="nd">@patch_langchain_type_to_cls_dict</span>
@@ -1126,7 +959,7 @@
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model_config</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
             <span class="n">config_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
                 <span class="n">local_model_path</span><span class="p">,</span>
-                <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">model_config</span><span class="p">),</span>
+                <span class="n">_get_saved_file_basename</span><span class="p">(</span><span class="n">model_config</span><span class="p">),</span>
             <span class="p">)</span>
             <span class="n">model_config</span> <span class="o">=</span> <span class="n">_validate_and_get_model_config_from_file</span><span class="p">(</span><span class="n">config_path</span><span class="p">)</span>
 
@@ -1135,7 +968,7 @@
         <span class="p">)</span>
         <span class="n">model_code_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
             <span class="n">local_model_path</span><span class="p">,</span>
-            <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">flavor_code_path</span><span class="p">),</span>
+            <span class="n">_get_saved_file_basename</span><span class="p">(</span><span class="n">flavor_code_path</span><span class="p">),</span>
         <span class="p">)</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">model</span> <span class="o">=</span> <span class="n">_load_model_code_path</span><span class="p">(</span>
@@ -1219,7 +1052,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

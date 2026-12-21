@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -325,6 +325,9 @@
 <span class="sd">            may find greater compatibility by building your image on top of the ubuntu images. In</span>
 <span class="sd">            addition, you must install Java and virtualenv to have the image work properly.</span>
 <span class="sd">    """</span>
+    <span class="c1"># Reject unsupported env managers before backend selection, which downloads the model.</span>
+    <span class="k">if</span> <span class="n">env_manager</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">_EnvManager</span><span class="o">.</span><span class="n">validate_for_container</span><span class="p">(</span><span class="n">env_manager</span><span class="p">)</span>
     <span class="n">get_flavor_backend</span><span class="p">(</span><span class="n">model_uri</span><span class="p">,</span> <span class="n">docker_build</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">env_manager</span><span class="o">=</span><span class="n">env_manager</span><span class="p">)</span><span class="o">.</span><span class="n">build_image</span><span class="p">(</span>
         <span class="n">model_uri</span><span class="p">,</span>
         <span class="n">name</span><span class="p">,</span>
@@ -651,7 +654,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

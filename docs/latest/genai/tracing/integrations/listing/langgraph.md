@@ -132,7 +132,7 @@ result = graph.invoke({"messages": [{"role": "user", "content": "what is the wea
 
 ### 5. View the trace in the MLflow UI[​](#5-view-the-trace-in-the-mlflow-ui "Direct link to 5. View the trace in the MLflow UI")
 
-Visit `http://localhost:5000` (or your custom MLflow tracking server URL) to view the trace in the MLflow UI.
+Visit `http://localhost:5000` (or your custom MLflow server URL) to view the trace in the MLflow UI.
 
 ### 1. Start MLflow[​](#1-start-mlflow-1 "Direct link to 1. Start MLflow")
 
@@ -171,7 +171,7 @@ const provider = new NodeTracerProvider(
 
     spanProcessors: [new SimpleSpanProcessor(new OTLPTraceExporter({
 
-      // Set MLflow tracking server URL with `/v1/traces` path. You can also use the OTEL_EXPORTER_OTLP_TRACES_ENDPOINT environment variable instead.
+      // Set MLflow server URL with `/v1/traces` path. You can also use the OTEL_EXPORTER_OTLP_TRACES_ENDPOINT environment variable instead.
 
       url: "http://localhost:5000/v1/traces",
 
@@ -206,7 +206,7 @@ Define the LangGraph agent following the [LangGraph example](https://docs.langch
 
 ### 5. View the trace in the MLflow UI[​](#5-view-the-trace-in-the-mlflow-ui-1 "Direct link to 5. View the trace in the MLflow UI")
 
-Visit `http://localhost:5000` (or your custom MLflow tracking server URL) to view the trace in the MLflow UI.
+Visit `http://localhost:5000` (or your custom MLflow server URL) to view the trace in the MLflow UI.
 
 ## Tracking Token Usage and Cost[​](#tracking-token-usage-and-cost "Direct link to Tracking Token Usage and Cost")
 

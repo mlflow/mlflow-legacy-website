@@ -15,7 +15,7 @@ Unlike [feedback](/docs/latest/genai/assessments/feedback.md) that evaluates wha
 Before using the [Expectations API](/docs/latest/api_reference/python_api/mlflow.html#mlflow.log_expectation), ensure you have:
 
 * MLflow 3.2.0 or later installed
-* An active MLflow tracking server or local tracking setup
+* An active MLflow server or local tracking setup
 * Traces that have been logged from your LLM application or AI agent to an MLflow Experiment
 
 ## Why Annotate Ground Truth?[​](#why-annotate-ground-truth "Direct link to Why Annotate Ground Truth?")

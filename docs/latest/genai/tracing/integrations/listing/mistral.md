@@ -33,7 +33,7 @@ pip install mlflow mistralai
 * Local (pip)
 * Local (docker)
 
-If you have a local Python environment >= 3.10, you can start the MLflow server locally using the `mlflow` CLI command.
+If you have a local Python environment >= 3.11, you can start the MLflow server locally using the `mlflow` CLI command.
 
 bash
 
@@ -133,9 +133,11 @@ MLflow supports automatic tracing for the following Mistral APIs:
 
 | Chat | Function Calling | Streaming | Async    | Image | Embeddings | Agents |
 | ---- | ---------------- | --------- | -------- | ----- | ---------- | ------ |
-| ✅   | ✅               | -         | ✅ (\*1) | -     | -          | -      |
+| ✅   | ✅               | ✅ (\*2)  | ✅ (\*1) | -     | -          | -      |
 
 (\*1) Async support was added in MLflow 3.5.0.
+
+(\*2) Streaming support (`chat.stream` and `chat.stream_async`) was added in MLflow 3.19.0.
 
 To request support for additional APIs, please open a [feature request](https://github.com/mlflow/mlflow/issues) on GitHub.
 

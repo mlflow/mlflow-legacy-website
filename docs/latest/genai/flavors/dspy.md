@@ -283,7 +283,7 @@ DSPy compiles models by updating various LLM parameters, such as prompts, hyperp
 
 ### What can be serialized by MLflow?[​](#what-can-be-serialized-by-mlflow "Direct link to What can be serialized by MLflow?")
 
-When using [`mlflow.dspy.log_model()`](/docs/latest/api_reference/python_api/mlflow.dspy.html#mlflow.dspy.log_model) or [`mlflow.dspy.save_model()`](/docs/latest/api_reference/python_api/mlflow.dspy.html#mlflow.dspy.save_model) in MLflow, the DSPy program is serialized and saved to the tracking server as a `.pkl` file. This enables easy deployment. Under the hood, MLflow uses `cloudpickle` to serialize the DSPy object, but some DSPy artifacts are note serializable. Relevant examples are listed below.
+When using [`mlflow.dspy.log_model()`](/docs/latest/api_reference/python_api/mlflow.dspy.html#mlflow.dspy.log_model) or [`mlflow.dspy.save_model()`](/docs/latest/api_reference/python_api/mlflow.dspy.html#mlflow.dspy.save_model) in MLflow, the DSPy program is serialized and saved to the MLflow server as a `.pkl` file. This enables easy deployment. Under the hood, MLflow uses `cloudpickle` to serialize the DSPy object, but some DSPy artifacts are note serializable. Relevant examples are listed below.
 
 * API tokens. These should be managed separately and passed securely via environment variables.
 * The DSPy trace object, which is primarily used during training, not inference.

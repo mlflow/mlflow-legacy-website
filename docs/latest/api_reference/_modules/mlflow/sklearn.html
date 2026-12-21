@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../index.html"/>
         <link rel="up" title="Module code" href="../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -269,7 +269,6 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yaml</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">packaging.version</span><span class="w"> </span><span class="kn">import</span> <span class="n">Version</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">mlflow</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">pyfunc</span>
@@ -298,7 +297,6 @@
     <span class="n">get_instance_method_first_arg_value</span><span class="p">,</span>
     <span class="n">resolve_input_example_and_signature</span><span class="p">,</span>
     <span class="n">safe_patch</span><span class="p">,</span>
-    <span class="n">update_wrapper_extended</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.data_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_polars_dataframe</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.databricks_utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -361,12 +359,11 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_gen_estimators_to_patch</span><span class="p">():</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.sklearn.utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-        <span class="n">_all_estimators</span><span class="p">,</span>
-        <span class="n">_get_meta_estimators_for_autologging</span><span class="p">,</span>
-    <span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">all_estimators</span>
 
-    <span class="n">_</span><span class="p">,</span> <span class="n">estimators_to_patch</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">_all_estimators</span><span class="p">())</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.sklearn.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">_get_meta_estimators_for_autologging</span>
+
+    <span class="n">_</span><span class="p">,</span> <span class="n">estimators_to_patch</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">all_estimators</span><span class="p">())</span>
     <span class="c1"># Ensure that relevant meta estimators (e.g. GridSearchCV, Pipeline) are selected</span>
     <span class="c1"># for patching if they are not already included in the output of `all_estimators()`</span>
     <span class="n">estimators_to_patch</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">estimators_to_patch</span><span class="p">)</span><span class="o">.</span><span class="n">union</span><span class="p">(</span>
@@ -2209,62 +2206,6 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">original</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_apply_sklearn_descriptor_unbound_method_call_fix</span><span class="p">():</span>
-        <span class="kn">import</span><span class="w"> </span><span class="nn">sklearn</span>
-
-        <span class="k">if</span> <span class="n">Version</span><span class="p">(</span><span class="n">sklearn</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"0.24.2"</span><span class="p">):</span>
-            <span class="kn">import</span><span class="w"> </span><span class="nn">sklearn.utils.metaestimators</span>
-
-            <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">sklearn</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">metaestimators</span><span class="p">,</span> <span class="s2">"_IffHasAttrDescriptor"</span><span class="p">):</span>
-                <span class="k">return</span>
-
-            <span class="k">def</span><span class="w"> </span><span class="nf">patched_IffHasAttrDescriptor__get__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obj</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-<span class="w">                </span><span class="sd">"""</span>
-<span class="sd">                For sklearn version &lt;= 0.24.2, `_IffHasAttrDescriptor.__get__` method does not</span>
-<span class="sd">                support unbound method call.</span>
-<span class="sd">                See https://github.com/scikit-learn/scikit-learn/issues/20614</span>
-<span class="sd">                This patched function is for hot patch.</span>
-<span class="sd">                """</span>
-
-                <span class="c1"># raise an AttributeError if the attribute is not present on the object</span>
-                <span class="k">if</span> <span class="n">obj</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="c1"># delegate only on instances, not the classes.</span>
-                    <span class="c1"># this is to allow access to the docstrings.</span>
-                    <span class="k">for</span> <span class="n">delegate_name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">delegate_names</span><span class="p">:</span>
-                        <span class="k">try</span><span class="p">:</span>
-                            <span class="n">delegate</span> <span class="o">=</span> <span class="n">sklearn</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">metaestimators</span><span class="o">.</span><span class="n">attrgetter</span><span class="p">(</span><span class="n">delegate_name</span><span class="p">)(</span><span class="n">obj</span><span class="p">)</span>
-                        <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
-                            <span class="k">continue</span>
-                        <span class="k">else</span><span class="p">:</span>
-                            <span class="nb">getattr</span><span class="p">(</span><span class="n">delegate</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">attribute_name</span><span class="p">)</span>
-                            <span class="k">break</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="n">sklearn</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">metaestimators</span><span class="o">.</span><span class="n">attrgetter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">delegate_names</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])(</span><span class="n">obj</span><span class="p">)</span>
-
-                    <span class="k">def</span><span class="w"> </span><span class="nf">out</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-                        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">fn</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="c1"># This makes it possible to use the decorated method as an unbound method,</span>
-                    <span class="c1"># for instance when monkeypatching.</span>
-                    <span class="k">def</span><span class="w"> </span><span class="nf">out</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-                        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">fn</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-
-                <span class="c1"># update the docstring of the returned function</span>
-                <span class="n">functools</span><span class="o">.</span><span class="n">update_wrapper</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">fn</span><span class="p">)</span>
-                <span class="k">return</span> <span class="n">out</span>
-
-            <span class="n">update_wrapper_extended</span><span class="p">(</span>
-                <span class="n">patched_IffHasAttrDescriptor__get__</span><span class="p">,</span>
-                <span class="n">sklearn</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">metaestimators</span><span class="o">.</span><span class="n">_IffHasAttrDescriptor</span><span class="o">.</span><span class="fm">__get__</span><span class="p">,</span>
-            <span class="p">)</span>
-
-            <span class="n">sklearn</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">metaestimators</span><span class="o">.</span><span class="n">_IffHasAttrDescriptor</span><span class="o">.</span><span class="fm">__get__</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="n">patched_IffHasAttrDescriptor__get__</span>
-            <span class="p">)</span>
-
-    <span class="n">_apply_sklearn_descriptor_unbound_method_call_fix</span><span class="p">()</span>
-
     <span class="k">if</span> <span class="n">flavor_name</span> <span class="o">==</span> <span class="n">mlflow</span><span class="o">.</span><span class="n">xgboost</span><span class="o">.</span><span class="n">FLAVOR_NAME</span><span class="p">:</span>
         <span class="n">estimators_to_patch</span> <span class="o">=</span> <span class="n">_gen_xgboost_sklearn_estimators_to_patch</span><span class="p">()</span>
         <span class="n">patched_fit_impl</span> <span class="o">=</span> <span class="n">fit_mlflow_xgboost_and_lightgbm</span>
@@ -2398,7 +2339,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

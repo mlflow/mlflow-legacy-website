@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../index.html"/>
         <link rel="up" title="Python API" href="index.html"/>
         <link rel="next" title="mlflow.paddle" href="/mlflow.paddle.html"/>
         <link rel="prev" title="mlflow.onnx" href="/mlflow.onnx.html"/> 
@@ -149,7 +149,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -344,9 +344,7 @@ for how to set up secrets on Databricks.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="mlflow.openai.autolog">
 <span class="sig-prename descclassname"><span class="pre">mlflow.openai.</span></span><span class="sig-name descname"><span class="pre">autolog</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">disable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exclusive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">disable_for_unsupported_versions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">silent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_traces</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">disable_openai_agent_tracer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/mlflow/openai/autolog.html#autolog"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mlflow.openai.autolog" title="Permalink to this definition"> </a></dt>
-<dd><p>Enables (or disables) and configures autologging from OpenAI to MLflow.
-Raises <a class="reference internal" href="exceptions/mlflow.exceptions.html#mlflow.exceptions.MlflowException" title="mlflow.exceptions.MlflowException"><code class="xref py py-class docutils literal notranslate"><span class="pre">MlflowException</span></code></a>
-if the OpenAI version &lt; 1.0.</p>
+<dd><p>Enables (or disables) and configures autologging from OpenAI to MLflow.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
 <dd class="field-odd"><ul class="simple">
@@ -409,8 +407,7 @@ path will be created.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>model</strong> – The OpenAI model name or reference instance, e.g.,
-<code class="docutils literal notranslate"><span class="pre">openai.Model.retrieve(&quot;gpt-4o-mini&quot;)</span></code>.</p></li>
+<li><p><strong>model</strong> – The OpenAI model name, e.g., <code class="docutils literal notranslate"><span class="pre">&quot;gpt-4o-mini&quot;</span></code>.</p></li>
 <li><p><strong>task</strong> – The task the model is performing, e.g., <code class="docutils literal notranslate"><span class="pre">openai.chat.completions</span></code> or
 <code class="docutils literal notranslate"><span class="pre">'chat.completions'</span></code>.</p></li>
 <li><p><strong>artifact_path</strong> – Deprecated. Use <cite>name</cite> instead.</p></li>
@@ -757,7 +754,7 @@ or <code class="docutils literal notranslate"><span class="pre">top_p</span></co
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

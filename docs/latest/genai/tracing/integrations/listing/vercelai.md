@@ -20,9 +20,9 @@ tip
 
 If you don't have a handy app to test, you can use the [demo chatbot app](https://vercel.com/templates/next.js/ai-chatbot-telemetry) provided by Vercel.
 
-### 1. Start MLflow Tracking Server[​](#1-start-mlflow-tracking-server "Direct link to 1. Start MLflow Tracking Server")
+### 1. Start the MLflow server[​](#1-start-the-mlflow-server "Direct link to 1. Start the MLflow server")
 
-Start MLflow Tracking Server if you don't have one already:
+Start the MLflow server if you don't have one already:
 
 bash
 
@@ -41,7 +41,7 @@ Set the following environment variable in your `.env.local` file:
 bash
 
 ```
-OTEL_EXPORTER_OTLP_ENDPOINT=<your-mlflow-tracking-server-endpoint>
+OTEL_EXPORTER_OTLP_ENDPOINT=<your-mlflow-server-endpoint>
 
 OTEL_EXPORTER_OTLP_TRACES_HEADERS=x-mlflow-experiment-id=<your-experiment-id>
 
@@ -124,7 +124,7 @@ See [Vercel OpenTelemetry documentation](https://vercel.com/docs/tracing/instrum
 
 ### 5. Run the Application and View Traces[​](#5-run-the-application-and-view-traces "Direct link to 5. Run the Application and View Traces")
 
-Run the application and view traces in MLflow UI. The UI is available at the tracking server endpoint you specified in the environment variables, e.g., `http://localhost:5000`.
+Run the application and view traces in MLflow UI. The UI is available at the MLflow server endpoint you specified in the environment variables, e.g., `http://localhost:5000`.
 
 ## Other Node.js Applications[​](#other-nodejs-applications "Direct link to Other Node.js Applications")
 
@@ -159,7 +159,7 @@ const sdk = new NodeSDK({
 
       new OTLPTraceExporter({
 
-        url: '<your-mlflow-tracking-server-endpoint>/v1/traces',
+        url: '<your-mlflow-server-endpoint>/v1/traces',
 
         headers: { 'x-mlflow-experiment-id': '<your-experiment-id>' },
 

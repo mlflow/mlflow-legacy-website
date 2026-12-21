@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -628,6 +628,9 @@
 <span class="sd">            current time is used.</span>
 <span class="sd">        last_update_time_ms: The last update time of the assessment in milliseconds.</span>
 <span class="sd">            If unset, the current time is used.</span>
+<span class="sd">        rationale: The rationale / justification for the expectation.</span>
+<span class="sd">        overrides: The ID of the assessment that this expectation overrides.</span>
+<span class="sd">        valid: Whether the expectation is valid (i.e. has not been overridden).</span>
 
 <span class="sd">    Example:</span>
 
@@ -656,6 +659,9 @@
         <span class="n">span_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">create_time_ms</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">last_update_time_ms</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">rationale</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">overrides</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">valid</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="k">if</span> <span class="n">source</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">source</span> <span class="o">=</span> <span class="n">AssessmentSource</span><span class="p">(</span><span class="n">source_type</span><span class="o">=</span><span class="n">AssessmentSourceType</span><span class="o">.</span><span class="n">HUMAN</span><span class="p">)</span>
@@ -672,6 +678,9 @@
             <span class="n">create_time_ms</span><span class="o">=</span><span class="n">create_time_ms</span><span class="p">,</span>
             <span class="n">last_update_time_ms</span><span class="o">=</span><span class="n">last_update_time_ms</span><span class="p">,</span>
             <span class="n">expectation</span><span class="o">=</span><span class="n">ExpectationValue</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">),</span>
+            <span class="n">rationale</span><span class="o">=</span><span class="n">rationale</span><span class="p">,</span>
+            <span class="n">overrides</span><span class="o">=</span><span class="n">overrides</span><span class="p">,</span>
+            <span class="n">valid</span><span class="o">=</span><span class="n">valid</span><span class="p">,</span>
         <span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -696,8 +705,11 @@
             <span class="n">create_time_ms</span><span class="o">=</span><span class="n">proto</span><span class="o">.</span><span class="n">create_time</span><span class="o">.</span><span class="n">ToMilliseconds</span><span class="p">(),</span>
             <span class="n">last_update_time_ms</span><span class="o">=</span><span class="n">proto</span><span class="o">.</span><span class="n">last_update_time</span><span class="o">.</span><span class="n">ToMilliseconds</span><span class="p">(),</span>
             <span class="n">value</span><span class="o">=</span><span class="n">expectation_value</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+            <span class="n">rationale</span><span class="o">=</span><span class="n">proto</span><span class="o">.</span><span class="n">rationale</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
             <span class="n">metadata</span><span class="o">=</span><span class="n">metadata</span><span class="p">,</span>
             <span class="n">span_id</span><span class="o">=</span><span class="n">proto</span><span class="o">.</span><span class="n">span_id</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">overrides</span><span class="o">=</span><span class="n">proto</span><span class="o">.</span><span class="n">overrides</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">valid</span><span class="o">=</span><span class="n">proto</span><span class="o">.</span><span class="n">valid</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">expectation</span><span class="o">.</span><span class="n">assessment_id</span> <span class="o">=</span> <span class="n">proto</span><span class="o">.</span><span class="n">assessment_id</span> <span class="ow">or</span> <span class="kc">None</span>
         <span class="k">return</span> <span class="n">expectation</span></div>
@@ -720,8 +732,11 @@
             <span class="n">create_time_ms</span><span class="o">=</span><span class="n">proto_timestamp_to_milliseconds</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">"create_time"</span><span class="p">]),</span>
             <span class="n">last_update_time_ms</span><span class="o">=</span><span class="n">proto_timestamp_to_milliseconds</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">"last_update_time"</span><span class="p">]),</span>
             <span class="n">value</span><span class="o">=</span><span class="n">expectation_value</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+            <span class="n">rationale</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"rationale"</span><span class="p">),</span>
             <span class="n">metadata</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"metadata"</span><span class="p">),</span>
             <span class="n">span_id</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"span_id"</span><span class="p">),</span>
+            <span class="n">overrides</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"overrides"</span><span class="p">),</span>
+            <span class="n">valid</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"valid"</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
         <span class="p">)</span>
         <span class="n">expectation</span><span class="o">.</span><span class="n">assessment_id</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"assessment_id"</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span>
         <span class="k">return</span> <span class="n">expectation</span></div></div>
@@ -929,15 +944,29 @@
     <span class="n">error</span><span class="p">:</span> <span class="n">AssessmentError</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">to_proto</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">ProtoFeedback</span><span class="p">(</span>
+        <span class="n">proto</span> <span class="o">=</span> <span class="n">ProtoFeedback</span><span class="p">(</span>
             <span class="n">value</span><span class="o">=</span><span class="n">ParseDict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">Value</span><span class="p">(),</span> <span class="n">ignore_unknown_fields</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
             <span class="n">error</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">error</span><span class="o">.</span><span class="n">to_proto</span><span class="p">()</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">error</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
         <span class="p">)</span>
+        <span class="c1"># A protobuf `Value` holds every number as a double, which turns an int into a float and</span>
+        <span class="c1"># rounds it beyond 2**53, so a value that `Value` does not hold exactly is also sent as a</span>
+        <span class="c1"># JSON string. `value` is still set, for a reader that does not know `serialized_value`.</span>
+        <span class="k">if</span> <span class="n">_changes_in_proto_value</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">proto</span><span class="o">.</span><span class="n">value</span><span class="p">):</span>
+            <span class="n">proto</span><span class="o">.</span><span class="n">serialized_value</span><span class="o">.</span><span class="n">serialization_format</span> <span class="o">=</span> <span class="n">_JSON_SERIALIZATION_FORMAT</span>
+            <span class="n">proto</span><span class="o">.</span><span class="n">serialized_value</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">proto</span>
 
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_proto</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">proto</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"FeedbackValue"</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">MessageToDict</span><span class="p">(</span><span class="n">proto</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">proto</span><span class="o">.</span><span class="n">HasField</span><span class="p">(</span><span class="s2">"serialized_value"</span><span class="p">):</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">_prefer_serialized_value</span><span class="p">(</span>
+                <span class="n">value</span><span class="p">,</span>
+                <span class="n">proto</span><span class="o">.</span><span class="n">serialized_value</span><span class="o">.</span><span class="n">serialization_format</span><span class="p">,</span>
+                <span class="n">proto</span><span class="o">.</span><span class="n">serialized_value</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+            <span class="p">)</span>
         <span class="k">return</span> <span class="n">FeedbackValue</span><span class="p">(</span>
-            <span class="n">value</span><span class="o">=</span><span class="n">MessageToDict</span><span class="p">(</span><span class="n">proto</span><span class="o">.</span><span class="n">value</span><span class="p">),</span>
+            <span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">,</span>
             <span class="n">error</span><span class="o">=</span><span class="n">AssessmentError</span><span class="o">.</span><span class="n">from_proto</span><span class="p">(</span><span class="n">proto</span><span class="o">.</span><span class="n">error</span><span class="p">)</span> <span class="k">if</span> <span class="n">proto</span><span class="o">.</span><span class="n">HasField</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
         <span class="p">)</span>
 
@@ -946,10 +975,42 @@
 
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_dictionary</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">d</span><span class="p">):</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">serialized</span> <span class="o">:=</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"serialized_value"</span><span class="p">):</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">_prefer_serialized_value</span><span class="p">(</span>
+                <span class="n">value</span><span class="p">,</span> <span class="n">serialized</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"serialization_format"</span><span class="p">),</span> <span class="n">serialized</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"value"</span><span class="p">)</span>
+            <span class="p">)</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
-            <span class="n">value</span><span class="o">=</span><span class="n">d</span><span class="p">[</span><span class="s2">"value"</span><span class="p">],</span>
+            <span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">,</span>
             <span class="n">error</span><span class="o">=</span><span class="n">AssessmentError</span><span class="o">.</span><span class="n">from_dictionary</span><span class="p">(</span><span class="n">err</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">err</span> <span class="o">:=</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"error"</span><span class="p">))</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
         <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_changes_in_proto_value</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">proto_value</span><span class="p">:</span> <span class="n">Value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">read_back</span> <span class="o">=</span> <span class="n">MessageToDict</span><span class="p">(</span><span class="n">proto_value</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="c1"># NaN and Infinity cannot be read back from a `Value`</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="c1"># `json.dumps` tells `4` from `4.0`, at any depth</span>
+    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">read_back</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">!=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_prefer_serialized_value</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">serialization_format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">serialized</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the value that ``serialized`` holds, or ``value`` if ``serialized`` does not describe the</span>
+<span class="sd">    same value. They differ when a client changes ``value`` and sends back the ``serialized_value``</span>
+<span class="sd">    it had read.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">serialization_format</span> <span class="o">!=</span> <span class="n">_JSON_SERIALIZATION_FORMAT</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">value</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">exact</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">serialized</span><span class="p">)</span>
+        <span class="c1"># Compared as protobuf values, because in Python `1 == True`</span>
+        <span class="n">same</span> <span class="o">=</span> <span class="n">ParseDict</span><span class="p">(</span><span class="n">exact</span><span class="p">,</span> <span class="n">Value</span><span class="p">())</span> <span class="o">==</span> <span class="n">ParseDict</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Value</span><span class="p">())</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">value</span>
+    <span class="k">return</span> <span class="n">exact</span> <span class="k">if</span> <span class="n">same</span> <span class="k">else</span> <span class="n">value</span>
 </pre></div>
 
               </div>
@@ -980,7 +1041,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

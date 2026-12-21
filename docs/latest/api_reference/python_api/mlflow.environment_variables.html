@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../genindex.html"/>
         <link rel="search" title="Search" href="../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../index.html"/>
         <link rel="up" title="Python API" href="index.html"/>
         <link rel="next" title="mlflow.gateway" href="/mlflow.gateway.html"/>
         <link rel="prev" title="mlflow.entities" href="/mlflow.entities.html"/> 
@@ -149,7 +149,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -377,7 +377,8 @@ construct, John Snow Labs models that start a Spark session with their own JARs 
 Keras models loaded with <code class="docutils literal notranslate"><span class="pre">mlflow.tensorflow.load_model</span></code> or <code class="docutils literal notranslate"><span class="pre">load_checkpoint</span></code> (Keras 2
 models saved in the H5 or SavedModel format, H5 models loaded with Keras earlier than 3.11.3,
 and models loaded with Keras 3 earlier than 3.11.0, which can contain <code class="docutils literal notranslate"><span class="pre">Lambda</span></code> layer
-bytecode; <code class="docutils literal notranslate"><span class="pre">mlflow.keras.load_model</span></code> with Keras 3 is not checked), and all PyFunc models,
+bytecode; <code class="docutils literal notranslate"><span class="pre">mlflow.keras.load_model</span></code> with Keras 3 is not checked), H2O binary models, which H2O
+reads with Java deserialization, and all PyFunc models,
 because a PyFunc model names the Python module that loads it. Set it to <code class="docutils literal notranslate"><span class="pre">false</span></code> to refuse
 such models. Only set it to <code class="docutils literal notranslate"><span class="pre">true</span></code> for models you trust.
 (default: <code class="docutils literal notranslate"><span class="pre">True</span></code>)</p>
@@ -454,8 +455,9 @@ logging a batch.</p>
 <dd><p>Maximum interval in milliseconds between two batches. When the interval is reached,
 MLflow will export the spans in the current batch regardless of the batch size.
 This interval only applies when the max batch size is set to larger than 1.
-Note: Currently only Unity Catalog table exporter supports batching. Other exporters will export
-spans immediately.
+Note: This setting applies when the trace destination is an MLflow experiment and
+<code class="docutils literal notranslate"><span class="pre">MLFLOW_USE_BATCH_SPAN_PROCESSOR</span></code> is enabled (default), and when it is a Unity Catalog
+location.
 (default: <code class="docutils literal notranslate"><span class="pre">5000</span></code> = 5 seconds)</p>
 </dd></dl>
 
@@ -473,8 +475,9 @@ When the queue is full, new export tasks will be dropped.
 <dd><p>Maximum number of spans to export in a single batch. When set to larger than 1, MLflow will
 export spans in batches. This must be used together with <cite>MLFLOW_ENABLE_ASYNC_TRACE_LOGGING</cite>
 set to true (default).
-Note: Currently only Unity Catalog table exporter supports batching. Other exporters will export
-spans immediately.
+Note: This setting applies when the trace destination is an MLflow experiment and
+<code class="docutils literal notranslate"><span class="pre">MLFLOW_USE_BATCH_SPAN_PROCESSOR</span></code> is enabled (default), and when it is a Unity Catalog
+location.
 (default: <code class="docutils literal notranslate"><span class="pre">5</span></code> - based on internal benchmarking results)</p>
 </dd></dl>
 
@@ -518,6 +521,17 @@ authentication configuration file.
 <dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_AUTH_CONFIG_PATH">
 <span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_AUTH_CONFIG_PATH</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_AUTH_CONFIG_PATH'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_AUTH_CONFIG_PATH" title="Permalink to this definition"> </a></dt>
 <dd><p>Specified the path to the configuration file for MLflow Authentication.
+(default: <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_AUTH_PAGE_TOKEN_ENCRYPTION_KEY">
+<span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_AUTH_PAGE_TOKEN_ENCRYPTION_KEY</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_AUTH_PAGE_TOKEN_ENCRYPTION_KEY'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_AUTH_PAGE_TOKEN_ENCRYPTION_KEY" title="Permalink to this definition"> </a></dt>
+<dd><p>Specifies the key that MLflow Authentication encrypts page tokens with when a registered model
+or model version search can match rows the caller may not read. It must be 32 random bytes,
+base64-encoded (for example, the output of <code class="docutils literal notranslate"><span class="pre">openssl</span> <span class="pre">rand</span> <span class="pre">-base64</span> <span class="pre">32</span></code>), and the same on every
+server and worker. Without it those searches return the same pages, but every request reads
+the listing again from its start.
 (default: <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p>
 </dd></dl>
 
@@ -568,6 +582,15 @@ a source that does not match the specified regular expression.
 <dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_DATABRICKS_ENDPOINT_HTTP_RETRY_TIMEOUT">
 <span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_DATABRICKS_ENDPOINT_HTTP_RETRY_TIMEOUT</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_DATABRICKS_ENDPOINT_HTTP_RETRY_TIMEOUT'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_DATABRICKS_ENDPOINT_HTTP_RETRY_TIMEOUT" title="Permalink to this definition"> </a></dt>
 <dd><p>Specify the timeout in seconds for Databricks endpoint HTTP request retries.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_DATABRICKS_VOLUME_WEIGHTS_STAGING_TIMEOUT">
+<span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_DATABRICKS_VOLUME_WEIGHTS_STAGING_TIMEOUT</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_DATABRICKS_VOLUME_WEIGHTS_STAGING_TIMEOUT'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_DATABRICKS_VOLUME_WEIGHTS_STAGING_TIMEOUT" title="Permalink to this definition"> </a></dt>
+<dd><p>Specifies how long, in seconds, registering a model whose weights are in a Unity Catalog volume
+(<code class="docutils literal notranslate"><span class="pre">volume_artifacts_path</span></code> in its metadata) waits for Databricks Model Serving staging to copy
+the weights into the model version before it gives up.
+(default: <code class="docutils literal notranslate"><span class="pre">7200</span></code>)</p>
 </dd></dl>
 
 <dl class="py data">
@@ -1311,6 +1334,30 @@ and will abort the prediction, falling back to the default signature and pip req
 </dd></dl>
 
 <dl class="py data">
+<dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_ISSUE_MERGE_WEBHOOK_EXPERIMENT_ID">
+<span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_ISSUE_MERGE_WEBHOOK_EXPERIMENT_ID</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_ISSUE_MERGE_WEBHOOK_EXPERIMENT_ID'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_ISSUE_MERGE_WEBHOOK_EXPERIMENT_ID" title="Permalink to this definition"> </a></dt>
+<dd><p>Experiment where the issue merge webhook can resolve linked issues.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_ISSUE_MERGE_WEBHOOK_REPOSITORY">
+<span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_ISSUE_MERGE_WEBHOOK_REPOSITORY</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_ISSUE_MERGE_WEBHOOK_REPOSITORY'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_ISSUE_MERGE_WEBHOOK_REPOSITORY" title="Permalink to this definition"> </a></dt>
+<dd><p>HTTPS repository whose merge events can resolve linked issues on this server.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_ISSUE_MERGE_WEBHOOK_SECRET">
+<span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_ISSUE_MERGE_WEBHOOK_SECRET</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_ISSUE_MERGE_WEBHOOK_SECRET'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_ISSUE_MERGE_WEBHOOK_SECRET" title="Permalink to this definition"> </a></dt>
+<dd><p>Deployment-provided secret that authenticates inbound issue merge webhooks.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_ISSUE_MERGE_WEBHOOK_WORKSPACE">
+<span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_ISSUE_MERGE_WEBHOOK_WORKSPACE</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_ISSUE_MERGE_WEBHOOK_WORKSPACE'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_ISSUE_MERGE_WEBHOOK_WORKSPACE" title="Permalink to this definition"> </a></dt>
+<dd><p>Workspace for the issue merge webhook on servers with workspaces enabled.</p>
+</dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_JOBS_DOCKER_HOST">
 <span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_JOBS_DOCKER_HOST</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_JOBS_DOCKER_HOST'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_JOBS_DOCKER_HOST" title="Permalink to this definition"> </a></dt>
 <dd><p>Docker daemon URL for the <code class="docutils literal notranslate"><span class="pre">docker</span></code> job executor backend (for example
@@ -1551,6 +1598,14 @@ compressed body can expand by several orders of magnitude.
 </dd></dl>
 
 <dl class="py data">
+<dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_OTLP_MAX_SPANS_PER_REQUEST">
+<span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_OTLP_MAX_SPANS_PER_REQUEST</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_OTLP_MAX_SPANS_PER_REQUEST'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_OTLP_MAX_SPANS_PER_REQUEST" title="Permalink to this definition"> </a></dt>
+<dd><p>Maximum number of spans accepted in a single OTLP trace-ingest request (<code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/v1/traces</span></code>).
+Requests with more spans are rejected with HTTP 413 before any span is converted or stored.
+(default: <code class="docutils literal notranslate"><span class="pre">10000</span></code>)</p>
+</dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_PRESIGNED_DOWNLOAD_URL_TTL_SECONDS">
 <span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_PRESIGNED_DOWNLOAD_URL_TTL_SECONDS</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_PRESIGNED_DOWNLOAD_URL_TTL_SECONDS'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_PRESIGNED_DOWNLOAD_URL_TTL_SECONDS" title="Permalink to this definition"> </a></dt>
 <dd><p>Time-to-live in seconds for presigned download URLs generated by the
@@ -1784,6 +1839,14 @@ will start without job execution support and errors will be surfaced at job invo
 </dd></dl>
 
 <dl class="py data">
+<dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_SERVER_ENABLE_MCP">
+<span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_SERVER_ENABLE_MCP</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_SERVER_ENABLE_MCP'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_SERVER_ENABLE_MCP" title="Permalink to this definition"> </a></dt>
+<dd><p><strong>Experimental</strong> — subject to change or removal in a future release.
+Enables the tracking server’s <code class="docutils literal notranslate"><span class="pre">/mcp</span></code> endpoint (<code class="docutils literal notranslate"><span class="pre">mlflow</span> <span class="pre">server</span> <span class="pre">--enable-mcp</span></code>).
+(default: <code class="docutils literal notranslate"><span class="pre">False</span></code>)</p>
+</dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_SERVER_GRAPHQL_MAX_ALIASES">
 <span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_SERVER_GRAPHQL_MAX_ALIASES</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_SERVER_GRAPHQL_MAX_ALIASES'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_SERVER_GRAPHQL_MAX_ALIASES" title="Permalink to this definition"> </a></dt>
 <dd><p>Maximum number of aliases to include in the MLflow server GraphQL request.
@@ -1890,6 +1953,24 @@ The retry uses exponential backoff strategy, retry delay is computed by
 </dd></dl>
 
 <dl class="py data">
+<dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_SERVER_MCP_EXTRA_FORWARDED_HEADERS">
+<span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_SERVER_MCP_EXTRA_FORWARDED_HEADERS</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_SERVER_MCP_EXTRA_FORWARDED_HEADERS'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_SERVER_MCP_EXTRA_FORWARDED_HEADERS" title="Permalink to this definition"> </a></dt>
+<dd><p>Additional request header names to forward from HTTP MCP calls to the tracking API,
+separated by commas. Authorization and X-MLFLOW-WORKSPACE are forwarded by default.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_SERVER_MCP_READ_ONLY">
+<span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_SERVER_MCP_READ_ONLY</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_SERVER_MCP_READ_ONLY'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_SERVER_MCP_READ_ONLY" title="Permalink to this definition"> </a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">False</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type</dt>
+<dd class="field-odd"><p>Register only read-only tools on the tracking server’s HTTP MCP endpoint (default</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_SERVER_ONLINE_SCORING_MAX_WORKERS">
 <span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_SERVER_ONLINE_SCORING_MAX_WORKERS</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_SERVER_ONLINE_SCORING_MAX_WORKERS'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_SERVER_ONLINE_SCORING_MAX_WORKERS" title="Permalink to this definition"> </a></dt>
 <dd><p>Specifies the maximum number of workers for online scoring jobs.
@@ -1992,6 +2073,19 @@ for more information.
 tracking store. See <a class="reference external" href="https://docs.sqlalchemy.org/en/14/core/engines.html#sqlalchemy.create_engine.params.pool_size">https://docs.sqlalchemy.org/en/14/core/engines.html#sqlalchemy.create_engine.params.pool_size</a>
 for more information.
 (default: <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_SQLALCHEMYSTORE_SEARCH_TRACES_TIMEOUT_SECONDS">
+<span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_SQLALCHEMYSTORE_SEARCH_TRACES_TIMEOUT_SECONDS</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_SQLALCHEMYSTORE_SEARCH_TRACES_TIMEOUT_SECONDS'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_SQLALCHEMYSTORE_SEARCH_TRACES_TIMEOUT_SECONDS" title="Permalink to this definition"> </a></dt>
+<dd><p>Specifies the maximum time, in seconds, that a trace search in the SQLAlchemy tracking store
+may spend in the database before it is cancelled and fails. On PostgreSQL, the limit is applied
+to the search transaction with <code class="docutils literal notranslate"><span class="pre">SET</span> <span class="pre">LOCAL</span> <span class="pre">statement_timeout</span></code>, so each statement the search
+runs is bounded. On MySQL, it is applied to the search query with the <code class="docutils literal notranslate"><span class="pre">MAX_EXECUTION_TIME</span></code>
+optimizer hint. Other databases (SQLite, MSSQL, and MariaDB, which does not support that hint)
+ignore it, and their searches stay unbounded. Zero, negative, and non-finite values mean no
+limit.
+(default: <code class="docutils literal notranslate"><span class="pre">None</span></code>, no limit)</p>
 </dd></dl>
 
 <dl class="py data">
@@ -2144,6 +2238,13 @@ A value of 0.0 means no traces are sampled.
 </dd></dl>
 
 <dl class="py data">
+<dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_TRACE_STORE_URI">
+<span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_TRACE_STORE_URI</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_TRACE_STORE_URI'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_TRACE_STORE_URI" title="Permalink to this definition"> </a></dt>
+<dd><p>Selects a server-side trace store by URI scheme through <code class="docutils literal notranslate"><span class="pre">mlflow.trace_stores</span></code>.
+The implementation receives the full URI. When unset, defaults to the resolved tracking URI.</p>
+</dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_TRACE_TIMEOUT_CHECK_INTERVAL_SECONDS">
 <span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_TRACE_TIMEOUT_CHECK_INTERVAL_SECONDS</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_TRACE_TIMEOUT_CHECK_INTERVAL_SECONDS'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_TRACE_TIMEOUT_CHECK_INTERVAL_SECONDS" title="Permalink to this definition"> </a></dt>
 <dd><p>How frequently to check for timed-out traces. For example, if this is set to 10, MLflow will
@@ -2178,12 +2279,7 @@ does not take effect.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="mlflow.environment_variables.MLFLOW_TRACING_DESTINATION">
 <span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_TRACING_DESTINATION</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_TRACING_DESTINATION'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_TRACING_DESTINATION" title="Permalink to this definition"> </a></dt>
-<dd><p>Specifies whether to export spans incrementally as they complete, in addition to
-exporting the full trace. When enabled, spans are written to the tracking store
-individually via <code class="docutils literal notranslate"><span class="pre">log_spans</span></code> as each span finishes. This provides real-time span
-visibility for long-running traces but adds extra DB round-trips that may increase
-latency under high concurrency. When disabled, spans are batch-written to the database
-Specifies the location to send traces to. This can be either an MLflow experiment ID or a
+<dd><p>Specifies the location to send traces to. This can be either an MLflow experiment ID or a
 Databricks Unity Catalog (UC) schema (format: <cite>&lt;catalog_name&gt;.&lt;schema_name&gt;</cite>).
 (default: <code class="docutils literal notranslate"><span class="pre">None</span></code> (an active MLflow experiment will be used))</p>
 </dd></dl>
@@ -2292,9 +2388,9 @@ length.
 <span class="sig-prename descclassname"><span class="pre">mlflow.environment_variables.</span></span><span class="sig-name descname"><span class="pre">MLFLOW_USE_BATCH_SPAN_PROCESSOR</span></span><em class="property"> <span class="pre">=</span> <span class="pre">'MLFLOW_USE_BATCH_SPAN_PROCESSOR'</span></em><a class="headerlink" href="#mlflow.environment_variables.MLFLOW_USE_BATCH_SPAN_PROCESSOR" title="Permalink to this definition"> </a></dt>
 <dd><p>When set to <code class="docutils literal notranslate"><span class="pre">True</span></code>, use OTel BatchSpanProcessor to export spans in a background thread
 instead of inline during on_end. This decouples trace export from request handling under
-concurrent load. Takes effect whenever async trace logging is active (i.e. when
-<code class="docutils literal notranslate"><span class="pre">MLFLOW_ENABLE_ASYNC_TRACE_LOGGING</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, which is the default for OSS MLflow
-and Databricks non-notebook workloads).
+concurrent load. Takes effect when the trace destination is an MLflow experiment and async
+trace logging is active (i.e. when <code class="docutils literal notranslate"><span class="pre">MLFLOW_ENABLE_ASYNC_TRACE_LOGGING</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, which is
+the default for OSS MLflow and Databricks non-notebook workloads).
 (default: <code class="docutils literal notranslate"><span class="pre">True</span></code>)</p>
 </dd></dl>
 
@@ -2455,7 +2551,7 @@ Defaults to the tracking URI when unset.</p>
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

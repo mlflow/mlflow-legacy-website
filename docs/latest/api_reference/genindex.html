@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="#"/>
         <link rel="search" title="Search" href="search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="index.html"/> 
+    <link rel="top" title="MLflow 3.19.0 documentation" href="index.html"/> 
 
   
   <script src="_static/js/modernizr.min.js"></script>
@@ -147,7 +147,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -296,6 +296,13 @@
         <li><a href="cli.html#cmdoption-mlflow-skills-delete-alias-alias">mlflow-skills-delete-alias command line option</a>
 </li>
         <li><a href="cli.html#cmdoption-mlflow-skills-set-alias-alias">mlflow-skills-set-alias command line option</a>
+</li>
+      </ul></li>
+      <li>
+    --all-pages
+
+      <ul>
+        <li><a href="cli.html#cmdoption-mlflow-traces-search-all-pages">mlflow-traces-search command line option</a>
 </li>
       </ul></li>
       <li>
@@ -659,6 +666,13 @@
 </li>
       </ul></li>
       <li>
+    --enable-mcp
+
+      <ul>
+        <li><a href="cli.html#cmdoption-mlflow-server-enable-mcp">mlflow-server command line option</a>
+</li>
+      </ul></li>
+      <li>
     --enable-workspaces
 
       <ul>
@@ -916,6 +930,13 @@
 
       <ul>
         <li><a href="cli.html#cmdoption-mlflow-traces-search-include-spans">mlflow-traces-search command line option</a>
+</li>
+      </ul></li>
+      <li>
+    --inference-params &lt;inference_params&gt;
+
+      <ul>
+        <li><a href="cli.html#cmdoption-mlflow-scorers-register-llm-judge-inference-params">mlflow-scorers-register-llm-judge command line option</a>
 </li>
       </ul></li>
       <li>
@@ -1550,6 +1571,8 @@
     --registry-store-uri &lt;URI&gt;
 
       <ul>
+        <li><a href="cli.html#cmdoption-mlflow-gc-registry-store-uri">mlflow-gc command line option</a>
+</li>
         <li><a href="cli.html#cmdoption-mlflow-server-registry-store-uri">mlflow-server command line option</a>
 </li>
       </ul></li>
@@ -1927,6 +1950,15 @@
 </li>
       </ul></li>
       <li>
+    --trace-store-uri &lt;URI&gt;
+
+      <ul>
+        <li><a href="cli.html#cmdoption-mlflow-gc-trace-store-uri">mlflow-gc command line option</a>
+</li>
+        <li><a href="cli.html#cmdoption-mlflow-server-trace-store-uri">mlflow-server command line option</a>
+</li>
+      </ul></li>
+      <li>
     --tracking-uri &lt;tracking_uri&gt;
 
       <ul>
@@ -1935,6 +1967,10 @@
         <li><a href="cli.html#cmdoption-mlflow-demo-tracking-uri">mlflow-demo command line option</a>
 </li>
         <li><a href="cli.html#cmdoption-mlflow-gc-tracking-uri">mlflow-gc command line option</a>
+</li>
+        <li><a href="cli.html#cmdoption-mlflow-mcp-list-tools-tracking-uri">mlflow-mcp-list-tools command line option</a>
+</li>
+        <li><a href="cli.html#cmdoption-mlflow-mcp-status-tracking-uri">mlflow-mcp-status command line option</a>
 </li>
       </ul></li>
       <li>
@@ -2525,9 +2561,13 @@
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.NoOpSpan.add_link">(mlflow.entities.NoOpSpan method)</a>
 </li>
       </ul></li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.add_review_queue_item_assignees">add_review_queue_item_assignees() (in module mlflow.genai.databricks.review_queues)</a>
+</li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.add_review_queue_items">add_review_queue_items() (in module mlflow.genai.databricks.review_queues)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.add_review_queue_member">add_review_queue_member() (in module mlflow.genai.databricks.review_queues)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.add_review_queue_members">add_review_queue_members() (in module mlflow.genai.databricks.review_queues)</a>
 </li>
       <li><a href="auth/python-api.html#mlflow.server.auth.client.AuthServiceClient.add_role_permission">add_role_permission() (mlflow.server.auth.client.AuthServiceClient method)</a>
 </li>
@@ -2639,6 +2679,8 @@
 </li>
       <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.AmazonBedrockConfig">AmazonBedrockConfig (class in mlflow.gateway.config)</a>
 </li>
+      <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.AmazonBedrockGuardrailConfig">AmazonBedrockGuardrailConfig (class in mlflow.gateway.config)</a>
+</li>
       <li><a href="python_api/mlflow.types.html#mlflow.types.responses_helpers.Annotation">Annotation (class in mlflow.types.responses_helpers)</a>
 </li>
       <li><a href="python_api/mlflow.types.html#mlflow.types.responses_helpers.AnnotationFileCitation">AnnotationFileCitation (class in mlflow.types.responses_helpers)</a>
@@ -2655,10 +2697,10 @@
 </li>
       <li><a href="python_api/mlflow.metrics.html#mlflow.metrics.genai.answer_similarity">answer_similarity() (in module mlflow.metrics.genai)</a>
 </li>
-      <li><a href="python_api/mlflow.genai.html#mlflow.genai.scorers.ragas.AnswerAccuracy">AnswerAccuracy (class in mlflow.genai.scorers.ragas)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.scorers.ragas.AnswerAccuracy">AnswerAccuracy (class in mlflow.genai.scorers.ragas)</a>
+</li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.scorers.trulens.AnswerRelevance">AnswerRelevance (class in mlflow.genai.scorers.trulens)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.scorers.deepeval.AnswerRelevancy">AnswerRelevancy (class in mlflow.genai.scorers.deepeval)</a>
@@ -2723,9 +2765,13 @@
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.AssessmentSourceType">AssessmentSourceType (class in mlflow.entities)</a>
 </li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.assign_review_queue_items">assign_review_queue_items() (in module mlflow.genai.databricks.review_queues)</a>
+</li>
       <li><a href="auth/python-api.html#mlflow.server.auth.client.AuthServiceClient.assign_role">assign_role() (mlflow.server.auth.client.AuthServiceClient method)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.LabelingSession.assigned_users">assigned_users (mlflow.genai.LabelingSession property)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.ReviewQueueItem.assignees">assignees (mlflow.genai.databricks.review_queues.ReviewQueueItem attribute)</a>
 </li>
       <li><a href="python_api/mlflow.tracing.html#mlflow.tracing.attachments.Attachment">Attachment (class in mlflow.tracing.attachments)</a>
 </li>
@@ -2871,10 +2917,14 @@
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.scorers.ragas.BleuScore">BleuScore (class in mlflow.genai.scorers.ragas)</a>
 </li>
-      <li><a href="python_api/mlflow.types.html#mlflow.types.DataType.boolean">boolean (mlflow.types.DataType attribute)</a>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssueSeverity.BLOCKING">BLOCKING (mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssueSeverity attribute)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationResult.blocking_issues">blocking_issues (mlflow.genai.databricks.review_queues.LabelingSessionMigrationResult property)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="python_api/mlflow.types.html#mlflow.types.DataType.boolean">boolean (mlflow.types.DataType attribute)</a>
+</li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.GatewayBudgetPolicy.budget_action">budget_action (mlflow.entities.GatewayBudgetPolicy attribute)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.GatewayBudgetPolicy.budget_amount">budget_amount (mlflow.entities.GatewayBudgetPolicy attribute)</a>
@@ -2907,6 +2957,14 @@
 <h2 id="C">C</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="python_api/mlflow.types.html#mlflow.types.chat.ImageContentPart.cache_control">cache_control (mlflow.types.chat.ImageContentPart attribute)</a>
+
+      <ul>
+        <li><a href="python_api/mlflow.types.html#mlflow.types.chat.TextContentPart.cache_control">(mlflow.types.chat.TextContentPart attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="python_api/mlflow.types.html#mlflow.types.chat.CacheControl">CacheControl (class in mlflow.types.chat)</a>
+</li>
       <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.Limit.calls">calls (mlflow.gateway.config.Limit attribute)</a>
 </li>
       <li><a href="python_api/mlflow.models.html#mlflow.models.FlavorBackend.can_build_image">can_build_image() (mlflow.models.FlavorBackend method)</a>
@@ -2916,6 +2974,10 @@
       <li><a href="auth/python-api.html#mlflow.server.auth.entities.WorkspacePermission.can_use">can_use (mlflow.server.auth.entities.WorkspacePermission property)</a>
 </li>
       <li><a href="python_api/mlflow.projects.html#mlflow.projects.SubmittedRun.cancel">cancel() (mlflow.projects.SubmittedRun method)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.cancel_issue_detection_run">cancel_issue_detection_run() (in module mlflow.genai)</a>
+</li>
+      <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRunStatus.CANCELED">CANCELED (mlflow.entities.IssueDetectionRunStatus attribute)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.Scorer.canonical_resource_name">canonical_resource_name (mlflow.genai.Scorer property)</a>
 </li>
@@ -3031,6 +3093,8 @@
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.DatasetRecordSourceType.CODE">(mlflow.entities.DatasetRecordSourceType attribute)</a>
 </li>
       </ul></li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssue.code">code (mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssue attribute)</a>
+</li>
       <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.Provider.COHERE">COHERE (mlflow.gateway.config.Provider attribute)</a>
 </li>
       <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.CohereConfig.cohere_api_key">cohere_api_key (mlflow.gateway.config.CohereConfig attribute)</a>
@@ -3141,12 +3205,14 @@
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueCategory.CORRECTNESS">CORRECTNESS (mlflow.entities.IssueCategory attribute)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueCategory.COST">COST (mlflow.entities.IssueCategory attribute)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.TraceInfo.cost">cost (mlflow.entities.TraceInfo property)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssue.count">count (mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssue attribute)</a>
+</li>
       <li><a href="python_api/mlflow.pyfunc.html#mlflow.pyfunc.ResponsesAgent.create_annotation_added">create_annotation_added() (mlflow.pyfunc.ResponsesAgent static method)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.create_dataset">create_dataset() (in module mlflow.genai)</a>
@@ -3647,14 +3713,14 @@
 </li>
       <li><a href="python_api/mlflow.client.html#mlflow.client.MlflowClient.delete_skill_version_tag">delete_skill_version_tag() (mlflow.client.MlflowClient method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api/mlflow.html#mlflow.delete_tag">delete_tag() (in module mlflow)</a>
 
       <ul>
         <li><a href="python_api/mlflow.client.html#mlflow.client.MlflowClient.delete_tag">(mlflow.client.MlflowClient method)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api/mlflow.html#mlflow.delete_trace_tag">delete_trace_tag() (in module mlflow)</a>
 
       <ul>
@@ -3793,11 +3859,15 @@
         <li><a href="python_api/mlflow.webhooks.html#mlflow.webhooks.RegisteredModelCreatedPayload.description">(mlflow.webhooks.RegisteredModelCreatedPayload attribute)</a>
 </li>
       </ul></li>
+      <li><a href="python_api/mlflow.entities.html#mlflow.entities.MCPServer.description_source">description_source (mlflow.entities.MCPServer attribute)</a>
+</li>
       <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.TrafficRouteConfig.destinations">destinations (mlflow.gateway.config.TrafficRouteConfig attribute)</a>
 </li>
       <li><a href="python_api/mlflow.client.html#mlflow.client.MlflowClient.detach_prompt_from_run">detach_prompt_from_run() (mlflow.client.MlflowClient method)</a>
 </li>
       <li><a href="python_api/mlflow.types.html#mlflow.types.chat.ImageUrl.detail">detail (mlflow.types.chat.ImageUrl attribute)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.detect_issues">detect_issues() (in module mlflow.genai)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.scorers.guardrails.DetectJailbreak">DetectJailbreak (class in mlflow.genai.scorers.guardrails)</a>
 </li>
@@ -3923,8 +3993,12 @@
 </li>
       <li><a href="python_api/mlflow.client.html#mlflow.client.MlflowClient.end_span">end_span() (mlflow.client.MlflowClient method)</a>
 </li>
-      <li><a href="python_api/mlflow.entities.html#mlflow.entities.RunInfo.end_time">end_time (mlflow.entities.RunInfo property)</a>
+      <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRun.end_time">end_time (mlflow.entities.IssueDetectionRun attribute)</a>
+
+      <ul>
+        <li><a href="python_api/mlflow.entities.html#mlflow.entities.RunInfo.end_time">(mlflow.entities.RunInfo property)</a>
 </li>
+      </ul></li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.NoOpSpan.end_time_ns">end_time_ns (mlflow.entities.NoOpSpan property)</a>
 
       <ul>
@@ -3991,6 +4065,8 @@
 
       <ul>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.Feedback.error_message">(mlflow.entities.Feedback property)</a>
+</li>
+        <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRun.error_message">(mlflow.entities.IssueDetectionRun attribute)</a>
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.WebhookTestResult.error_message">(mlflow.entities.WebhookTestResult property)</a>
 </li>
@@ -4069,6 +4145,8 @@
         <li><a href="python_api/mlflow.webhooks.html#mlflow.webhooks.RegisteredModelCreatedPayload.example">(mlflow.webhooks.RegisteredModelCreatedPayload class method)</a>
 </li>
       </ul></li>
+      <li><a href="python_api/mlflow.entities.html#mlflow.entities.GatewayEndpoint.exclude_content">exclude_content (mlflow.entities.GatewayEndpoint attribute)</a>
+</li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueCategory.EXECUTION">EXECUTION (mlflow.entities.IssueCategory attribute)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.MCPTool.execution">execution (mlflow.entities.MCPTool attribute)</a>
@@ -4108,6 +4186,8 @@
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.Issue.experiment_id">(mlflow.entities.Issue attribute)</a>
 </li>
+        <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRun.experiment_id">(mlflow.entities.IssueDetectionRun attribute)</a>
+</li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.LoggedModel.experiment_id">(mlflow.entities.LoggedModel property)</a>
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.MlflowExperimentLocation.experiment_id">(mlflow.entities.MlflowExperimentLocation attribute)</a>
@@ -4117,6 +4197,8 @@
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.ScorerVersion.experiment_id">(mlflow.entities.ScorerVersion property)</a>
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.TraceInfo.experiment_id">(mlflow.entities.TraceInfo property)</a>
+</li>
+        <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationPlan.experiment_id">(mlflow.genai.databricks.review_queues.LabelingSessionMigrationPlan attribute)</a>
 </li>
         <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.ReviewQuestion.experiment_id">(mlflow.genai.databricks.review_queues.ReviewQuestion attribute)</a>
 </li>
@@ -4171,9 +4253,11 @@
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.scorers.ragas.FactualCorrectness">FactualCorrectness (class in mlflow.genai.scorers.ragas)</a>
 </li>
-      <li><a href="python_api/mlflow.entities.html#mlflow.entities.LoggedModelStatus.FAILED">FAILED (mlflow.entities.LoggedModelStatus attribute)</a>
+      <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRunStatus.FAILED">FAILED (mlflow.entities.IssueDetectionRunStatus attribute)</a>
 
       <ul>
+        <li><a href="python_api/mlflow.entities.html#mlflow.entities.LoggedModelStatus.FAILED">(mlflow.entities.LoggedModelStatus attribute)</a>
+</li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.RunStatus.FAILED">(mlflow.entities.RunStatus attribute)</a>
 </li>
       </ul></li>
@@ -4394,6 +4478,12 @@
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.ZipSource.from_dict">(mlflow.entities.ZipSource class method)</a>
 </li>
+        <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssue.from_dict">(mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssue class method)</a>
+</li>
+        <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationPlan.from_dict">(mlflow.genai.databricks.review_queues.LabelingSessionMigrationPlan class method)</a>
+</li>
+        <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationResult.from_dict">(mlflow.genai.databricks.review_queues.LabelingSessionMigrationResult class method)</a>
+</li>
         <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.ReviewQuestion.from_dict">(mlflow.genai.databricks.review_queues.ReviewQuestion class method)</a>
 </li>
         <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.ReviewQueue.from_dict">(mlflow.genai.databricks.review_queues.ReviewQueue class method)</a>
@@ -4425,6 +4515,8 @@
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.Feedback.from_dictionary">(mlflow.entities.Feedback class method)</a>
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.Issue.from_dictionary">(mlflow.entities.Issue class method)</a>
+</li>
+        <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRun.from_dictionary">(mlflow.entities.IssueDetectionRun class method)</a>
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueReference.from_dictionary">(mlflow.entities.IssueReference class method)</a>
 </li>
@@ -4591,6 +4683,8 @@
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.InputTag.from_proto">(mlflow.entities.InputTag class method)</a>
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.Issue.from_proto">(mlflow.entities.Issue class method)</a>
+</li>
+        <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRun.from_proto">(mlflow.entities.IssueDetectionRun class method)</a>
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueReference.from_proto">(mlflow.entities.IssueReference class method)</a>
 </li>
@@ -4915,6 +5009,8 @@
         <li><a href="python_api/mlflow.xgboost.html#mlflow.xgboost.get_default_pip_requirements">(in module mlflow.xgboost)</a>
 </li>
       </ul></li>
+      <li><a href="python_api/mlflow.tracing.html#mlflow.tracing.get_default_trace_location">get_default_trace_location() (in module mlflow.tracing)</a>
+</li>
       <li><a href="python_api/mlflow.deployments.html#mlflow.deployments.get_deploy_client">get_deploy_client() (in module mlflow.deployments)</a>
 </li>
       <li><a href="python_api/mlflow.deployments.html#mlflow.deployments.BaseDeploymentClient.get_deployment">get_deployment() (mlflow.deployments.BaseDeploymentClient method)</a>
@@ -5008,6 +5104,8 @@
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.agent_server.get_invoke_function">get_invoke_function() (in module mlflow.genai.agent_server)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.get_issue">get_issue() (in module mlflow.genai)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.get_issue_detection_run">get_issue_detection_run() (in module mlflow.genai)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.label_schemas.get_label_schema">get_label_schema() (in module mlflow.genai.label_schemas)</a>
 </li>
@@ -5225,12 +5323,18 @@
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.SpanType.GUARDRAIL">GUARDRAIL (mlflow.entities.SpanType attribute)</a>
 </li>
+      <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.AmazonBedrockConfig.guardrail_config">guardrail_config (mlflow.gateway.config.AmazonBedrockConfig attribute)</a>
+</li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.GatewayGuardrail.guardrail_id">guardrail_id (mlflow.entities.GatewayGuardrail attribute)</a>
 
       <ul>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.GatewayGuardrailConfig.guardrail_id">(mlflow.entities.GatewayGuardrailConfig attribute)</a>
 </li>
       </ul></li>
+      <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.AmazonBedrockGuardrailConfig.guardrail_identifier">guardrail_identifier (mlflow.gateway.config.AmazonBedrockGuardrailConfig attribute)</a>
+</li>
+      <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.AmazonBedrockGuardrailConfig.guardrail_version">guardrail_version (mlflow.gateway.config.AmazonBedrockGuardrailConfig attribute)</a>
+</li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.GuardrailAction">GuardrailAction (class in mlflow.entities)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.GuardrailStage">GuardrailStage (class in mlflow.entities)</a>
@@ -5330,6 +5434,8 @@
       <li><a href="python_api/mlflow.html#mlflow.Image">Image (class in mlflow)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.OCISource.image">image (mlflow.entities.OCISource attribute)</a>
+</li>
+      <li><a href="python_api/mlflow.types.html#mlflow.types.chat.ImageContentPart.image_url">image_url (mlflow.types.chat.ImageContentPart attribute)</a>
 </li>
       <li><a href="python_api/mlflow.types.html#mlflow.types.chat.ImageContentPart">ImageContentPart (class in mlflow.types.chat)</a>
 </li>
@@ -5543,6 +5649,8 @@
 </li>
       <li><a href="python_api/mlflow.types.html#mlflow.types.Schema.is_tensor_spec">is_tensor_spec() (mlflow.types.Schema method)</a>
 </li>
+      <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRunStatus.is_terminal">is_terminal (mlflow.entities.IssueDetectionRunStatus property)</a>
+</li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.RunStatus.is_terminated">is_terminated() (mlflow.entities.RunStatus static method)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.model_registry.PromptVersion.is_text_prompt">is_text_prompt (mlflow.entities.model_registry.PromptVersion property)</a>
@@ -5573,11 +5681,17 @@
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueCategory">IssueCategory (class in mlflow.entities)</a>
 </li>
+      <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRun">IssueDetectionRun (class in mlflow.entities)</a>
+</li>
+      <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRunStatus">IssueDetectionRunStatus (class in mlflow.entities)</a>
+</li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueEvidence">IssueEvidence (class in mlflow.entities)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueEvidenceStep">IssueEvidenceStep (class in mlflow.entities)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueReference">IssueReference (class in mlflow.entities)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationResult.issues">issues (mlflow.genai.databricks.review_queues.LabelingSessionMigrationResult attribute)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueSeverity">IssueSeverity (class in mlflow.entities)</a>
 </li>
@@ -5592,6 +5706,8 @@
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.review_queues.ReviewQueueItem.item_type">item_type (mlflow.genai.review_queues.ReviewQueueItem attribute)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.ItemKind">ItemKind (class in mlflow.genai.databricks.review_queues)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationPlan.items_to_add">items_to_add (mlflow.genai.databricks.review_queues.LabelingSessionMigrationPlan attribute)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -5705,6 +5821,14 @@
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.LabelingSession.labeling_session_id">labeling_session_id (mlflow.genai.LabelingSession property)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.LabelingSession">LabelingSession (class in mlflow.genai)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssue">LabelingSessionMigrationIssue (class in mlflow.genai.databricks.review_queues)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssueSeverity">LabelingSessionMigrationIssueSeverity (class in mlflow.genai.databricks.review_queues)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationPlan">LabelingSessionMigrationPlan (class in mlflow.genai.databricks.review_queues)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationResult">LabelingSessionMigrationResult (class in mlflow.genai.databricks.review_queues)</a>
 </li>
       <li><a href="python_api/mlflow.data.html#mlflow.data.evaluation_dataset.EvaluationDataset.labels_data">labels_data (mlflow.data.evaluation_dataset.EvaluationDataset property)</a>
 </li>
@@ -5829,7 +5953,11 @@
       <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.Limit">Limit (class in mlflow.gateway.config)</a>
 </li>
       <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.EndpointConfig.limit">limit (mlflow.gateway.config.EndpointConfig attribute)</a>
+
+      <ul>
+        <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssue.limit">(mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssue attribute)</a>
 </li>
+      </ul></li>
       <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.LimitsConfig.limits">limits (mlflow.gateway.config.LimitsConfig attribute)</a>
 </li>
       <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.LimitsConfig">LimitsConfig (class in mlflow.gateway.config)</a>
@@ -6344,6 +6472,8 @@
 </li>
       <li><a href="python_api/mlflow.types.html#mlflow.types.responses_helpers.Message">Message (class in mlflow.types.responses_helpers)</a>
 </li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssue.message">message (mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssue attribute)</a>
+</li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.Assessment.metadata">metadata (mlflow.entities.Assessment attribute)</a>
 
       <ul>
@@ -6529,6 +6659,8 @@
       <li><a href="python_api/mlflow.models.html#mlflow.models.MetricThreshold">MetricThreshold (class in mlflow.models)</a>
 </li>
       <li><a href="python_api/mlflow.metrics.html#mlflow.metrics.MetricValue">MetricValue (class in mlflow.metrics)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.migrate_labeling_session">migrate_labeling_session() (in module mlflow.genai.databricks.review_queues)</a>
 </li>
       <li><a href="python_api/mlflow.models.html#mlflow.models.MetricThreshold.min_absolute_change">min_absolute_change (mlflow.models.MetricThreshold property)</a>
 </li>
@@ -7204,11 +7336,29 @@
 </li>
         <li><a href="cli.html#cmdoption-mlflow-gc-older-than">--older-than &lt;older_than&gt;</a>
 </li>
+        <li><a href="cli.html#cmdoption-mlflow-gc-registry-store-uri">--registry-store-uri &lt;URI&gt;</a>
+</li>
         <li><a href="cli.html#cmdoption-mlflow-gc-run-ids">--run-ids &lt;run_ids&gt;</a>
+</li>
+        <li><a href="cli.html#cmdoption-mlflow-gc-trace-store-uri">--trace-store-uri &lt;URI&gt;</a>
 </li>
         <li><a href="cli.html#cmdoption-mlflow-gc-tracking-uri">--tracking-uri &lt;tracking_uri&gt;</a>
 </li>
         <li><a href="cli.html#cmdoption-mlflow-gc-workspace">--workspace &lt;workspace&gt;</a>
+</li>
+      </ul></li>
+      <li>
+    mlflow-mcp-list-tools command line option
+
+      <ul>
+        <li><a href="cli.html#cmdoption-mlflow-mcp-list-tools-tracking-uri">--tracking-uri &lt;tracking_uri&gt;</a>
+</li>
+      </ul></li>
+      <li>
+    mlflow-mcp-status command line option
+
+      <ul>
+        <li><a href="cli.html#cmdoption-mlflow-mcp-status-tracking-uri">--tracking-uri &lt;tracking_uri&gt;</a>
 </li>
       </ul></li>
       <li>
@@ -7650,6 +7800,8 @@
 </li>
         <li><a href="cli.html#cmdoption-mlflow-scorers-register-llm-judge-extra-headers">--extra-headers &lt;extra_headers&gt;</a>
 </li>
+        <li><a href="cli.html#cmdoption-mlflow-scorers-register-llm-judge-inference-params">--inference-params &lt;inference_params&gt;</a>
+</li>
         <li><a href="cli.html#cmdoption-mlflow-scorers-register-llm-judge-i">--instructions &lt;instructions&gt;</a>
 </li>
         <li><a href="cli.html#cmdoption-mlflow-scorers-register-llm-judge-m">--model &lt;model&gt;</a>
@@ -7693,6 +7845,8 @@
 </li>
         <li><a href="cli.html#cmdoption-mlflow-server-enable-workspaces">--disable-workspaces</a>
 </li>
+        <li><a href="cli.html#cmdoption-mlflow-server-enable-mcp">--enable-mcp</a>
+</li>
         <li><a href="cli.html#cmdoption-mlflow-server-enable-workspaces">--enable-workspaces</a>
 </li>
         <li><a href="cli.html#cmdoption-mlflow-server-expose-prometheus">--expose-prometheus &lt;expose_prometheus&gt;</a>
@@ -7718,6 +7872,8 @@
         <li><a href="cli.html#cmdoption-mlflow-server-static-prefix">--static-prefix &lt;static_prefix&gt;</a>
 </li>
         <li><a href="cli.html#cmdoption-mlflow-server-trace-archival-config">--trace-archival-config &lt;PATH&gt;</a>
+</li>
+        <li><a href="cli.html#cmdoption-mlflow-server-trace-store-uri">--trace-store-uri &lt;URI&gt;</a>
 </li>
         <li><a href="cli.html#cmdoption-mlflow-server-uvicorn-opts">--uvicorn-opts &lt;uvicorn_opts&gt;</a>
 </li>
@@ -8134,6 +8290,8 @@
     mlflow-traces-search command line option
 
       <ul>
+        <li><a href="cli.html#cmdoption-mlflow-traces-search-all-pages">--all-pages</a>
+</li>
         <li><a href="cli.html#cmdoption-mlflow-traces-search-x">--experiment-id &lt;experiment_id&gt;</a>
 </li>
         <li><a href="cli.html#cmdoption-mlflow-traces-search-extract-fields">--extract-fields &lt;extract_fields&gt;</a>
@@ -8266,8 +8424,6 @@
         <li><a href="python_api/mlflow.deployments.html#module-mlflow.deployments">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     mlflow.dspy
 
@@ -8275,6 +8431,8 @@
         <li><a href="python_api/mlflow.dspy.html#module-mlflow.dspy">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     mlflow.entities
 
@@ -8865,6 +9023,8 @@
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_AUTH_CONFIG_PATH">MLFLOW_AUTH_CONFIG_PATH (in module mlflow.environment_variables)</a>
 </li>
+      <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_AUTH_PAGE_TOKEN_ENCRYPTION_KEY">MLFLOW_AUTH_PAGE_TOKEN_ENCRYPTION_KEY (in module mlflow.environment_variables)</a>
+</li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_BASIC_AUTH_FAIL_CLOSED">MLFLOW_BASIC_AUTH_FAIL_CLOSED (in module mlflow.environment_variables)</a>
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_CONDA_CREATE_ENV_CMD">MLFLOW_CONDA_CREATE_ENV_CMD (in module mlflow.environment_variables)</a>
@@ -8876,6 +9036,8 @@
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_CREATE_MODEL_VERSION_SOURCE_VALIDATION_REGEX">MLFLOW_CREATE_MODEL_VERSION_SOURCE_VALIDATION_REGEX (in module mlflow.environment_variables)</a>
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_DATABRICKS_ENDPOINT_HTTP_RETRY_TIMEOUT">MLFLOW_DATABRICKS_ENDPOINT_HTTP_RETRY_TIMEOUT (in module mlflow.environment_variables)</a>
+</li>
+      <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_DATABRICKS_VOLUME_WEIGHTS_STAGING_TIMEOUT">MLFLOW_DATABRICKS_VOLUME_WEIGHTS_STAGING_TIMEOUT (in module mlflow.environment_variables)</a>
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_DEFAULT_PREDICTION_DEVICE">MLFLOW_DEFAULT_PREDICTION_DEVICE (in module mlflow.environment_variables)</a>
 </li>
@@ -9055,6 +9217,14 @@
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_INPUT_EXAMPLE_INFERENCE_TIMEOUT">MLFLOW_INPUT_EXAMPLE_INFERENCE_TIMEOUT (in module mlflow.environment_variables)</a>
 </li>
+      <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_ISSUE_MERGE_WEBHOOK_EXPERIMENT_ID">MLFLOW_ISSUE_MERGE_WEBHOOK_EXPERIMENT_ID (in module mlflow.environment_variables)</a>
+</li>
+      <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_ISSUE_MERGE_WEBHOOK_REPOSITORY">MLFLOW_ISSUE_MERGE_WEBHOOK_REPOSITORY (in module mlflow.environment_variables)</a>
+</li>
+      <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_ISSUE_MERGE_WEBHOOK_SECRET">MLFLOW_ISSUE_MERGE_WEBHOOK_SECRET (in module mlflow.environment_variables)</a>
+</li>
+      <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_ISSUE_MERGE_WEBHOOK_WORKSPACE">MLFLOW_ISSUE_MERGE_WEBHOOK_WORKSPACE (in module mlflow.environment_variables)</a>
+</li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_JOB_CUSTOM_SCORER_EXECUTOR_BACKEND">MLFLOW_JOB_CUSTOM_SCORER_EXECUTOR_BACKEND (in module mlflow.environment_variables)</a>
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_JOB_DEFAULT_EXECUTOR_BACKEND">MLFLOW_JOB_DEFAULT_EXECUTOR_BACKEND (in module mlflow.environment_variables)</a>
@@ -9111,6 +9281,8 @@
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_OTLP_MAX_DECOMPRESSED_TRACE_SIZE">MLFLOW_OTLP_MAX_DECOMPRESSED_TRACE_SIZE (in module mlflow.environment_variables)</a>
 </li>
+      <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_OTLP_MAX_SPANS_PER_REQUEST">MLFLOW_OTLP_MAX_SPANS_PER_REQUEST (in module mlflow.environment_variables)</a>
+</li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_PRESIGNED_DOWNLOAD_URL_TTL_SECONDS">MLFLOW_PRESIGNED_DOWNLOAD_URL_TTL_SECONDS (in module mlflow.environment_variables)</a>
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_PRINT_MODEL_URLS_ON_CREATION">MLFLOW_PRINT_MODEL_URLS_ON_CREATION (in module mlflow.environment_variables)</a>
@@ -9165,6 +9337,8 @@
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_SERVER_ENABLE_JOB_EXECUTION">MLFLOW_SERVER_ENABLE_JOB_EXECUTION (in module mlflow.environment_variables)</a>
 </li>
+      <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_SERVER_ENABLE_MCP">MLFLOW_SERVER_ENABLE_MCP (in module mlflow.environment_variables)</a>
+</li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_SERVER_GRAPHQL_MAX_ALIASES">MLFLOW_SERVER_GRAPHQL_MAX_ALIASES (in module mlflow.environment_variables)</a>
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_SERVER_GRAPHQL_MAX_ROOT_FIELDS">MLFLOW_SERVER_GRAPHQL_MAX_ROOT_FIELDS (in module mlflow.environment_variables)</a>
@@ -9190,6 +9364,10 @@
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_SERVER_JOB_TRANSIENT_ERROR_RETRY_MAX_DELAY">MLFLOW_SERVER_JOB_TRANSIENT_ERROR_RETRY_MAX_DELAY (in module mlflow.environment_variables)</a>
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_SERVER_JUDGE_INVOKE_MAX_WORKERS">MLFLOW_SERVER_JUDGE_INVOKE_MAX_WORKERS (in module mlflow.environment_variables)</a>
+</li>
+      <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_SERVER_MCP_EXTRA_FORWARDED_HEADERS">MLFLOW_SERVER_MCP_EXTRA_FORWARDED_HEADERS (in module mlflow.environment_variables)</a>
+</li>
+      <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_SERVER_MCP_READ_ONLY">MLFLOW_SERVER_MCP_READ_ONLY (in module mlflow.environment_variables)</a>
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_SERVER_ONLINE_SCORING_MAX_WORKERS">MLFLOW_SERVER_ONLINE_SCORING_MAX_WORKERS (in module mlflow.environment_variables)</a>
 </li>
@@ -9221,6 +9399,8 @@
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_SQLALCHEMYSTORE_POOLCLASS">MLFLOW_SQLALCHEMYSTORE_POOLCLASS (in module mlflow.environment_variables)</a>
 </li>
+      <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_SQLALCHEMYSTORE_SEARCH_TRACES_TIMEOUT_SECONDS">MLFLOW_SQLALCHEMYSTORE_SEARCH_TRACES_TIMEOUT_SECONDS (in module mlflow.environment_variables)</a>
+</li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT">MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT (in module mlflow.environment_variables)</a>
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_SYSTEM_METRICS_NODE_ID">MLFLOW_SYSTEM_METRICS_NODE_ID (in module mlflow.environment_variables)</a>
@@ -9248,6 +9428,8 @@
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_TRACE_ROLLUPS_SCHEDULE">MLFLOW_TRACE_ROLLUPS_SCHEDULE (in module mlflow.environment_variables)</a>
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_TRACE_SAMPLING_RATIO">MLFLOW_TRACE_SAMPLING_RATIO (in module mlflow.environment_variables)</a>
+</li>
+      <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_TRACE_STORE_URI">MLFLOW_TRACE_STORE_URI (in module mlflow.environment_variables)</a>
 </li>
       <li><a href="python_api/mlflow.environment_variables.html#mlflow.environment_variables.MLFLOW_TRACE_TIMEOUT_CHECK_INTERVAL_SECONDS">MLFLOW_TRACE_TIMEOUT_CHECK_INTERVAL_SECONDS (in module mlflow.environment_variables)</a>
 </li>
@@ -9417,6 +9599,8 @@
         <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.AliasedConfigModel.model_config">(mlflow.gateway.config.AliasedConfigModel attribute)</a>
 </li>
         <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.AmazonBedrockConfig.model_config">(mlflow.gateway.config.AmazonBedrockConfig attribute)</a>
+</li>
+        <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.AmazonBedrockGuardrailConfig.model_config">(mlflow.gateway.config.AmazonBedrockGuardrailConfig attribute)</a>
 </li>
         <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.AnthropicConfig.model_config">(mlflow.gateway.config.AnthropicConfig attribute)</a>
 </li>
@@ -10729,6 +10913,10 @@
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.scorers.deepeval.PIILeakage">PIILeakage (class in mlflow.genai.scorers.deepeval)</a>
 </li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationResult.plan">plan (mlflow.genai.databricks.review_queues.LabelingSessionMigrationResult attribute)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationResult.plan_token">plan_token (mlflow.genai.databricks.review_queues.LabelingSessionMigrationResult attribute)</a>
+</li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.scorers.deepeval.PlanAdherence">PlanAdherence (class in mlflow.genai.scorers.deepeval)</a>
 
       <ul>
@@ -10765,10 +10953,10 @@
       </ul></li>
       <li><a href="python_api/mlflow.metrics.html#mlflow.metrics.precision_at_k">precision_at_k() (in module mlflow.metrics)</a>
 </li>
-      <li><a href="python_api/mlflow.metrics.html#mlflow.metrics.precision_score">precision_score() (in module mlflow.metrics)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="python_api/mlflow.metrics.html#mlflow.metrics.precision_score">precision_score() (in module mlflow.metrics)</a>
+</li>
       <li><a href="python_api/mlflow.models.html#mlflow.models.predict">predict() (in module mlflow.models)</a>
 
       <ul>
@@ -10941,6 +11129,8 @@
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.ReviewQuestion.question_id">question_id (mlflow.genai.databricks.review_queues.ReviewQuestion attribute)</a>
 </li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationPlan.questions">questions (mlflow.genai.databricks.review_queues.LabelingSessionMigrationPlan attribute)</a>
+</li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.QuestionType">QuestionType (class in mlflow.genai.databricks.review_queues)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.ReviewQueue.queue_id">queue_id (mlflow.genai.databricks.review_queues.ReviewQueue attribute)</a>
@@ -11056,6 +11246,8 @@
 </li>
       </ul></li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.review_queues.remove_items_from_review_queue">remove_items_from_review_queue() (in module mlflow.genai.review_queues)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.remove_review_queue_item_assignees">remove_review_queue_item_assignees() (in module mlflow.genai.databricks.review_queues)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.remove_review_queue_items">remove_review_queue_items() (in module mlflow.genai.databricks.review_queues)</a>
 </li>
@@ -11178,12 +11370,12 @@
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.TraceInfo.response_preview">response_preview (mlflow.entities.TraceInfo attribute)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.WebhookTestResult.response_status">response_status (mlflow.entities.WebhookTestResult property)</a>
 </li>
       <li><a href="python_api/mlflow.types.html#mlflow.types.responses_helpers.ResponseCompletedEvent">ResponseCompletedEvent (class in mlflow.types.responses_helpers)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api/mlflow.types.html#mlflow.types.responses_helpers.ResponseError">ResponseError (class in mlflow.types.responses_helpers)</a>
 </li>
       <li><a href="python_api/mlflow.types.html#mlflow.types.responses_helpers.ResponseErrorEvent">ResponseErrorEvent (class in mlflow.types.responses_helpers)</a>
@@ -11258,6 +11450,12 @@
         <li><a href="python_api/mlflow.genai.html#mlflow.genai.ReviewApp.review_app_id">(mlflow.genai.ReviewApp property)</a>
 </li>
       </ul></li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationResult.review_queue">review_queue (mlflow.genai.databricks.review_queues.LabelingSessionMigrationResult attribute)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationPlan.review_queue_display_name">review_queue_display_name (mlflow.genai.databricks.review_queues.LabelingSessionMigrationPlan attribute)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationPlan.review_queue_id">review_queue_id (mlflow.genai.databricks.review_queues.LabelingSessionMigrationPlan attribute)</a>
+</li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.ReviewApp">ReviewApp (class in mlflow.genai)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.review_queues.ReviewItemType">ReviewItemType (class in mlflow.genai.review_queues)</a>
@@ -11351,6 +11549,8 @@
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.Assessment.run_id">run_id (mlflow.entities.Assessment attribute)</a>
 
       <ul>
+        <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRun.run_id">(mlflow.entities.IssueDetectionRun attribute)</a>
+</li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.Metric.run_id">(mlflow.entities.Metric property)</a>
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.model_registry.ModelVersion.run_id">(mlflow.entities.model_registry.ModelVersion property)</a>
@@ -11386,8 +11586,12 @@
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.RunInputs">RunInputs (class in mlflow.entities)</a>
 </li>
-      <li><a href="python_api/mlflow.entities.html#mlflow.entities.RunStatus.RUNNING">RUNNING (mlflow.entities.RunStatus attribute)</a>
+      <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRunStatus.RUNNING">RUNNING (mlflow.entities.IssueDetectionRunStatus attribute)</a>
+
+      <ul>
+        <li><a href="python_api/mlflow.entities.html#mlflow.entities.RunStatus.RUNNING">(mlflow.entities.RunStatus attribute)</a>
 </li>
+      </ul></li>
       <li><a href="python_api/mlflow.utils.html#mlflow.utils.async_logging.run_operations.RunOperations">RunOperations (class in mlflow.utils.async_logging.run_operations)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.RunOutputs">RunOutputs (class in mlflow.entities)</a>
@@ -11700,6 +11904,8 @@
 </li>
       <li><a href="python_api/mlflow.html#mlflow.set_active_model">set_active_model() (in module mlflow)</a>
 </li>
+      <li><a href="python_api/mlflow.html#mlflow.set_agent">set_agent() (in module mlflow)</a>
+</li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.LabelingSession.set_assigned_users">set_assigned_users() (mlflow.genai.LabelingSession method)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.LiveSpan.set_attribute">set_attribute() (mlflow.entities.LiveSpan method)</a>
@@ -11826,8 +12032,6 @@
 </li>
       <li><a href="python_api/mlflow.client.html#mlflow.client.MlflowClient.set_registered_model_tag">set_registered_model_tag() (mlflow.client.MlflowClient method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api/mlflow.html#mlflow.set_registry_uri">set_registry_uri() (in module mlflow)</a>
 
       <ul>
@@ -11836,7 +12040,11 @@
       </ul></li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.agent_server.set_request_headers">set_request_headers() (in module mlflow.genai.agent_server)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="python_api/mlflow.models.html#mlflow.models.set_retriever_schema">set_retriever_schema() (in module mlflow.models)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.set_review_queue_item_assignees">set_review_queue_item_assignees() (in module mlflow.genai.databricks.review_queues)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.set_review_queue_item_status">set_review_queue_item_status() (in module mlflow.genai.databricks.review_queues)</a>
 
@@ -11844,6 +12052,8 @@
         <li><a href="python_api/mlflow.genai.html#mlflow.genai.review_queues.set_review_queue_item_status">(in module mlflow.genai.review_queues)</a>
 </li>
       </ul></li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.set_review_queue_members">set_review_queue_members() (in module mlflow.genai.databricks.review_queues)</a>
+</li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.set_session_hierarchy">set_session_hierarchy() (in module mlflow.genai)</a>
 </li>
       <li><a href="python_api/mlflow.models.html#mlflow.models.set_signature">set_signature() (in module mlflow.models)</a>
@@ -11917,7 +12127,11 @@
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.agent_server.setup_mlflow_git_based_version_tracking">setup_mlflow_git_based_version_tracking() (in module mlflow.genai.agent_server)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.Issue.severity">severity (mlflow.entities.Issue attribute)</a>
+
+      <ul>
+        <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssue.severity">(mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssue attribute)</a>
 </li>
+      </ul></li>
       <li><a href="python_api/mlflow.types.html#mlflow.types.ParamSpec.shape">shape (mlflow.types.ParamSpec property)</a>
 
       <ul>
@@ -12112,8 +12326,12 @@
       </ul></li>
       <li><a href="python_api/mlflow.html#mlflow.start_span_no_context">start_span_no_context() (in module mlflow)</a>
 </li>
-      <li><a href="python_api/mlflow.entities.html#mlflow.entities.RunInfo.start_time">start_time (mlflow.entities.RunInfo property)</a>
+      <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRun.start_time">start_time (mlflow.entities.IssueDetectionRun attribute)</a>
+
+      <ul>
+        <li><a href="python_api/mlflow.entities.html#mlflow.entities.RunInfo.start_time">(mlflow.entities.RunInfo property)</a>
 </li>
+      </ul></li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.NoOpSpan.start_time_ns">start_time_ns (mlflow.entities.NoOpSpan property)</a>
 
       <ul>
@@ -12131,6 +12349,8 @@
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.Issue.status">status (mlflow.entities.Issue attribute)</a>
 
       <ul>
+        <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRun.status">(mlflow.entities.IssueDetectionRun attribute)</a>
+</li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.LoggedModel.status">(mlflow.entities.LoggedModel property)</a>
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.MCPServer.status">(mlflow.entities.MCPServer attribute)</a>
@@ -12194,6 +12414,8 @@
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.scorers.ragas.StringPresence">StringPresence (class in mlflow.genai.scorers.ragas)</a>
 </li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssue.subjects">subjects (mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssue attribute)</a>
+</li>
       <li><a href="python_api/mlflow.projects.html#mlflow.projects.SubmittedRun">SubmittedRun (class in mlflow.projects)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.GitSource.subpath">subpath (mlflow.entities.GitSource attribute)</a>
@@ -12206,6 +12428,8 @@
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.ZipSource.subpath">(mlflow.entities.ZipSource attribute)</a>
 </li>
       </ul></li>
+      <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRunStatus.SUCCEEDED">SUCCEEDED (mlflow.entities.IssueDetectionRunStatus attribute)</a>
+</li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.WebhookTestResult.success">success (mlflow.entities.WebhookTestResult property)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.scorers.Summarization">Summarization (class in mlflow.genai.scorers)</a>
@@ -12223,6 +12447,8 @@
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueEvidence.summary">summary (mlflow.entities.IssueEvidence attribute)</a>
 </li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.LabelingSession.sync">sync() (mlflow.genai.LabelingSession method)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.sync_review_queue_to_dataset">sync_review_queue_to_dataset() (in module mlflow.genai.databricks.review_queues)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -12260,6 +12486,8 @@
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.Prompt.tags">(mlflow.entities.Prompt property)</a>
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.RunData.tags">(mlflow.entities.RunData property)</a>
+</li>
+        <li><a href="python_api/mlflow.entities.html#mlflow.entities.ScorerVersion.tags">(mlflow.entities.ScorerVersion property)</a>
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.Skill.tags">(mlflow.entities.Skill attribute)</a>
 </li>
@@ -12341,7 +12569,11 @@
       <li><a href="python_api/mlflow.client.html#mlflow.client.MlflowClient.test_webhook">test_webhook() (mlflow.client.MlflowClient method)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueEvidenceStep.text">text (mlflow.entities.IssueEvidenceStep attribute)</a>
+
+      <ul>
+        <li><a href="python_api/mlflow.types.html#mlflow.types.chat.TextContentPart.text">(mlflow.types.chat.TextContentPart attribute)</a>
 </li>
+      </ul></li>
       <li><a href="python_api/mlflow.types.html#mlflow.types.chat.TextContentPart">TextContentPart (class in mlflow.types.chat)</a>
 </li>
       <li><a href="python_api/mlflow.models.html#mlflow.models.MetricThreshold.threshold">threshold (mlflow.models.MetricThreshold property)</a>
@@ -12481,7 +12713,11 @@
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.Issue.to_dictionary">(mlflow.entities.Issue method)</a>
 </li>
+        <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRun.to_dictionary">(mlflow.entities.IssueDetectionRun method)</a>
+</li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.LoggedModel.to_dictionary">(mlflow.entities.LoggedModel method)</a>
+</li>
+        <li><a href="python_api/mlflow.entities.html#mlflow.entities.LoggedModelInput.to_dictionary">(mlflow.entities.LoggedModelInput method)</a>
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.LoggedModelOutput.to_dictionary">(mlflow.entities.LoggedModelOutput method)</a>
 </li>
@@ -12646,6 +12882,8 @@
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.InputTag.to_proto">(mlflow.entities.InputTag method)</a>
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.Issue.to_proto">(mlflow.entities.Issue method)</a>
+</li>
+        <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRun.to_proto">(mlflow.entities.IssueDetectionRun method)</a>
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.LoggedModel.to_proto">(mlflow.entities.LoggedModel method)</a>
 </li>
@@ -12851,9 +13089,11 @@
       <ul>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.EntityAssociationType.TRACE">(mlflow.entities.EntityAssociationType attribute)</a>
 </li>
-        <li><a href="python_api/mlflow.genai.html#mlflow.genai.review_queues.ReviewItemType.TRACE">(mlflow.genai.review_queues.ReviewItemType attribute)</a>
-</li>
       </ul></li>
+      <li><a href="python_api/mlflow.gateway.html#mlflow.gateway.config.AmazonBedrockGuardrailConfig.trace">trace (mlflow.gateway.config.AmazonBedrockGuardrailConfig attribute)</a>
+</li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.review_queues.ReviewItemType.TRACE">TRACE (mlflow.genai.review_queues.ReviewItemType attribute)</a>
+</li>
       <li><a href="python_api/mlflow.html#mlflow.trace">trace() (in module mlflow)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.Workspace.trace_archival_location">trace_archival_location (mlflow.entities.Workspace attribute)</a>
@@ -12914,6 +13154,8 @@
 </li>
       <li><a href="python_api/mlflow.types.html#mlflow.types.responses_helpers.Truncation">Truncation (class in mlflow.types.responses_helpers)</a>
 </li>
+      <li><a href="python_api/mlflow.types.html#mlflow.types.chat.CacheControl.ttl">ttl (mlflow.types.chat.CacheControl attribute)</a>
+</li>
       <li><a href="python_api/mlflow.genai.html#mlflow.genai.scorers.deepeval.TurnRelevancy">TurnRelevancy (class in mlflow.genai.scorers.deepeval)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.TraceLocation.type">type (mlflow.entities.TraceLocation attribute)</a>
@@ -12924,6 +13166,12 @@
         <li><a href="python_api/mlflow.genai.html#mlflow.genai.label_schemas.LabelSchema.type">(mlflow.genai.label_schemas.LabelSchema attribute)</a>
 </li>
         <li><a href="python_api/mlflow.models.html#mlflow.models.Resource.type">(mlflow.models.Resource property)</a>
+</li>
+        <li><a href="python_api/mlflow.types.html#mlflow.types.chat.CacheControl.type">(mlflow.types.chat.CacheControl attribute)</a>
+</li>
+        <li><a href="python_api/mlflow.types.html#mlflow.types.chat.ImageContentPart.type">(mlflow.types.chat.ImageContentPart attribute)</a>
+</li>
+        <li><a href="python_api/mlflow.types.html#mlflow.types.chat.TextContentPart.type">(mlflow.types.chat.TextContentPart attribute)</a>
 </li>
         <li><a href="python_api/mlflow.types.html#mlflow.types.ColSpec.type">(mlflow.types.ColSpec property)</a>
 </li>
@@ -12972,9 +13220,11 @@
       </ul></li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.UnityCatalog">UnityCatalog (class in mlflow.entities)</a>
 </li>
-      <li><a href="python_api/mlflow.entities.html#mlflow.entities.SourceType.UNKNOWN">UNKNOWN (mlflow.entities.SourceType attribute)</a>
+      <li><a href="python_api/mlflow.entities.html#mlflow.entities.IssueDetectionRunStatus.UNKNOWN">UNKNOWN (mlflow.entities.IssueDetectionRunStatus attribute)</a>
 
       <ul>
+        <li><a href="python_api/mlflow.entities.html#mlflow.entities.SourceType.UNKNOWN">(mlflow.entities.SourceType attribute)</a>
+</li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.SpanType.UNKNOWN">(mlflow.entities.SpanType attribute)</a>
 </li>
         <li><a href="python_api/mlflow.genai.html#mlflow.genai.judges.CategoricalRating.UNKNOWN">(mlflow.genai.judges.CategoricalRating attribute)</a>
@@ -13146,6 +13396,8 @@
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.Webhook.url">(mlflow.entities.Webhook property)</a>
 </li>
         <li><a href="python_api/mlflow.entities.html#mlflow.entities.ZipSource.url">(mlflow.entities.ZipSource attribute)</a>
+</li>
+        <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.ReviewQueue.url">(mlflow.genai.databricks.review_queues.ReviewQueue property)</a>
 </li>
         <li><a href="python_api/mlflow.genai.html#mlflow.genai.LabelingSession.url">(mlflow.genai.LabelingSession property)</a>
 </li>
@@ -13411,6 +13663,12 @@
 </li>
       </ul></li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.SpanLogLevel.WARNING">WARNING (mlflow.entities.SpanLogLevel attribute)</a>
+
+      <ul>
+        <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssueSeverity.WARNING">(mlflow.genai.databricks.review_queues.LabelingSessionMigrationIssueSeverity attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="python_api/mlflow.genai.html#mlflow.genai.databricks.review_queues.LabelingSessionMigrationResult.warnings">warnings (mlflow.genai.databricks.review_queues.LabelingSessionMigrationResult property)</a>
 </li>
       <li><a href="python_api/mlflow.entities.html#mlflow.entities.Webhook">Webhook (class in mlflow.entities)</a>
 </li>
@@ -13541,7 +13799,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'./',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

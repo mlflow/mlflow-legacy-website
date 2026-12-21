@@ -18,7 +18,7 @@ pip install mlflow openai
 
 ### Connect to MLflow[​](#connect-to-mlflow "Direct link to Connect to MLflow")
 
-Before running evaluation, start the MLflow tracking server:
+Before running evaluation, start the MLflow server:
 
 bash
 

@@ -2281,7 +2281,7 @@ pyfunc_udf = mlflow.pyfunc.spark_udf(spark, model_uri, prebuilt_env_uri=model_en
 
 ## Deployment to Custom Targets[​](#deployment_plugin "Direct link to Deployment to Custom Targets")
 
-In addition to the built-in deployment tools, MLflow provides a pluggable [`mlflow.deployments()`](/docs/latest/api_reference/python_api/mlflow.deployments.html#mlflow.deployments) and [mlflow deployments CLI](/docs/latest/api_reference/cli.html#mlflow-deployments) for deploying models to custom targets and environments. To deploy to a custom target, you must first install an appropriate third-party Python plugin. See the list of known community-maintained plugins [here](/docs/latest/ml/plugins.md).
+In addition to the built-in deployment tools, MLflow provides a pluggable [`mlflow.deployments()`](/docs/latest/api_reference/python_api/mlflow.deployments.html#mlflow.deployments) and [mlflow deployments CLI](/docs/latest/api_reference/cli.html#mlflow-deployments) for deploying models to custom targets and environments. To deploy to a custom target, you must first install an appropriate third-party Python plugin. See the list of known community-maintained plugins [here](/docs/latest/self-hosting/plugins.md).
 
 ### Commands[​](#commands "Direct link to Commands")
 

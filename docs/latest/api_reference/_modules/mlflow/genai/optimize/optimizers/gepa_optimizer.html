@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../../../index.html"/>
         <link rel="up" title="mlflow.genai.optimize" href="../../optimize.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -253,6 +253,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">mlflow</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">MlflowException</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.gateway.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">GatewayCaller</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.genai.optimize.optimizers.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">BasePromptOptimizer</span><span class="p">,</span> <span class="n">_EvalFunc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.genai.optimize.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">EvaluationResultRecord</span><span class="p">,</span> <span class="n">PromptOptimizerOutput</span>
 
@@ -267,6 +268,29 @@
 <span class="n">SCORES_FILE</span> <span class="o">=</span> <span class="s2">"scores.json"</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_gateway_reflection_lm</span><span class="p">(</span><span class="n">reflection_model</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">inference_params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A GEPA reflection model that calls an MLflow AI Gateway endpoint.</span>
+
+<span class="sd">    GEPA resolves a model string through LiteLLM, which cannot route ``gateway:/`` URIs, so a</span>
+<span class="sd">    gateway endpoint is passed to GEPA as a callable instead.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">reflection_lm</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.genai.utils.llm_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">_call_llm</span>
+
+        <span class="n">messages</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">prompt</span>
+        <span class="n">response</span> <span class="o">=</span> <span class="n">_call_llm</span><span class="p">(</span>
+            <span class="n">reflection_model</span><span class="p">,</span>
+            <span class="n">messages</span><span class="p">,</span>
+            <span class="n">inference_params</span><span class="o">=</span><span class="n">inference_params</span><span class="p">,</span>
+            <span class="n">gateway_caller</span><span class="o">=</span><span class="n">GatewayCaller</span><span class="o">.</span><span class="n">PROMPT_OPTIMIZATION</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span>
+
+    <span class="k">return</span> <span class="n">reflection_lm</span>
+
+
 <div class="viewcode-block" id="GepaPromptOptimizer"><a class="viewcode-back" href="../../../../../python_api/mlflow.genai.html#mlflow.genai.optimize.GepaPromptOptimizer">[docs]</a><span class="k">class</span><span class="w"> </span><span class="nc">GepaPromptOptimizer</span><span class="p">(</span><span class="n">BasePromptOptimizer</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A prompt adapter that uses GEPA (Genetic-Pareto) optimization algorithm</span>
@@ -279,7 +303,8 @@
 <span class="sd">    Args:</span>
 <span class="sd">        reflection_model: Name of the model to use for reflection and optimization.</span>
 <span class="sd">            Format: "&lt;provider&gt;:/&lt;model&gt;"</span>
-<span class="sd">            (e.g., "openai:/gpt-4o", "anthropic:/claude-3-5-sonnet-20241022").</span>
+<span class="sd">            (e.g., "openai:/gpt-4o", "anthropic:/claude-3-5-sonnet-20241022"), or</span>
+<span class="sd">            "gateway:/&lt;endpoint-name&gt;" to call an MLflow AI Gateway endpoint.</span>
 <span class="sd">        max_metric_calls: Maximum number of evaluation calls during optimization.</span>
 <span class="sd">            Higher values may lead to better results but increase optimization time.</span>
 <span class="sd">            Default: 100</span>
@@ -590,11 +615,19 @@
             <span class="n">eval_fn</span><span class="p">,</span> <span class="n">target_prompts</span><span class="p">,</span> <span class="n">enable_tracking</span><span class="p">,</span> <span class="n">full_dataset_size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">train_data</span><span class="p">)</span>
         <span class="p">)</span>
 
+        <span class="k">if</span> <span class="n">provider</span> <span class="o">==</span> <span class="s2">"gateway"</span><span class="p">:</span>
+            <span class="c1"># GEPA applies reflection_lm_kwargs only to a model string, so forward them here.</span>
+            <span class="n">reflection_lm</span> <span class="o">=</span> <span class="n">_gateway_reflection_lm</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">reflection_model</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gepa_kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"reflection_lm_kwargs"</span><span class="p">)</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">reflection_lm</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">provider</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s2">"</span>
+
         <span class="n">kwargs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gepa_kwargs</span> <span class="o">|</span> <span class="p">{</span>
             <span class="s2">"seed_candidate"</span><span class="p">:</span> <span class="n">target_prompts</span><span class="p">,</span>
             <span class="s2">"trainset"</span><span class="p">:</span> <span class="n">train_data</span><span class="p">,</span>
             <span class="s2">"adapter"</span><span class="p">:</span> <span class="n">adapter</span><span class="p">,</span>
-            <span class="s2">"reflection_lm"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">provider</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"reflection_lm"</span><span class="p">:</span> <span class="n">reflection_lm</span><span class="p">,</span>
             <span class="s2">"max_metric_calls"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_metric_calls</span><span class="p">,</span>
             <span class="s2">"display_progress_bar"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">display_progress_bar</span><span class="p">,</span>
             <span class="s2">"use_mlflow"</span><span class="p">:</span> <span class="n">enable_tracking</span><span class="p">,</span>
@@ -691,7 +724,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

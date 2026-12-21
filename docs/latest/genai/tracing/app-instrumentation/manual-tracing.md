@@ -1022,6 +1022,42 @@ Python Only Features
 
 The below documentation applies only to the MLflow Python SDK.
 
+## Tracing Retriever Fallbacks Without Recording Raw Errors[​](#tracing-retriever-fallbacks-without-recording-raw-errors "Direct link to Tracing Retriever Fallbacks Without Recording Raw Errors")
+
+Here, `providers` maps known provider IDs to search functions. Record each attempt and the returned documents without logging `query` or raw exceptions. Enclosing spans can still record inputs; use a [span processor](/docs/latest/genai/tracing/observe-with-traces/masking.md) to redact them.
+
+python
+
+```
+with mlflow.start_span(name="retrieve", span_type="RETRIEVER") as span:
+
+    for provider, search in providers.items():
+
+        try:
+
+            documents = search(query)
+
+        except Exception:
+
+            span.set_attribute(f"retrieval.{provider}", "failed")
+
+            continue
+
+        span.set_attribute(f"retrieval.{provider}", "served")
+
+        span.set_attribute("retrieval.result_count", len(documents))
+
+        span.set_outputs(documents)
+
+        break
+
+    else:
+
+        span.set_status("ERROR")
+
+        span.set_log_level("ERROR")
+```
+
 ## Using `@mlflow.trace` with Other Decorators[​](#using-mlflowtrace-with-other-decorators "Direct link to using-mlflowtrace-with-other-decorators")
 
 When applying multiple decorators to a single function, decorator order matters. For **custom decorators** (e.g., timing, logging), place `@mlflow.trace` as the **outermost** decorator (the one at the very top). This ensures that MLflow can capture the entire execution of the function, including the behavior of any inner decorators.

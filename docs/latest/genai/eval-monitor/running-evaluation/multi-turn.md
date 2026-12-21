@@ -140,7 +140,7 @@ bash
 pip install --upgrade 'mlflow>=3.10'
 ```
 
-MLflow stores evaluation results in a tracking server. Connect your local environment to the tracking server by one of the following methods.
+MLflow stores evaluation results in an MLflow server. Connect your local environment to the MLflow server by one of the following methods.
 
 * Local (uv)
 * Local (pip)
@@ -160,7 +160,7 @@ info
 
 See [Secure Installs](/docs/latest/self-hosting/security/secure-installs.md) to learn how to pin dependencies to known good versions using hash checking and upload-time filtering.
 
-**Python Environment**: Python 3.10+
+**Python Environment**: Python 3.11+
 
 Install the `mlflow` Python package via `pip` and start a MLflow server locally.
 

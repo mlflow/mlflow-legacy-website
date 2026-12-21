@@ -77,7 +77,7 @@ os.environ["MLFLOW_TRACE_ENABLE_OTLP_DUAL_EXPORT"] = "true"
 
 
 
-# Configure the MLflow tracking server URI and experiment ID
+# Configure the MLflow server URI and experiment ID
 
 os.environ["MLFLOW_TRACKING_URI"] = "http://localhost:5000"
 

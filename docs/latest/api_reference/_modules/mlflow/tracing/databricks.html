@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -243,8 +243,49 @@
               <div itemprop="articleBody">
                 
   <h1>Source code for mlflow.tracing.databricks</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">MlflowException</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.entities.trace_location</span><span class="w"> </span><span class="kn">import</span> <span class="n">UnityCatalog</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">MlflowException</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">databricks_utils</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.annotations</span><span class="w"> </span><span class="kn">import</span> <span class="n">experimental</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.uri</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_databricks_uri</span>
+
+
+<div class="viewcode-block" id="get_default_trace_location"><a class="viewcode-back" href="../../../python_api/mlflow.tracing.html#mlflow.tracing.get_default_trace_location">[docs]</a><span class="nd">@experimental</span><span class="p">(</span><span class="n">version</span><span class="o">=</span><span class="s2">"3.19.0"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_default_trace_location</span><span class="p">(</span><span class="n">schema_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"default"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">UnityCatalog</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return a trace location in the Databricks `workspace default catalog`_ if traces can be</span>
+<span class="sd">    stored in ``&lt;catalog&gt;.&lt;schema_name&gt;``, otherwise ``None``. A workspace admin sets this</span>
+<span class="sd">    catalog, and queries that don't specify a catalog use it.</span>
+
+<span class="sd">    The location is returned only if the current user has ``USE_CATALOG`` on the catalog and</span>
+<span class="sd">    ``USE_SCHEMA`` and ``CREATE_TABLE`` on the schema. Owning the catalog or the schema satisfies</span>
+<span class="sd">    the requirement for that object. ``None`` is also returned if the catalog or schema does not</span>
+<span class="sd">    exist or is not accessible.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        schema_name: The schema in the default catalog to store traces in.</span>
+
+<span class="sd">    .. code-block:: python</span>
+
+<span class="sd">        import mlflow</span>
+
+<span class="sd">        mlflow.set_tracking_uri("databricks")</span>
+<span class="sd">        if location := mlflow.tracing.get_default_trace_location():</span>
+<span class="sd">            mlflow.set_experiment("my-genai-app", trace_location=location)</span>
+
+<span class="sd">    .. _workspace default catalog: https://docs.databricks.com/aws/en/catalogs/default</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.tracking</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tracking_uri</span>
+
+    <span class="n">tracking_uri</span> <span class="o">=</span> <span class="n">get_tracking_uri</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_databricks_uri</span><span class="p">(</span><span class="n">tracking_uri</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">MlflowException</span><span class="p">(</span>
+            <span class="s2">"This function is only supported when the tracking URI is set to 'databricks'. "</span>
+            <span class="sa">f</span><span class="s2">"Current tracking URI: </span><span class="si">{</span><span class="n">tracking_uri</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="n">catalog_name</span> <span class="o">:=</span> <span class="n">databricks_utils</span><span class="o">.</span><span class="n">get_default_trace_catalog</span><span class="p">(</span><span class="n">tracking_uri</span><span class="p">,</span> <span class="n">schema_name</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">UnityCatalog</span><span class="p">(</span><span class="n">catalog_name</span><span class="o">=</span><span class="n">catalog_name</span><span class="p">,</span> <span class="n">schema_name</span><span class="o">=</span><span class="n">schema_name</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">None</span></div>
 
 
 <div class="viewcode-block" id="set_databricks_monitoring_sql_warehouse_id"><a class="viewcode-back" href="../../../python_api/mlflow.tracing.html#mlflow.tracing.set_databricks_monitoring_sql_warehouse_id">[docs]</a><span class="k">def</span><span class="w"> </span><span class="nf">set_databricks_monitoring_sql_warehouse_id</span><span class="p">(</span>
@@ -315,7 +356,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

@@ -47,18 +47,13 @@ note
 
    ![Judges tab](/docs/latest/assets/images/judges-tab-c1dea9a24e9809d6c7f8dbb4e2891767.png)
 
-2. Click **+ New LLM judge**
+2. Click **New judge** and choose a template under **Trace templates** or **Session templates**, or choose **Custom judge** to write your own instructions.
 
-   ![New LLM judge button](/docs/latest/assets/images/new-llm-judge-button-ee8d6028b0f3b278dbf49cd81759de7f.png)
-
-3. **Select scope**:
-
-   * **Traces**: Evaluate individual traces
-   * **Sessions**: Evaluate entire multi-turn conversations
+3. A template sets the scope automatically. For **Custom judge**, choose **Traces** to evaluate individual traces or **Sessions** to evaluate entire multi-turn conversations.
 
 4. **Configure the judge**:
 
-   * **LLM judge**: Select a built-in judge or create a custom one
+   * **LLM judge**: Review the selected template or choose another one for the current scope
    * **Name**: A unique name for the judge
    * **Instructions**: Define evaluation criteria for the judge
    * **Output type**: Select the type of value the judge will return
@@ -72,7 +67,7 @@ note
 
    ![Evaluation settings](/docs/latest/assets/images/evaluation-settings-015320f1e469372c39ed925295791f40.png)
 
-6. Click **Save**
+6. Click **Create judge**.
 
 7. To edit or disable an existing judge, select it in the **Judges** tab.
 

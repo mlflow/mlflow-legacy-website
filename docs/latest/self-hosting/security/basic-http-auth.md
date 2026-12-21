@@ -184,12 +184,20 @@ Required Permissions for accessing scorers:
 | API                          | Endpoint                            | Method | Required permission                                                                  |
 | ---------------------------- | ----------------------------------- | ------ | ------------------------------------------------------------------------------------ |
 | Register Scorer              | `3.0/mlflow/scorers/register`       | `POST` | can\_update (on experiment), and no `DENY` on the scorer or its versions             |
-| List Scorers                 | `3.0/mlflow/scorers/list`           | `GET`  | can\_read (on experiment)                                                            |
+| List Scorers                 | `3.0/mlflow/scorers/list`           | `GET`  | can\_read (on experiment and scorer), and no `DENY` on scorer versions (see below)   |
 | Get Scorer                   | `3.0/mlflow/scorers/get`            | `GET`  | can\_read                                                                            |
 | Delete Scorer                | `3.0/mlflow/scorers/delete`         | `POST` | can\_delete                                                                          |
 | List Scorer Versions         | `3.0/mlflow/scorers/list-versions`  | `GET`  | can\_read                                                                            |
 | Get Online Scoring Configs   | `3.0/mlflow/scorers/online-configs` | `GET`  | can\_read (on each config's experiment), and no `DENY` on the scorer or its versions |
 | Update Online Scoring Config | `3.0/mlflow/scorers/online-config`  | `PUT`  | can\_update (on experiment), and no `DENY` on the scorer or its versions             |
+
+### Scorer listing authorization[​](#scorer-listing-authorization "Direct link to Scorer listing authorization")
+
+For non-admin users, both the experiment and scorer permission checks must pass under the effective workspace policy. A `DENY` on the experiment, scorer, or scorer versions blocks the listing of that scorer. Adding a grant for one scorer does not hide siblings already readable under the `READ` default.
+
+Restricted scorer listings return HTTP 501 if the tracking backend cannot enforce scorer-level authorization. REST clients connected to a supported server are unaffected.
+
+### Authentication API permission requirements[​](#authentication-api-permission-requirements "Direct link to Authentication API permission requirements")
 
 MLflow Authentication provides API endpoints to manage users and permissions.
 
@@ -221,6 +229,12 @@ Some APIs will also have their behaviour modified. For example, the creator of a
 | [Search Runs](/docs/latest/api_reference/rest-api.html/#mlflowmlflowservicesearchruns)                                 | `2.0/mlflow`                          | `POST` | Only returns experiments which the user has `READ` permission on.                            |
 | [Search Registered Models](/docs/latest/api_reference/rest-api.html/#mlflowmodelregistryservicesearchregisteredmodels) | `2.0/mlflow/registered-models/search` | `GET`  | Only returns registered models which the user has `READ` permission on.                      |
 | [Search Model Versions](/docs/latest/api_reference/rest-api.html/#mlflowmodelregistryservicesearchmodelversions)       | `2.0/mlflow/model-versions/search`    | `GET`  | Only returns model versions whose parent registered model the user has `READ` permission on. |
+
+### Routes Without a Permission Rule[​](#routes-without-a-permission-rule "Direct link to Routes Without a Permission Rule")
+
+From MLflow 3.16.0 onwards, a request from a non-admin user to a route that has no permission rule, for example one added by a plugin, is rejected with `403 Permission denied` instead of being served without access control.
+
+Setting `MLFLOW_BASIC_AUTH_FAIL_CLOSED=false` disables the fallback rejection for routes without an authorization decision. Flask still requires authentication, while native FastAPI routes may also bypass authentication. Use this only as a temporary workaround.
 
 ### Permissions Database[​](#permissions-database "Direct link to Permissions Database")
 
@@ -512,6 +526,23 @@ def authenticate_request() -> Union[Authorization, Response]: ...
 ```
 
 The function should return a `werkzeug.datastructures.Authorization` object if the request is authenticated, or a `Response` object (typically `401: Unauthorized`) if the request is not authenticated. For an example of how to implement a custom authentication method, see `tests/server/auth/jwt_auth.py`. **NOTE:** This example is not intended for production use.
+
+### Page token encryption key[​](#page-token-encryption-key "Direct link to Page token encryption key")
+
+When a registered model or model version search can match rows the caller may not read, MLflow returns its own page tokens for that search, not the backend store's, so that a token says nothing about those rows. By default such a token only counts the rows the caller has already received, and every request reads the listing again from its start. That gets slow for long listings.
+
+Set `MLFLOW_AUTH_PAGE_TOKEN_ENCRYPTION_KEY` to let a token also carry the encrypted position in the backend store that the next page starts at, so each request continues where the previous one stopped. The key must be 32 random bytes, base64-encoded. Generate your own:
+
+bash
+
+```
+export MLFLOW_AUTH_PAGE_TOKEN_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+```
+
+* The server refuses to start if the value is not 32 base64-encoded bytes. It cannot tell whether the bytes are random, so do not derive the key from a password or reuse a value published anywhere.
+* Use the same key on every server behind a load balancer. A server that cannot decrypt a token still returns the right page, by reading the listing from its start.
+* Treat the key as a secret. Anyone who has it can read the backend positions in their own tokens, which reveal how many rows they cannot read come before a page.
+* Changing or removing the key is safe at any time. Searches that are in progress continue from the number of rows already received.
 
 ## Connecting to a Centralized Database[​](#connecting-to-a-centralized-database "Direct link to Connecting to a Centralized Database")
 

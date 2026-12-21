@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../genindex.html"/>
         <link rel="search" title="Search" href="../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../index.html"/>
         <link rel="up" title="Module code" href="../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -631,14 +631,19 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_bootstrap_basic_auth</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Validate the basic-auth configuration and create the admin user before spawning workers.</span>
 
-<span class="sd">    A missing secret key or a missing/insecure bootstrap password then fails ``mlflow server``</span>
-<span class="sd">    with one error instead of an endless loop of the uvicorn supervisor restarting crashed</span>
-<span class="sd">    workers.</span>
+<span class="sd">    A missing secret key, a malformed page token key or a missing/insecure bootstrap password</span>
+<span class="sd">    then fails ``mlflow server`` with one error instead of an endless loop of the uvicorn</span>
+<span class="sd">    supervisor restarting crashed workers.</span>
 <span class="sd">    """</span>
     <span class="c1"># `mlflow.server.auth` requires the optional `auth` extra, so only import it when needed.</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.server.auth</span><span class="w"> </span><span class="kn">import</span> <span class="n">bootstrap_admin_user</span><span class="p">,</span> <span class="n">get_flask_server_secret_key</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.server.auth</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+        <span class="n">bootstrap_admin_user</span><span class="p">,</span>
+        <span class="n">get_flask_server_secret_key</span><span class="p">,</span>
+        <span class="n">get_page_token_encryption_key</span><span class="p">,</span>
+    <span class="p">)</span>
 
     <span class="n">get_flask_server_secret_key</span><span class="p">()</span>
+    <span class="n">get_page_token_encryption_key</span><span class="p">()</span>
     <span class="n">bootstrap_admin_user</span><span class="p">()</span>
 
 
@@ -1006,7 +1011,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

@@ -40,7 +40,7 @@ info
 
 See [Secure Installs](/docs/latest/self-hosting/security/secure-installs.md) to learn how to pin dependencies to known good versions using hash checking and upload-time filtering.
 
-**Python Environment**: Python 3.10+
+**Python Environment**: Python 3.11+
 
 Install the `mlflow` Python package via `pip` and start a MLflow server locally.
 

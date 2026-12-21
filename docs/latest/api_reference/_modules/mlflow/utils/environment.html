@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -263,6 +263,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.environment_variables</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">_MLFLOW_ACTIVE_MODEL_ID</span><span class="p">,</span>
     <span class="n">_MLFLOW_TESTING</span><span class="p">,</span>
+    <span class="n">MLFLOW_ALLOW_MODEL_CODE_EXECUTION</span><span class="p">,</span>
     <span class="n">MLFLOW_EXPERIMENT_ID</span><span class="p">,</span>
     <span class="n">MLFLOW_INPUT_EXAMPLE_INFERENCE_TIMEOUT</span><span class="p">,</span>
     <span class="n">MLFLOW_LOCK_MODEL_DEPENDENCIES</span><span class="p">,</span>
@@ -670,6 +671,11 @@
 <span class="sd">    requirements are returned. Otherwise, falls back to inferring dependencies by capturing</span>
 <span class="sd">    imported packages during model inference.</span>
 
+<span class="sd">    With ``MLFLOW_ALLOW_MODEL_CODE_EXECUTION=false``, this function skips model loading</span>
+<span class="sd">    outside Databricks Runtime and Databricks Model Serving. If loading is refused, it logs a</span>
+<span class="sd">    warning and returns ``fallback``. If no fallback is provided or</span>
+<span class="sd">    ``MLFLOW_REQUIREMENTS_INFERENCE_RAISE_ERRORS=true``, it raises an error instead.</span>
+
 <span class="sd">    Args:</span>
 <span class="sd">        model_uri: The URI of the model.</span>
 <span class="sd">        flavor: The flavor name of the model.</span>
@@ -677,7 +683,8 @@
 <span class="sd">            and the value of ``fallback`` is returned. Otherwise, the error is raised.</span>
 <span class="sd">        timeout: If specified, the inference operation is bound by the timeout (in seconds).</span>
 <span class="sd">        extra_env_vars: A dictionary of extra environment variables to pass to the subprocess.</span>
-<span class="sd">            Default to None.</span>
+<span class="sd">            Default to None. A model code execution override can restrict inference but cannot</span>
+<span class="sd">            override a refusal in the current process.</span>
 <span class="sd">        uv_project_dir: Explicit path to a uv project directory. When provided, overrides</span>
 <span class="sd">            the ``MLFLOW_UV_AUTO_DETECT`` environment variable and searches the specified</span>
 <span class="sd">            directory instead of cwd. Default to None (auto-detect from cwd).</span>
@@ -723,6 +730,25 @@
             <span class="p">)</span>
 
     <span class="n">raise_on_error</span> <span class="o">=</span> <span class="n">MLFLOW_REQUIREMENTS_INFERENCE_RAISE_ERRORS</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+
+    <span class="c1"># Import lazily because model_utils imports mlflow.models, which imports this module.</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.model_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">_is_model_code_loading_allowed</span>
+
+    <span class="c1"># The capture subprocess skips PyFunc's load-time check, so enforce it here.</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_model_code_loading_allowed</span><span class="p">(</span><span class="n">extra_env_vars</span><span class="o">=</span><span class="n">extra_env_vars</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"Inferring pip requirements is disallowed because it loads the model, which can run "</span>
+            <span class="s2">"code supplied by the model. Pass 'pip_requirements' explicitly, or set environment "</span>
+            <span class="sa">f</span><span class="s2">"variable '</span><span class="si">{</span><span class="n">MLFLOW_ALLOW_MODEL_CODE_EXECUTION</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">' to 'true' in the current process "</span>
+            <span class="s2">"and in any 'extra_env_vars' override for trusted models."</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">raise_on_error</span> <span class="ow">or</span> <span class="n">fallback</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">MlflowException</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="n">_logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+            <span class="s2">"</span><span class="si">%s</span><span class="s2"> Using fallback requirements, which may omit dependencies the model needs."</span><span class="p">,</span>
+            <span class="n">msg</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">fallback</span>
 
     <span class="k">if</span> <span class="n">timeout</span> <span class="ow">and</span> <span class="n">is_windows</span><span class="p">():</span>
         <span class="n">timeout</span> <span class="o">=</span> <span class="kc">None</span>
@@ -776,7 +802,6 @@
     <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.utils.databricks_utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
         <span class="n">_get_dbutils</span><span class="p">,</span>
         <span class="n">_NoDbutilsError</span><span class="p">,</span>
-        <span class="n">is_in_databricks_runtime</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">is_in_databricks_runtime</span><span class="p">():</span>
@@ -1400,7 +1425,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',

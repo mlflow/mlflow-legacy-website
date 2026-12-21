@@ -89,7 +89,7 @@ services:
 
   postgres:
 
-    image: postgres:latest
+    image: postgres:18
 
     environment:
 

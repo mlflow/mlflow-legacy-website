@@ -18,9 +18,9 @@ Create a new root span for each independent request, and extract the incoming co
 
 ## Prerequisites[​](#prerequisites "Direct link to Prerequisites")
 
-For distributed tracing to work, **both services must log traces to the same MLflow tracking server and the same experiment**:
+For distributed tracing to work, **both services must log traces to the same MLflow server and the same experiment**:
 
-1. Ensure both services can reach the tracking server and authenticate to it if required. For Databricks, [traces must be stored in Unity Catalog](#databricks-tracking).
+1. Ensure both services can reach the MLflow server and authenticate to it if required. For Databricks, [traces must be stored in Unity Catalog](#databricks-tracking).
 2. In every service, set the tracking URI and experiment before creating spans. For example, set these environment variables in both processes:
 
 bash
@@ -45,7 +45,7 @@ mlflow.set_tracking_uri("http://localhost:5000")
 mlflow.set_experiment("distributed-tracing-demo")
 ```
 
-The trace context identifies the parent span; it does not configure the tracking server or experiment. Configure the same destination in both services so their spans can be assembled into one trace.
+The trace context identifies the parent span; it does not configure the MLflow server or experiment. Configure the same destination in both services so their spans can be assembled into one trace.
 
 ## Usage Example[​](#usage-example "Direct link to Usage Example")
 
@@ -57,7 +57,7 @@ bash
 pip install mlflow fastapi uvicorn requests
 ```
 
-Both scripts use the tracking server and experiment environment variables from the prerequisites.
+Both scripts use the MLFLOW\_TRACKING\_URI and MLFLOW\_EXPERIMENT\_NAME environment variables from the prerequisites.
 
 ### Server (Callee Service)[​](#server-callee-service "Direct link to Server (Callee Service)")
 
@@ -178,7 +178,7 @@ with mlflow.start_span("client-root") as span:
 bash
 
 ```
-# Terminal 1 — start the tracking server, unless using an existing shared server
+# Terminal 1 — start the MLflow server, unless using an existing shared server
 
 mlflow server --host 127.0.0.1 --port 5000
 
@@ -312,4 +312,4 @@ The gateway endpoint must have [usage tracking](/docs/latest/genai/governance/ai
 
 ## Databricks Tracking[​](#databricks-tracking "Direct link to Databricks Tracking")
 
-When using Databricks as the tracking server, distributed tracing requires a Unity Catalog trace destination. Configure both services to use the same destination. See [Store MLflow traces in Unity Catalog](https://docs.databricks.com/aws/en/mlflow3/genai/tracing/trace-unity-catalog) for setup instructions.
+When using Databricks as the MLflow server, distributed tracing requires a Unity Catalog trace destination. Configure both services to use the same destination. See [Store MLflow traces in Unity Catalog](https://docs.databricks.com/aws/en/mlflow3/genai/tracing/trace-unity-catalog) for setup instructions.

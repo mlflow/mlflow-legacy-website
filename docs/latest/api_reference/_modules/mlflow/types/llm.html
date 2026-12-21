@@ -75,7 +75,7 @@
         <link rel="index" title="Index"
               href="../../../genindex.html"/>
         <link rel="search" title="Search" href="../../../search.html"/>
-    <link rel="top" title="MLflow 3.18.2 documentation" href="../../../index.html"/>
+    <link rel="top" title="MLflow 3.19.0 documentation" href="../../../index.html"/>
         <link rel="up" title="Module code" href="../../index.html"/> 
 
   
@@ -148,7 +148,7 @@
       >API Documentation</span
     >
   </div>
-  <span class="header-link version">3.18.2</span>
+  <span class="header-link version">3.19.0</span>
 </div>
   </nav>
   <page>
@@ -248,9 +248,17 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">asdict</span><span class="p">,</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">fields</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.types.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnyType</span><span class="p">,</span> <span class="n">Array</span><span class="p">,</span> <span class="n">ColSpec</span><span class="p">,</span> <span class="n">DataType</span><span class="p">,</span> <span class="n">Map</span><span class="p">,</span> <span class="n">Object</span><span class="p">,</span> <span class="n">Property</span><span class="p">,</span> <span class="n">Schema</span>
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.types._llm_schemas</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>  <span class="c1"># noqa: F401</span>
+        <span class="n">CHAT_MODEL_INPUT_SCHEMA</span><span class="p">,</span>
+        <span class="n">CHAT_MODEL_OUTPUT_SCHEMA</span><span class="p">,</span>
+        <span class="n">COMPLETIONS_MODEL_INPUT_SCHEMA</span><span class="p">,</span>
+        <span class="n">COMPLETIONS_MODEL_OUTPUT_SCHEMA</span><span class="p">,</span>
+        <span class="n">EMBEDDING_MODEL_INPUT_SCHEMA</span><span class="p">,</span>
+        <span class="n">EMBEDDING_MODEL_OUTPUT_SCHEMA</span><span class="p">,</span>
+    <span class="p">)</span>
 
 <span class="c1"># TODO: Switch to pydantic in a future version of MLflow.</span>
 <span class="c1">#       For now, to prevent adding pydantic as a core dependency,</span>
@@ -993,118 +1001,6 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_convert_dataclass</span><span class="p">(</span><span class="s2">"usage"</span><span class="p">,</span> <span class="n">TokenUsageStats</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span></div>
 
 
-<span class="c1"># turn off formatting for the model signatures to preserve readability</span>
-<span class="c1"># fmt: off</span>
-
-<span class="n">_token_usage_stats_col_spec</span> <span class="o">=</span> <span class="n">ColSpec</span><span class="p">(</span>
-    <span class="n">name</span><span class="o">=</span><span class="s2">"usage"</span><span class="p">,</span>
-    <span class="nb">type</span><span class="o">=</span><span class="n">Object</span><span class="p">(</span>
-        <span class="p">[</span>
-            <span class="n">Property</span><span class="p">(</span><span class="s2">"prompt_tokens"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">),</span>
-            <span class="n">Property</span><span class="p">(</span><span class="s2">"completion_tokens"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">),</span>
-            <span class="n">Property</span><span class="p">(</span><span class="s2">"total_tokens"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">),</span>
-        <span class="p">]</span>
-    <span class="p">),</span>
-    <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="n">_custom_inputs_col_spec</span> <span class="o">=</span> <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"custom_inputs"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Map</span><span class="p">(</span><span class="n">AnyType</span><span class="p">()),</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="n">_custom_outputs_col_spec</span> <span class="o">=</span> <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"custom_outputs"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Map</span><span class="p">(</span><span class="n">AnyType</span><span class="p">()),</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-
-<span class="n">CHAT_MODEL_INPUT_SCHEMA</span> <span class="o">=</span> <span class="n">Schema</span><span class="p">(</span>
-    <span class="p">[</span>
-        <span class="n">ColSpec</span><span class="p">(</span>
-            <span class="n">name</span><span class="o">=</span><span class="s2">"messages"</span><span class="p">,</span>
-            <span class="nb">type</span><span class="o">=</span><span class="n">Array</span><span class="p">(</span>
-                <span class="n">Object</span><span class="p">(</span>
-                    <span class="p">[</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"role"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"content"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"refusal"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"tool_calls"</span><span class="p">,</span> <span class="n">Array</span><span class="p">(</span><span class="n">Object</span><span class="p">([</span>
-                            <span class="n">Property</span><span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-                            <span class="n">Property</span><span class="p">(</span><span class="s2">"function"</span><span class="p">,</span> <span class="n">Object</span><span class="p">([</span>
-                                <span class="n">Property</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-                                <span class="n">Property</span><span class="p">(</span><span class="s2">"arguments"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-                            <span class="p">])),</span>
-                            <span class="n">Property</span><span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-                        <span class="p">])),</span> <span class="kc">False</span><span class="p">),</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"tool_call_id"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
-                    <span class="p">]</span>
-                <span class="p">)</span>
-            <span class="p">),</span>
-        <span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"temperature"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">double</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"max_tokens"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"stop"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Array</span><span class="p">(</span><span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"n"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"stream"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">boolean</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"top_p"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">double</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"top_k"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"frequency_penalty"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">double</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"presence_penalty"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">double</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span>
-            <span class="n">name</span><span class="o">=</span><span class="s2">"tools"</span><span class="p">,</span>
-            <span class="nb">type</span><span class="o">=</span><span class="n">Array</span><span class="p">(</span>
-                <span class="n">Object</span><span class="p">([</span>
-                    <span class="n">Property</span><span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-                    <span class="n">Property</span><span class="p">(</span><span class="s2">"function"</span><span class="p">,</span> <span class="n">Object</span><span class="p">([</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"parameters"</span><span class="p">,</span> <span class="n">Object</span><span class="p">([</span>
-                            <span class="n">Property</span><span class="p">(</span><span class="s2">"properties"</span><span class="p">,</span> <span class="n">Map</span><span class="p">(</span><span class="n">Object</span><span class="p">([</span>
-                                <span class="n">Property</span><span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-                                <span class="n">Property</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
-                                <span class="n">Property</span><span class="p">(</span><span class="s2">"enum"</span><span class="p">,</span> <span class="n">Array</span><span class="p">(</span><span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span> <span class="kc">False</span><span class="p">),</span>
-                                <span class="n">Property</span><span class="p">(</span><span class="s2">"items"</span><span class="p">,</span> <span class="n">Object</span><span class="p">([</span><span class="n">Property</span><span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">)]),</span> <span class="kc">False</span><span class="p">),</span> <span class="c1"># noqa</span>
-                            <span class="p">]))),</span>
-                            <span class="n">Property</span><span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
-                            <span class="n">Property</span><span class="p">(</span><span class="s2">"required"</span><span class="p">,</span> <span class="n">Array</span><span class="p">(</span><span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span> <span class="kc">False</span><span class="p">),</span>
-                            <span class="n">Property</span><span class="p">(</span><span class="s2">"additionalProperties"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">boolean</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
-                        <span class="p">])),</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"strict"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">boolean</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
-                    <span class="p">]),</span> <span class="kc">False</span><span class="p">),</span>
-                <span class="p">]),</span>
-            <span class="p">),</span>
-            <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="p">),</span>
-        <span class="n">_custom_inputs_col_spec</span><span class="p">,</span>
-    <span class="p">]</span>
-<span class="p">)</span>
-
-<span class="n">CHAT_MODEL_OUTPUT_SCHEMA</span> <span class="o">=</span> <span class="n">Schema</span><span class="p">(</span>
-    <span class="p">[</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"id"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"object"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"created"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"model"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span>
-            <span class="n">name</span><span class="o">=</span><span class="s2">"choices"</span><span class="p">,</span>
-            <span class="nb">type</span><span class="o">=</span><span class="n">Array</span><span class="p">(</span><span class="n">Object</span><span class="p">([</span>
-                <span class="n">Property</span><span class="p">(</span><span class="s2">"index"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">),</span>
-                <span class="n">Property</span><span class="p">(</span><span class="s2">"message"</span><span class="p">,</span> <span class="n">Object</span><span class="p">([</span>
-                    <span class="n">Property</span><span class="p">(</span><span class="s2">"role"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-                    <span class="n">Property</span><span class="p">(</span><span class="s2">"content"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
-                    <span class="n">Property</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
-                    <span class="n">Property</span><span class="p">(</span><span class="s2">"refusal"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
-                    <span class="n">Property</span><span class="p">(</span><span class="s2">"tool_calls"</span><span class="p">,</span> <span class="n">Array</span><span class="p">(</span><span class="n">Object</span><span class="p">([</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"function"</span><span class="p">,</span> <span class="n">Object</span><span class="p">([</span>
-                            <span class="n">Property</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-                            <span class="n">Property</span><span class="p">(</span><span class="s2">"arguments"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-                        <span class="p">])),</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-                    <span class="p">])),</span> <span class="kc">False</span><span class="p">),</span>
-                    <span class="n">Property</span><span class="p">(</span><span class="s2">"tool_call_id"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
-                <span class="p">])),</span>
-                <span class="n">Property</span><span class="p">(</span><span class="s2">"finish_reason"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-            <span class="p">])),</span>
-        <span class="p">),</span>
-        <span class="n">_token_usage_stats_col_spec</span><span class="p">,</span>
-        <span class="n">_custom_outputs_col_spec</span>
-    <span class="p">]</span>
-<span class="p">)</span>
-
 <span class="n">CHAT_MODEL_INPUT_EXAMPLE</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"messages"</span><span class="p">:</span> <span class="p">[</span>
         <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Hello!"</span><span class="p">},</span>
@@ -1116,84 +1012,28 @@
     <span class="s2">"stream"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">}</span>
 
-<span class="n">COMPLETIONS_MODEL_INPUT_SCHEMA</span> <span class="o">=</span> <span class="n">Schema</span><span class="p">(</span>
-    <span class="p">[</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"prompt"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"temperature"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">double</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"max_tokens"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"stop"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Array</span><span class="p">(</span><span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"n"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"stream"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">boolean</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-    <span class="p">]</span>
-<span class="p">)</span>
+<span class="n">_LAZY_SCHEMAS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span>
+    <span class="s2">"CHAT_MODEL_INPUT_SCHEMA"</span><span class="p">,</span>
+    <span class="s2">"CHAT_MODEL_OUTPUT_SCHEMA"</span><span class="p">,</span>
+    <span class="s2">"COMPLETIONS_MODEL_INPUT_SCHEMA"</span><span class="p">,</span>
+    <span class="s2">"COMPLETIONS_MODEL_OUTPUT_SCHEMA"</span><span class="p">,</span>
+    <span class="s2">"EMBEDDING_MODEL_INPUT_SCHEMA"</span><span class="p">,</span>
+    <span class="s2">"EMBEDDING_MODEL_OUTPUT_SCHEMA"</span><span class="p">,</span>
+    <span class="s2">"_custom_inputs_col_spec"</span><span class="p">,</span>
+    <span class="s2">"_custom_outputs_col_spec"</span><span class="p">,</span>
+    <span class="s2">"_token_usage_stats_col_spec"</span><span class="p">,</span>
+<span class="p">})</span>
 
-<span class="n">COMPLETIONS_MODEL_OUTPUT_SCHEMA</span> <span class="o">=</span> <span class="n">Schema</span><span class="p">(</span>
-    <span class="p">[</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"id"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"object"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"created"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"model"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span>
-            <span class="n">name</span><span class="o">=</span><span class="s2">"choices"</span><span class="p">,</span>
-            <span class="nb">type</span><span class="o">=</span><span class="n">Array</span><span class="p">(</span>
-                <span class="n">Object</span><span class="p">(</span>
-                    <span class="p">[</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"index"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">),</span>
-                        <span class="n">Property</span><span class="p">(</span>
-                            <span class="s2">"text"</span><span class="p">,</span>
-                            <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">,</span>
-                        <span class="p">),</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"finish_reason"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-                    <span class="p">]</span>
-                <span class="p">)</span>
-            <span class="p">),</span>
-        <span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span>
-            <span class="n">name</span><span class="o">=</span><span class="s2">"usage"</span><span class="p">,</span>
-            <span class="nb">type</span><span class="o">=</span><span class="n">Object</span><span class="p">(</span>
-                <span class="p">[</span>
-                    <span class="n">Property</span><span class="p">(</span><span class="s2">"prompt_tokens"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">),</span>
-                    <span class="n">Property</span><span class="p">(</span><span class="s2">"completion_tokens"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">),</span>
-                    <span class="n">Property</span><span class="p">(</span><span class="s2">"total_tokens"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">),</span>
-                <span class="p">]</span>
-            <span class="p">),</span>
-        <span class="p">),</span>
-    <span class="p">]</span>
-<span class="p">)</span>
 
-<span class="n">EMBEDDING_MODEL_INPUT_SCHEMA</span> <span class="o">=</span> <span class="n">Schema</span><span class="p">(</span>
-    <span class="p">[</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"input"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-    <span class="p">]</span>
-<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="fm">__getattr__</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+    <span class="c1"># The model signatures and their column specs are built from `mlflow.types.schema`, which</span>
+    <span class="c1"># requires numpy. Loading them on first access keeps the dataclasses in this module importable</span>
+    <span class="c1"># on `mlflow-skinny`, which does not install numpy.</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_LAZY_SCHEMAS</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">mlflow.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">_llm_schemas</span>
 
-<span class="n">EMBEDDING_MODEL_OUTPUT_SCHEMA</span> <span class="o">=</span> <span class="n">Schema</span><span class="p">(</span>
-    <span class="p">[</span>
-        <span class="n">ColSpec</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"object"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span>
-            <span class="n">name</span><span class="o">=</span><span class="s2">"data"</span><span class="p">,</span>
-            <span class="nb">type</span><span class="o">=</span><span class="n">Array</span><span class="p">(</span>
-                <span class="n">Object</span><span class="p">(</span>
-                    <span class="p">[</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"index"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">),</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"object"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">string</span><span class="p">),</span>
-                        <span class="n">Property</span><span class="p">(</span><span class="s2">"embedding"</span><span class="p">,</span> <span class="n">Array</span><span class="p">(</span><span class="n">DataType</span><span class="o">.</span><span class="n">double</span><span class="p">)),</span>
-                    <span class="p">]</span>
-                <span class="p">)</span>
-            <span class="p">),</span>
-        <span class="p">),</span>
-        <span class="n">ColSpec</span><span class="p">(</span>
-            <span class="n">name</span><span class="o">=</span><span class="s2">"usage"</span><span class="p">,</span>
-            <span class="nb">type</span><span class="o">=</span><span class="n">Object</span><span class="p">(</span>
-                <span class="p">[</span>
-                    <span class="n">Property</span><span class="p">(</span><span class="s2">"prompt_tokens"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">),</span>
-                    <span class="n">Property</span><span class="p">(</span><span class="s2">"total_tokens"</span><span class="p">,</span> <span class="n">DataType</span><span class="o">.</span><span class="n">long</span><span class="p">),</span>
-                <span class="p">]</span>
-            <span class="p">),</span>
-        <span class="p">),</span>
-    <span class="p">]</span>
-<span class="p">)</span>
-<span class="c1"># fmt: on</span>
+        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">_llm_schemas</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"module </span><span class="si">{</span><span class="vm">__name__</span><span class="si">!r}</span><span class="s2"> has no attribute </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 
               </div>
@@ -1224,7 +1064,7 @@
   <script type="text/javascript">
     var DOCUMENTATION_OPTIONS = {
       URL_ROOT:'../../../',
-      VERSION:'3.18.2',
+      VERSION:'3.19.0',
       COLLAPSE_INDEX:false,
       FILE_SUFFIX:'.html',
       LINK_SUFFIX: '.html',
